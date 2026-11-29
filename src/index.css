@@ -1,0 +1,401 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   FULL-UX SEMANTIC THEME SYSTEM
+   Every surface, card, border, text hierarchy, visualizer cell, code block,
+   and status callout is driven by these theme tokens so the ENTIRE UX changes.
+   ============================================================================ */
+
+/* THEME 1: SOLARIS EDITORIAL (Warm Cream, Espresso Ink, Terracotta & Forest Sage) */
+:root,
+[data-theme="editorial-light"] {
+  --bg-app: #F6F1E7;
+  --bg-app-gradient: radial-gradient(circle at 15% 0%, #FFE8D6 0%, #F6F1E7 45%, #EAE2D3 100%);
+  --bg-header: rgba(246, 241, 231, 0.90);
+  --bg-card: #FFFDF9;
+  --bg-inset: #EFE8DA;
+  --bg-inset-hover: #E5DEC9;
+  --bg-hero: linear-gradient(135deg, #FFFDF9 0%, #FDECE2 55%, #E6F4EE 100%);
+  --bg-code: #231F1D;
+  --text-code: #F7F1E5;
+
+  --border-card: #D8CEBE;
+  --border-strong: #B8AA95;
+
+  --text-main: #1C1714;
+  --text-body: #3F3731;
+  --text-muted: #756A60;
+
+  --accent-primary: #D94E28;
+  --accent-primary-hover: #BE3E1B;
+  --accent-primary-fg: #FFFFFF;
+  --accent-soft-bg: rgba(217, 78, 40, 0.12);
+  --accent-soft-border: rgba(217, 78, 40, 0.35);
+  --accent-soft-text: #A63616;
+
+  --secondary-soft-bg: rgba(21, 115, 86, 0.12);
+  --secondary-soft-border: rgba(21, 115, 86, 0.35);
+  --secondary-soft-text: #115E45;
+
+  --positive-bg: #EBF7F1;
+  --positive-border: #82C9A5;
+  --positive-text: #0F5338;
+  --positive-badge: #157356;
+
+  --danger-bg: #FDF0ED;
+  --danger-border: #EFA396;
+  --danger-text: #8C2515;
+  --danger-badge: #C93B27;
+
+  --warn-bg: #FEF6E6;
+  --warn-border: #E8C06B;
+  --warn-text: #7C4D05;
+
+  --info-bg: #EEF2FF;
+  --info-border: #A5B4FC;
+  --info-text: #312E81;
+
+  --cell-bg: #FFFDF9;
+  --cell-border: #C7B9A5;
+  --cell-text: #1C1714;
+  --cell-active-bg: #FDECE6;
+  --cell-active-border: #D94E28;
+  --cell-active-text: #9A2F11;
+  --cell-window-bg: #E3F5EC;
+  --cell-window-border: #157356;
+  --cell-window-text: #0D4732;
+
+  --card-shadow: 0 10px 30px -10px rgba(63, 55, 49, 0.10), 0 2px 6px -1px rgba(63, 55, 49, 0.05);
+}
+
+/* THEME 2: SYNTHWAVE CYBER (Deep Ultraviolet, Electric Magenta, Laser Cyan & Acid Lime) */
+[data-theme="tokyo-cyber"] {
+  --bg-app: #0B0516;
+  --bg-app-gradient: radial-gradient(circle at 15% 0%, #260E47 0%, #0B0516 50%, #060C1F 100%);
+  --bg-header: rgba(11, 5, 22, 0.88);
+  --bg-card: #150B28;
+  --bg-inset: #1E1138;
+  --bg-inset-hover: #29184B;
+  --bg-hero: linear-gradient(135deg, #1A0D33 0%, #2D0F41 55%, #0D273D 100%);
+  --bg-code: #080312;
+  --text-code: #E9D5FF;
+
+  --border-card: #331D5C;
+  --border-strong: #563299;
+
+  --text-main: #FAF5FF;
+  --text-body: #DDD6FE;
+  --text-muted: #A78BFA;
+
+  --accent-primary: #EC4899;
+  --accent-primary-hover: #DB2777;
+  --accent-primary-fg: #FFFFFF;
+  --accent-soft-bg: rgba(236, 72, 153, 0.16);
+  --accent-soft-border: rgba(236, 72, 153, 0.45);
+  --accent-soft-text: #F9A8D4;
+
+  --secondary-soft-bg: rgba(6, 182, 212, 0.16);
+  --secondary-soft-border: rgba(6, 182, 212, 0.45);
+  --secondary-soft-text: #67E8F9;
+
+  --positive-bg: rgba(16, 185, 129, 0.13);
+  --positive-border: rgba(52, 211, 153, 0.45);
+  --positive-text: #A7F3D0;
+  --positive-badge: #059669;
+
+  --danger-bg: rgba(244, 63, 94, 0.14);
+  --danger-border: rgba(251, 113, 133, 0.45);
+  --danger-text: #FECDD3;
+  --danger-badge: #E11D48;
+
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --warn-border: rgba(251, 191, 36, 0.45);
+  --warn-text: #FDE68A;
+
+  --info-bg: rgba(6, 182, 212, 0.14);
+  --info-border: rgba(34, 211, 238, 0.45);
+  --info-text: #A5F3FC;
+
+  --cell-bg: #180D2E;
+  --cell-border: #432678;
+  --cell-text: #FAF5FF;
+  --cell-active-bg: rgba(236, 72, 153, 0.28);
+  --cell-active-border: #F472B6;
+  --cell-active-text: #FFFFFF;
+  --cell-window-bg: rgba(6, 182, 212, 0.22);
+  --cell-window-border: #22D3EE;
+  --cell-window-text: #CFFAFE;
+
+  --card-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55), 0 0 20px -5px rgba(236, 72, 153, 0.12);
+}
+
+/* THEME 3: NORDIC AURORA (Glacier Blue-White, Deep Navy, Royal Cobalt & Teal) */
+[data-theme="nordic-daylight"] {
+  --bg-app: #EBF1F8;
+  --bg-app-gradient: radial-gradient(circle at 80% 0%, #D8E7FF 0%, #EBF1F8 50%, #E1EBF5 100%);
+  --bg-header: rgba(235, 241, 248, 0.90);
+  --bg-card: #FFFFFF;
+  --bg-inset: #E2ECF7;
+  --bg-inset-hover: #D3E2F2;
+  --bg-hero: linear-gradient(135deg, #FFFFFF 0%, #E0ECFF 55%, #DFF7F4 100%);
+  --bg-code: #0F172A;
+  --text-code: #E2E8F0;
+
+  --border-card: #C5D4E6;
+  --border-strong: #94AECF;
+
+  --text-main: #0A192F;
+  --text-body: #233554;
+  --text-muted: #576C8E;
+
+  --accent-primary: #1D4ED8;
+  --accent-primary-hover: #1E40AF;
+  --accent-primary-fg: #FFFFFF;
+  --accent-soft-bg: rgba(29, 78, 216, 0.10);
+  --accent-soft-border: rgba(29, 78, 216, 0.30);
+  --accent-soft-text: #1E3A8A;
+
+  --secondary-soft-bg: rgba(13, 148, 136, 0.12);
+  --secondary-soft-border: rgba(13, 148, 136, 0.35);
+  --secondary-soft-text: #0F766E;
+
+  --positive-bg: #E6F8F3;
+  --positive-border: #6EE7B7;
+  --positive-text: #064E3B;
+  --positive-badge: #0D9488;
+
+  --danger-bg: #FFEFF2;
+  --danger-border: #FDA4AF;
+  --danger-text: #881337;
+  --danger-badge: #E11D48;
+
+  --warn-bg: #FEF7E6;
+  --warn-border: #FCD34D;
+  --warn-text: #78350F;
+
+  --info-bg: #EBF3FF;
+  --info-border: #93C5FD;
+  --info-text: #1E3A8A;
+
+  --cell-bg: #FFFFFF;
+  --cell-border: #B0C4DE;
+  --cell-text: #0A192F;
+  --cell-active-bg: #DBEAFE;
+  --cell-active-border: #1D4ED8;
+  --cell-active-text: #1E3A8A;
+  --cell-window-bg: #CCFBF1;
+  --cell-window-border: #0D9488;
+  --cell-window-text: #134E4A;
+
+  --card-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+
+/* THEME 4: MONOKAI ESPRESSO (Warm Dark Roast, Golden Amber, Pistachio Mint & Coral) */
+[data-theme="forest-matcha"] {
+  --bg-app: #181512;
+  --bg-app-gradient: radial-gradient(circle at 20% 0%, #2E241B 0%, #181512 55%, #12100E 100%);
+  --bg-header: rgba(24, 21, 18, 0.90);
+  --bg-card: #221E1A;
+  --bg-inset: #2C2621;
+  --bg-inset-hover: #38302A;
+  --bg-hero: linear-gradient(135deg, #241F1B 0%, #33271B 55%, #1C2920 100%);
+  --bg-code: #120F0D;
+  --text-code: #FBF1C7;
+
+  --border-card: #3D352E;
+  --border-strong: #5E5045;
+
+  --text-main: #FBF1C7;
+  --text-body: #EBDBB2;
+  --text-muted: #A89984;
+
+  --accent-primary: #D97706;
+  --accent-primary-hover: #B45309;
+  --accent-primary-fg: #FFFFFF;
+  --accent-soft-bg: rgba(245, 158, 11, 0.16);
+  --accent-soft-border: rgba(245, 158, 11, 0.45);
+  --accent-soft-text: #FCD34D;
+
+  --secondary-soft-bg: rgba(142, 192, 124, 0.16);
+  --secondary-soft-border: rgba(142, 192, 124, 0.45);
+  --secondary-soft-text: #A7F3D0;
+
+  --positive-bg: rgba(104, 157, 106, 0.16);
+  --positive-border: rgba(142, 192, 124, 0.45);
+  --positive-text: #D9F99D;
+  --positive-badge: #4D7C0F;
+
+  --danger-bg: rgba(204, 36, 29, 0.16);
+  --danger-border: rgba(251, 73, 52, 0.45);
+  --danger-text: #FECACA;
+  --danger-badge: #B91C1C;
+
+  --warn-bg: rgba(215, 153, 33, 0.16);
+  --warn-border: rgba(250, 189, 47, 0.45);
+  --warn-text: #FDE68A;
+
+  --info-bg: rgba(69, 133, 136, 0.18);
+  --info-border: rgba(131, 165, 152, 0.45);
+  --info-text: #CCFBF1;
+
+  --cell-bg: #2A241F;
+  --cell-border: #50453C;
+  --cell-text: #FBF1C7;
+  --cell-active-bg: rgba(245, 158, 11, 0.25);
+  --cell-active-border: #FBBF24;
+  --cell-active-text: #FEF3C7;
+  --cell-window-bg: rgba(142, 192, 124, 0.22);
+  --cell-window-border: #8EC07C;
+  --cell-window-text: #ECFCCB;
+
+  --card-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+}
+
+/* ============================================================================
+   SEMANTIC UX CLASSES (Used across all components)
+   ============================================================================ */
+
+body {
+  background-color: var(--bg-app);
+  background-image: var(--bg-app-gradient);
+  background-attachment: fixed;
+  color: var(--text-main);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.ux-app-shell {
+  background-color: transparent;
+  color: var(--text-main);
+}
+
+.ux-header {
+  background-color: var(--bg-header);
+  border-color: var(--border-card);
+}
+
+.ux-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--card-shadow);
+  color: var(--text-main);
+}
+
+.ux-hero {
+  background: var(--bg-hero);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--card-shadow);
+}
+
+.ux-inset {
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border-card);
+  color: var(--text-main);
+}
+
+.ux-inset-interactive {
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border-card);
+  color: var(--text-body);
+  transition: all 0.18s ease;
+}
+.ux-inset-interactive:hover {
+  background-color: var(--bg-inset-hover);
+  border-color: var(--border-strong);
+  color: var(--text-main);
+}
+
+.ux-code-block {
+  background-color: var(--bg-code);
+  color: var(--text-code);
+  border-top: 1px solid var(--border-card);
+}
+
+.ux-text-main {
+  color: var(--text-main);
+}
+.ux-text-body {
+  color: var(--text-body);
+}
+.ux-text-muted {
+  color: var(--text-muted);
+}
+
+.ux-btn-primary {
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-fg);
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+}
+.ux-btn-primary:hover {
+  background-color: var(--accent-primary-hover);
+}
+
+.ux-badge-primary {
+  background-color: var(--accent-soft-bg);
+  border: 1px solid var(--accent-soft-border);
+  color: var(--accent-soft-text);
+}
+
+.ux-badge-secondary {
+  background-color: var(--secondary-soft-bg);
+  border: 1px solid var(--secondary-soft-border);
+  color: var(--secondary-soft-text);
+}
+
+.ux-callout-positive {
+  background-color: var(--positive-bg);
+  border: 1px solid var(--positive-border);
+  color: var(--positive-text);
+}
+
+.ux-callout-danger {
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+}
+
+.ux-callout-warn {
+  background-color: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+}
+
+.ux-callout-info {
+  background-color: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--info-text);
+}
+
+.ux-cell-default {
+  background-color: var(--cell-bg);
+  border-color: var(--cell-border);
+  color: var(--cell-text);
+}
+
+.ux-cell-active {
+  background-color: var(--cell-active-bg);
+  border-color: var(--cell-active-border);
+  color: var(--cell-active-text);
+}
+
+.ux-cell-window {
+  background-color: var(--cell-window-bg);
+  border-color: var(--cell-window-border);
+  color: var(--cell-window-text);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-app);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
