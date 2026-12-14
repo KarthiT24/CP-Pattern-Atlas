@@ -84,23 +84,22 @@ export const DIFFERENCE_ARRAY_VARIANT = {
     },
   ],
   templates: {
-    cpp: `// Difference Array Template (C++)
+    rust: `// Difference Array Template (Rust)
 // Time: O(Q + N) | Space: O(N)
-vector<long long> applyRangeUpdates(int n, const vector<array<int, 3>>& updates) {
-    vector<long long> diff(n + 1, 0);
+fn apply_range_updates(n: usize, updates: &[(usize, usize, i64)]) -> Vec<i64> {
+    let mut diff = vec![0i64; n + 1];
 
-    for (const auto& up : updates) {
-        int L = up[0], R = up[1], val = up[2];
-        diff[L] += val;
-        diff[R + 1] -= val; // Cancel effect after index R
+    for &(l, r, val) in updates {
+        diff[l] += val;
+        diff[r + 1] -= val; // Cancel effect right after index r
     }
 
-    // Reconstruct final values via Prefix Sum
-    for (int i = 1; i < n; i++) {
+    // Reconstruct final values via single Prefix Sum pass
+    for i in 1..n {
         diff[i] += diff[i - 1];
     }
-    diff.pop_back(); // Remove extra sentinel slot n
-    return diff;
+    diff.truncate(n);
+    diff
 }`,
     python: `# Difference Array Template (Python)
 def apply_range_updates(n: int, updates: list[tuple[int, int, int]]) -> list[int]:
@@ -205,7 +204,7 @@ export const EXTRA_APPROACHES = [
             {
               trap: 'You Need Range Queries (e.g., "Count elements between L and R")',
               whyItFails: 'Unordered Hash Maps scramble order—they can only answer exact equality (`==`), never `<` or `>`.',
-              insteadUse: 'Sorting + Binary Search, or Ordered Map (`std::map` / `TreeMap`).',
+              insteadUse: 'Sorting + Binary Search, or Ordered Map (`BTreeMap` in Rust / `TreeMap` in Java).',
             },
           ],
         },
@@ -219,22 +218,25 @@ export const EXTRA_APPROACHES = [
           {
             phrase: '"Group strings that are anagrams of each other..."',
             signalType: 'Canonical Signature Key',
-            translation: 'Sort each word (e.g., "eat" -> "aet") and use the sorted word as the HashMap key: `groups[sortedWord].push_back(word)`.',
+            translation: 'Sort each word (e.g., "eat" -> "aet") and use the sorted word as the HashMap key: `groups.entry(sorted_word).or_default().push(word)`.',
             example: 'Group Anagrams',
           },
         ],
         templates: {
-          cpp: `// One-Pass Complement Hash Map Template (C++)
-pair<int, int> twoSumUnsorted(const vector<int>& nums, int target) {
-    unordered_map<int, int> seenIndex;
-    for (int i = 0; i < (int)nums.size(); i++) {
-        int needed = target - nums[i];
-        if (seenIndex.count(needed)) {
-            return {seenIndex[needed], i};
+          rust: `// One-Pass Complement HashMap Template (Rust)
+// Time: O(N) avg | Space: O(N)
+use std::collections::HashMap;
+
+fn two_sum_unsorted(nums: &[i32], target: i32) -> Option<(usize, usize)> {
+    let mut seen_index: HashMap<i32, usize> = HashMap::new();
+    for (i, &x) in nums.iter().enumerate() {
+        let needed = target - x;
+        if let Some(&prev_idx) = seen_index.get(&needed) {
+            return Some((prev_idx, i));
         }
-        seenIndex[nums[i]] = i;
+        seen_index.insert(x, i);
     }
-    return {-1, -1};
+    None
 }`,
           python: `# One-Pass Complement Hash Map Template (Python)
 def two_sum_unsorted(nums: list[int], target: int) -> tuple[int, int]:
@@ -349,24 +351,23 @@ public int[] twoSumUnsorted(int[] nums, int target) {
           },
         ],
         templates: {
-          cpp: `// Greedy Interval Scheduling: Max Non-Overlapping Intervals (C++)
-int maxNonOverlapping(vector<pair<int, int>>& intervals) {
-    if (intervals.empty()) return 0;
+          rust: `// Greedy Interval Scheduling: Max Non-Overlapping Intervals (Rust)
+// Time: O(N log N) | Space: O(1) extra
+fn max_non_overlapping(intervals: &mut [(i32, i32)]) -> usize {
+    if intervals.is_empty() { return 0; }
     // Sort by END time ascending
-    sort(intervals.begin(), intervals.end(), [](const auto& a, const auto& b) {
-        return a.second < b.second;
-    });
+    intervals.sort_unstable_by_key(|&(_, end)| end);
 
-    int count = 1;
-    int lastEnd = intervals[0].second;
+    let mut count = 1usize;
+    let mut last_end = intervals[0].1;
 
-    for (size_t i = 1; i < intervals.size(); i++) {
-        if (intervals[i].first >= lastEnd) {
-            count++;
-            lastEnd = intervals[i].second;
+    for &(start, end) in &intervals[1..] {
+        if start >= last_end {
+            count += 1;
+            last_end = end;
         }
     }
-    return count;
+    count
 }`,
           python: `# Greedy Interval Scheduling: Max Non-Overlapping Intervals (Python)
 def max_non_overlapping(intervals: list[list[int]]) -> int:
@@ -437,7 +438,7 @@ public int maxNonOverlapping(int[][] intervals) {
         howItWorks: {
           headline: 'Every Backtracking solution follows the 3-line heartbeat: Choose → Recurse → Unchoose.',
           mentalModel:
-            'Instead of creating thousands of array copies, we maintain ONE shared `current` list. Before recursing down a branch, we `push_back(nums[i])`. The moment that recursive call finishes, we `pop_back()` so `current` is clean for the sibling branch!',
+            'Instead of creating thousands of array copies, we maintain ONE shared `current` list (`Vec` / `list` / `ArrayList`). Before recursing down a branch, we `push(nums[i])`. The moment that recursive call finishes, we `pop()` so `current` is clean for the sibling branch!',
           invariant:
             'Before and after `backtrack(idx)` executes, the `current` vector has the exact same elements—leaving no side effects for parent calls.',
           bruteForceComparison: {
@@ -456,8 +457,8 @@ public int maxNonOverlapping(int[][] intervals) {
           },
           workflowSteps: [
             { step: '1. Base Case (Leaf Node Reached)', detail: 'If `idx == nums.size()` (or `remTarget == 0`), add a copy of `current` to `allResults` and `return`.' },
-            { step: '2. Branch 1: CHOOSE nums[idx]', detail: '`current.push_back(nums[idx])`, then call `backtrack(idx + 1)`.' },
-            { step: '3. UNCHOOSE (Backtrack!) & Branch 2: SKIP', detail: '`current.pop_back()`, then call `backtrack(idx + 1)` without `nums[idx]`.' },
+            { step: '2. Branch 1: CHOOSE nums[idx]', detail: '`current.push(nums[idx])`, then call `backtrack(idx + 1)`.' },
+            { step: '3. UNCHOOSE (Backtrack!) & Branch 2: SKIP', detail: '`current.pop()`, then call `backtrack(idx + 1)` without `nums[idx]`.' },
           ],
         },
         whenToApply: {
@@ -484,19 +485,20 @@ public int maxNonOverlapping(int[][] intervals) {
           },
         ],
         templates: {
-          cpp: `// Universal Backtracking Template: Generate All Subsets (C++)
-void dfs(int idx, const vector<int>& nums, vector<int>& current, vector<vector<int>>& ans) {
-    if (idx == (int)nums.size()) {
-        ans.push_back(current); // Base case: leaf reached
+          rust: `// Universal Backtracking Template: Generate All Subsets (Rust)
+// Choose -> Explore -> Unchoose
+fn dfs(idx: usize, nums: &[i32], current: &mut Vec<i32>, ans: &mut Vec<Vec<i32>>) {
+    if idx == nums.len() {
+        ans.push(current.clone()); // Base case: save snapshot copy
         return;
     }
 
     // 1. CHOOSE nums[idx]
-    current.push_back(nums[idx]);
+    current.push(nums[idx]);
     dfs(idx + 1, nums, current, ans);
 
     // 2. UNCHOOSE (Backtrack!) & SKIP nums[idx]
-    current.pop_back();
+    current.pop();
     dfs(idx + 1, nums, current, ans);
 }`,
           python: `# Universal Backtracking Template: Generate All Subsets (Python)
@@ -623,27 +625,26 @@ public void dfs(int idx, int[] nums, List<Integer> current, List<List<Integer>> 
           },
         ],
         templates: {
-          cpp: `// Shortest Path BFS Template (C++)
+          rust: `// Shortest Path BFS Template (Rust)
 // Time: O(V + E) | Space: O(V)
-vector<int> bfsShortestPath(int n, const vector<vector<int>>& adj, int startNode) {
-    vector<int> dist(n, -1);
-    queue<int> q;
+use std::collections::VecDeque;
 
-    dist[startNode] = 0; // Mark visited BEFORE or AT push time!
-    q.push(startNode);
+fn bfs_shortest_path(n: usize, adj: &[Vec<usize>], start: usize) -> Vec<i32> {
+    let mut dist = vec![-1i32; n];
+    let mut q = VecDeque::new();
 
-    while (!q.empty()) {
-        int u = q.front();
-        q.pop();
+    dist[start] = 0; // Mark visited right when pushing!
+    q.push_back(start);
 
-        for (int v : adj[u]) {
-            if (dist[v] == -1) { // Not visited yet
+    while let Some(u) = q.pop_front() {
+        for &v in &adj[u] {
+            if dist[v] == -1 {
                 dist[v] = dist[u] + 1;
-                q.push(v);
+                q.push_back(v);
             }
         }
     }
-    return dist;
+    dist
 }`,
           python: `# Shortest Path BFS Template (Python)
 from collections import deque
@@ -769,32 +770,38 @@ public int[] bfsShortestPath(int n, List<List<Integer>> adj, int startNode) {
           {
             phrase: '"Find the minimum time/cost for a signal to reach all nodes in a weighted network (non-negative weights)..."',
             signalType: "Dijkstra's Min-Heap Shortest Path",
-            translation: 'Use `priority_queue` storing `{dist, u}`. Skip stale entries where `d > dist[u]`.',
+            translation: 'Use a Min-Heap (`BinaryHeap<Reverse<...>>` in Rust, `heapq` in Python, `PriorityQueue` in Java) storing `(dist, u)`. Skip stale entries where `d > dist[u]`.',
             example: 'Network Delay Time / Cheapest Flights',
           },
         ],
         templates: {
-          cpp: `// Disjoint Set Union (DSU / Union-Find) Template (C++)
-struct DSU {
-    vector<int> parent, sz;
-    int components;
+          rust: `// Disjoint Set Union (DSU / Union-Find) Template (Rust)
+struct Dsu {
+    parent: Vec<usize>,
+    sz: Vec<usize>,
+    components: usize,
+}
 
-    DSU(int n) : parent(n), sz(n, 1), components(n) {
-        iota(parent.begin(), parent.end(), 0);
+impl Dsu {
+    fn new(n: usize) -> Self {
+        Self { parent: (0..n).collect(), sz: vec![1; n], components: n }
     }
-    int find(int x) {
-        return parent[x] == x ? x : parent[x] = find(parent[x]); // Path compression
+    fn find(&mut self, x: usize) -> usize {
+        if self.parent[x] != x {
+            self.parent[x] = self.find(self.parent[x]); // Path compression
+        }
+        self.parent[x]
     }
-    bool unite(int a, int b) {
-        a = find(a); b = find(b);
-        if (a == b) return false; // Already in same component!
-        if (sz[a] < sz[b]) swap(a, b);
-        parent[b] = a;
-        sz[a] += sz[b];
-        components--;
-        return true;
+    fn unite(&mut self, a: usize, b: usize) -> bool {
+        let (mut ra, mut rb) = (self.find(a), self.find(b));
+        if ra == rb { return false; } // Already connected!
+        if self.sz[ra] < self.sz[rb] { std::mem::swap(&mut ra, &mut rb); }
+        self.parent[rb] = ra;
+        self.sz[ra] += self.sz[rb];
+        self.components -= 1;
+        true
     }
-};`,
+}`,
           python: `# Disjoint Set Union (DSU / Union-Find) Template (Python)
 class DSU:
     def __init__(self, n: int):
@@ -930,23 +937,23 @@ class DSU {
           },
         ],
         templates: {
-          cpp: `// 1D DP Template: House Robber / Max Non-Adjacent Sum (C++)
-// Time: O(N) | Space: O(N) (can also use just 2 variables for O(1) space!)
-long long maxNonAdjacentSum(const vector<int>& nums) {
-    int n = nums.size();
-    if (n == 0) return 0;
-    if (n == 1) return nums[0];
+          rust: `// 1D DP Template: House Robber / Max Non-Adjacent Sum (Rust)
+// Time: O(N) | Space: O(N) (or O(1) using two variables)
+fn max_non_adjacent_sum(nums: &[i32]) -> i64 {
+    let n = nums.len();
+    if n == 0 { return 0; }
+    if n == 1 { return nums[0] as i64; }
 
-    vector<long long> dp(n, 0);
-    dp[0] = nums[0];
-    dp[1] = max(nums[0], nums[1]);
+    let mut dp = vec![0i64; n];
+    dp[0] = nums[0] as i64;
+    dp[1] = (nums[0].max(nums[1])) as i64;
 
-    for (int i = 2; i < n; i++) {
+    for i in 2..n {
         // Choice 1: Skip house i -> dp[i - 1]
-        // Choice 2: Take house i -> nums[i] + dp[i - 2]
-        dp[i] = max(dp[i - 1], (long long)nums[i] + dp[i - 2]);
+        // Choice 2: Rob house i  -> nums[i] + dp[i - 2]
+        dp[i] = dp[i - 1].max(nums[i] as i64 + dp[i - 2]);
     }
-    return dp[n - 1];
+    dp[n - 1]
 }`,
           python: `# 1D DP Template: House Robber / Max Non-Adjacent Sum (Python)
 def max_non_adjacent_sum(nums: list[int]) -> int:
@@ -1071,23 +1078,19 @@ public long maxNonAdjacentSum(int[] nums) {
           },
         ],
         templates: {
-          cpp: `// Bit Manipulation Essentials Template (C++)
-int findSingleUnique(const vector<int>& nums) {
-    int xorSum = 0;
-    for (int x : nums) {
-        xorSum ^= x; // Pairs cancel out: a ^ a == 0
-    }
-    return xorSum;
+          rust: `// Bit Manipulation Essentials Template (Rust)
+fn find_single_unique(nums: &[i32]) -> i32 {
+    nums.iter().fold(0, |acc, &x| acc ^ x) // Pairs cancel: a ^ a == 0
 }
 
-// Count set 1-bits using Brian Kernighan's trick
-int countSetBits(unsigned int n) {
-    int count = 0;
-    while (n > 0) {
-        n &= (n - 1); // Clears the lowest set 1-bit!
-        count++;
+// Count set 1-bits via Brian Kernighan's trick (or built-in n.count_ones()!)
+fn count_set_bits(mut n: u32) -> u32 {
+    let mut count = 0;
+    while n > 0 {
+        n &= n - 1; // Clears the lowest set 1-bit!
+        count += 1;
     }
-    return count;
+    count
 }`,
           python: `# Bit Manipulation Essentials Template (Python)
 def find_single_unique(nums: list[int]) -> int:

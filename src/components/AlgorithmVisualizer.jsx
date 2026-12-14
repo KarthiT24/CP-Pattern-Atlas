@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play,
@@ -14,9 +14,11 @@ import {
   ArrowRight,
   Target,
   Flame,
+  Code2,
 } from 'lucide-react';
 import { PRESET_CONFIGS, generateSteps } from '../data/visualizerSteps';
 import { DOMAIN_DISTRACTORS } from '../data/extraVisualizerSteps';
+import { PSEUDOCODE_SPECS } from '../data/pseudocodeTraces';
 
 const POINTER_STYLES = {
   L: { backgroundColor: 'var(--accent-primary)', color: '#ffffff' },
@@ -55,23 +57,42 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speedMs, setSpeedMs] = useState(1100);
   const [showCustomInput, setShowCustomInput] = useState(false);
+  const [showSyncedCode, setShowSyncedCode] = useState(true);
 
   // Interactive "Predict Next Step" Challenge Mode
   const [predictMode, setPredictMode] = useState(false);
   const [streak, setStreak] = useState(0);
   const [predictionFeedback, setPredictionFeedback] = useState(null);
-  const [inputError, setInputError] = useState(null);
-  const predictTimerRef = useRef(null);
 
+  // Algo-Lab-style Keyboard Shortcuts (← Prev, → Next, Space Play/Pause, R Reset)
   useEffect(() => {
-    return () => {
-      if (predictTimerRef.current) clearTimeout(predictTimerRef.current);
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setIsPlaying(false);
+        setCurrentStepIdx((prev) => Math.min(steps.length - 1, prev + 1));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setIsPlaying(false);
+        setCurrentStepIdx((prev) => Math.max(0, prev - 1));
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        setPredictMode(false);
+        setIsPlaying((p) => !p);
+      } else if (e.key.toLowerCase() === 'r') {
+        setIsPlaying(false);
+        setCurrentStepIdx(0);
+      }
     };
-  }, []);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [steps.length]);
 
   // Reset when variant changes
   useEffect(() => {
-    if (predictTimerRef.current) clearTimeout(predictTimerRef.current);
     const cfg = PRESET_CONFIGS[variantId] || PRESET_CONFIGS['opposite-ends'];
     setArrayInput(cfg.defaultArray.join(', '));
     setTargetInput(String(cfg.defaultTarget));
@@ -80,7 +101,6 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
     setCurrentStepIdx(0);
     setIsPlaying(false);
     setPredictionFeedback(null);
-    setInputError(null);
   }, [variantId]);
 
   // Playback interval
@@ -105,11 +125,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
       .filter((n) => !Number.isNaN(n))
       .slice(0, 12);
 
-    if (parsedArr.length < 2) {
-      setInputError('Please enter at least 2 comma-separated integers.');
-      return;
-    }
-    setInputError(null);
+    if (parsedArr.length < 2) return;
     const parsedTarget = parseInt(targetInput, 10);
     const validTarget = Number.isNaN(parsedTarget) ? preset.defaultTarget : parsedTarget;
 
@@ -121,7 +137,6 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
   };
 
   const handleResetToPreset = () => {
-    setInputError(null);
     setArrayInput(preset.defaultArray.join(', '));
     setTargetInput(String(preset.defaultTarget));
     const newSteps = generateSteps(variantId, preset.defaultArray, preset.defaultTarget);
@@ -133,6 +148,10 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
 
   const step = steps[currentStepIdx] || steps[0];
   const nextStep = currentStepIdx < steps.length - 1 ? steps[currentStepIdx + 1] : null;
+  const pseudoSpec = PSEUDOCODE_SPECS[variantId] || null;
+  const activeCodeLine = pseudoSpec
+    ? pseudoSpec.pickLine(step, currentStepIdx, steps.length)
+    : -1;
 
   // Build 3 context-aware multiple-choice options for "Predict Next Step" mode
   const predictionOptions = useMemo(() => {
@@ -170,8 +189,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
         msg: `Spot on! +15 Confidence XP! Advancing to Step ${currentStepIdx + 2}...`,
       });
       if (onEarnXp) onEarnXp(15);
-      if (predictTimerRef.current) clearTimeout(predictTimerRef.current);
-      predictTimerRef.current = setTimeout(() => {
+      setTimeout(() => {
         setCurrentStepIdx((prev) => Math.min(steps.length - 1, prev + 1));
         setPredictionFeedback(null);
       }, 650);
@@ -185,54 +203,65 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
   };
 
   return (
-    <div className="rounded-3xl ux-card overflow-hidden">
-      {/* Top Header Bar */}
+    <div className="ux-panel overflow-hidden">
+      {/* Compact Studio Toolbar */}
       <div
-        className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 border-b"
-        style={{ borderColor: 'var(--border-card)', backgroundColor: 'var(--bg-inset)' }}
+        className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-5 py-3 border-b ux-inset"
+        style={{ borderColor: 'var(--border-card)' }}
       >
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-extrabold ux-badge-primary">
-              <Sparkles className="w-3.5 h-3.5" />
-              Interactive Step-by-Step Visualizer
-            </span>
-            <span className="text-xs font-mono font-bold ux-text-muted">
-              Step {currentStepIdx + 1} of {steps.length}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm sm:text-base font-extrabold ux-text-main truncate">
+              {preset.title}
+            </h3>
+            <span className="px-2 py-0.5 rounded-md ux-card text-[11px] font-mono font-bold ux-text-muted shrink-0">
+              {currentStepIdx + 1} / {steps.length}
             </span>
             {streak > 0 && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold ux-callout-warn">
-                <Flame className="w-3.5 h-3.5" /> {streak} Prediction Streak!
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold ux-callout-warn shrink-0">
+                <Flame className="w-3 h-3" /> {streak} streak
               </span>
             )}
           </div>
-          <h3 className="text-lg sm:text-xl font-extrabold ux-text-main mt-1.5">{preset.title}</h3>
-          <p className="text-xs sm:text-sm ux-text-body mt-0.5">{preset.description}</p>
+          <p className="text-xs ux-text-muted mt-0.5 line-clamp-1">{preset.description}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button
+            onClick={() => setShowSyncedCode((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              showSyncedCode ? 'ux-badge-secondary' : 'ux-card hover:opacity-90'
+            }`}
+            title="Toggle synchronized pseudocode"
+          >
+            <Code2 className="w-3.5 h-3.5" />
+            <span>Code</span>
+          </button>
+
           <button
             onClick={() => {
               setPredictMode((p) => !p);
               setIsPlaying(false);
               setPredictionFeedback(null);
             }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition ${
-              predictMode ? 'ux-callout-positive ring-2 shadow-sm' : 'ux-card hover:opacity-90'
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              predictMode ? 'ux-callout-positive ring-1' : 'ux-card hover:opacity-90'
             }`}
+            title="Challenge yourself by predicting the next step (+15 XP)"
           >
-            <Target className="w-4 h-4" />
-            {predictMode ? '🎯 Predict Mode: ON' : '🎯 Predict Next Step Mode'}
+            <Target className="w-3.5 h-3.5" />
+            <span>{predictMode ? 'Predict: ON' : 'Predict'}</span>
           </button>
 
           <button
             onClick={() => setShowCustomInput((v) => !v)}
-            className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition ${
-              showCustomInput ? 'ux-btn-primary shadow-md' : 'ux-card hover:opacity-90'
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              showCustomInput ? 'ux-btn-primary' : 'ux-card hover:opacity-90'
             }`}
+            title="Test your own custom array & target"
           >
             <Sliders className="w-3.5 h-3.5" />
-            {showCustomInput ? 'Hide Input' : 'Custom Input'}
+            <span>Input</span>
           </button>
         </div>
       </div>
@@ -245,9 +274,9 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             onSubmit={handleApplyCustom}
-            className="px-6 py-4 border-b flex flex-wrap items-end gap-4 overflow-hidden ux-inset"
+            className="px-3.5 sm:px-5 py-4 border-b flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-3 overflow-hidden ux-inset"
           >
-            <div className="flex-1 min-w-[220px]">
+            <div className="w-full sm:flex-1 sm:min-w-[200px]">
               <label className="block text-xs font-bold ux-text-muted mb-1">
                 Array Elements (comma-separated, max 12)
               </label>
@@ -259,7 +288,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                 placeholder="e.g. 2, 5, 8, 11, 14, 19"
               />
             </div>
-            <div className="w-60">
+            <div className="w-full sm:w-52">
               <label className="block text-xs font-bold ux-text-muted mb-1">
                 {preset.targetLabel}
               </label>
@@ -285,34 +314,32 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                 Default Preset
               </button>
             </div>
-            {inputError && (
-              <div className="w-full text-xs font-bold" style={{ color: 'var(--danger-badge)' }}>
-                {inputError}
-              </div>
-            )}
           </motion.form>
         )}
       </AnimatePresence>
 
       {/* Main Visualization Canvas */}
-      <div className="p-6 sm:p-8 space-y-6">
-        {/* Live Metrics & State Telemetry */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-2xl ux-inset">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider ux-text-muted">
+      <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-5">
+        {/* Sleek Single-Row Telemetry Ribbon */}
+        <div
+          className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x rounded-2xl ux-inset overflow-hidden"
+          style={{ borderColor: 'var(--border-card)' }}
+        >
+          <div className="px-4 py-3">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider ux-text-muted block">
               {step.metricLabel}
             </span>
-            <div className="text-base font-mono font-extrabold ux-text-main mt-1">
+            <div className="text-sm font-mono font-extrabold ux-text-main mt-0.5 truncate">
               {step.metricValue}
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl ux-inset">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider ux-text-muted">
+          <div className="px-4 py-3">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider ux-text-muted block">
               {step.secondaryLabel}
             </span>
             <div
-              className="text-base font-mono font-extrabold mt-1 truncate"
+              className="text-sm font-mono font-extrabold mt-0.5 truncate"
               style={{ color: 'var(--accent-primary)' }}
               title={step.secondaryValue}
             >
@@ -320,20 +347,24 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl ux-inset">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider ux-text-muted">
+          <div className="px-4 py-3">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider ux-text-muted block">
               Active Pointers
             </span>
-            <div className="flex flex-wrap items-center gap-2 mt-1">
-              {Object.entries(step.pointers).map(([pName, pIdx]) => (
-                <span
-                  key={pName}
-                  style={POINTER_STYLES[pName] || POINTER_STYLES.L}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-mono font-extrabold shadow-sm"
-                >
-                  {pName} = {pIdx}
-                </span>
-              ))}
+            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+              {Object.keys(step.pointers || {}).length === 0 ? (
+                <span className="text-xs font-mono ux-text-muted">—</span>
+              ) : (
+                Object.entries(step.pointers).map(([pName, pIdx]) => (
+                  <span
+                    key={pName}
+                    style={POINTER_STYLES[pName] || POINTER_STYLES.L}
+                    className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-extrabold"
+                  >
+                    {pName}={pIdx}
+                  </span>
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -346,7 +377,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
 
         {/* Array Cells & Animated Pointers Stage (shown when not purely 2D table / Trie) */}
         {!step.tableView && !step.treeView && (
-        <div className="relative py-8 px-4 rounded-3xl ux-inset overflow-x-auto">
+        <div className="relative py-5 sm:py-8 px-3 sm:px-4 rounded-2xl ux-inset overflow-x-auto">
           {step.windowRange && (
             <div className="flex items-center justify-center mb-4">
               <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-mono font-extrabold ux-badge-secondary">
@@ -365,7 +396,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
             </div>
           )}
 
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3.5 min-w-max mx-auto py-4">
+          <div className="flex items-center justify-center gap-2 sm:gap-3 min-w-max mx-auto py-3 sm:py-4">
             {step.array.map((val, idx) => {
               const isEliminated = step.eliminatedIndices?.includes(idx);
               const isHighlighted = step.highlightedIndices?.includes(idx);
@@ -378,13 +409,13 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                 ([, pIdx]) => pIdx === idx
               );
 
-              let cellClass = 'ux-cell-default';
+              let cellClass = 'ux-cell-default ux-iso-tile';
               if (step.status === 'found' && isHighlighted) {
-                cellClass = 'ux-cell-window scale-105 shadow-md';
+                cellClass = 'ux-cell-window ux-iso-tile-active';
               } else if (isHighlighted) {
-                cellClass = 'ux-cell-active scale-105 shadow-md';
+                cellClass = 'ux-cell-active ux-iso-tile-active';
               } else if (inWindow) {
-                cellClass = 'ux-cell-window';
+                cellClass = 'ux-cell-window ux-iso-tile';
               } else if (isEliminated) {
                 cellClass = 'ux-cell-default opacity-35';
               }
@@ -395,7 +426,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                     <span className="text-[11px] font-mono font-semibold ux-text-muted">
                       idx {idx}
                     </span>
-                    {cellBadge != null && (
+                    {cellBadge !== null && (
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-extrabold ${
                           cellBadge === 'T'
@@ -415,7 +446,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                   <motion.div
                     layout
                     transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-                    className={`relative min-w-[3.5rem] sm:min-w-[4rem] px-2 h-14 sm:h-16 rounded-2xl border-2 flex flex-col items-center justify-center font-mono text-lg sm:text-xl font-extrabold ${cellClass}`}
+                    className={`relative w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-xl sm:rounded-2xl border-2 flex flex-col items-center justify-center font-mono text-sm sm:text-lg md:text-xl font-extrabold transition-all ${cellClass}`}
                   >
                     {val}
                     {isCycleEntry && (
@@ -483,46 +514,79 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
           </div>
         )}
 
-        {/* Live Step Decision & Reasoning Callout */}
-        <motion.div
-          key={currentStepIdx}
-          initial={{ opacity: 0.6, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`p-5 rounded-2xl flex items-start gap-3.5 ${
-            step.status === 'found'
-              ? 'ux-callout-positive'
-              : step.status === 'not-found'
-              ? 'ux-callout-danger'
-              : 'ux-callout-info'
-          }`}
-        >
-          <div className="mt-0.5 shrink-0">
-            {step.status === 'found' ? (
-              <CheckCircle2 className="w-5 h-5" />
-            ) : step.status === 'not-found' ? (
-              <AlertCircle className="w-5 h-5" />
-            ) : (
-              <ArrowRight className="w-5 h-5" />
-            )}
-          </div>
-          <div className="space-y-1">
-            <div className="text-sm sm:text-base font-extrabold">{step.actionTitle}</div>
-            <p className="text-xs sm:text-sm leading-relaxed opacity-95">{step.reasoning}</p>
-          </div>
-        </motion.div>
-
-        {/* Playback Controls & Scrubber */}
+        {/* Live Step Decision + Algo-Lab Synchronized Pseudocode Panel */}
         <div
-          className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t"
+          className={`grid grid-cols-1 ${
+            showSyncedCode && pseudoSpec ? 'xl:grid-cols-12' : ''
+          } gap-4 items-stretch`}
+        >
+          <motion.div
+            key={currentStepIdx}
+            initial={{ opacity: 0.6, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`${
+              showSyncedCode && pseudoSpec ? 'xl:col-span-7' : ''
+            } min-w-0 p-4 sm:p-5 rounded-2xl flex items-start gap-3 ${
+              step.status === 'found'
+                ? 'ux-callout-positive'
+                : step.status === 'not-found'
+                ? 'ux-callout-danger'
+                : 'ux-callout-info'
+            }`}
+          >
+            <div className="mt-0.5 shrink-0">
+              {step.status === 'found' ? (
+                <CheckCircle2 className="w-5 h-5" />
+              ) : step.status === 'not-found' ? (
+                <AlertCircle className="w-5 h-5" />
+              ) : (
+                <ArrowRight className="w-5 h-5" />
+              )}
+            </div>
+            <div className="space-y-1 min-w-0">
+              <div className="text-sm sm:text-base font-extrabold">{step.actionTitle}</div>
+              <p className="text-xs sm:text-sm leading-relaxed opacity-95">{step.reasoning}</p>
+            </div>
+          </motion.div>
+
+          {showSyncedCode && pseudoSpec && (
+            <div className="xl:col-span-5 min-w-0 rounded-2xl ux-code-block p-3.5 font-mono text-[11px] sm:text-xs space-y-0.5 overflow-x-auto">
+              <div className="flex items-center justify-between pb-1.5 mb-1 border-b border-white/10 text-[10px] uppercase tracking-wider opacity-70">
+                <span>⚡ Live Synced Pseudocode</span>
+                <span>{pseudoSpec.title}</span>
+              </div>
+              {pseudoSpec.lines.map((line, lIdx) => {
+                const isActive = lIdx === activeCodeLine;
+                return (
+                  <div
+                    key={lIdx}
+                    className={`px-2 py-0.5 rounded-md flex items-center gap-2 transition ${
+                      isActive
+                        ? 'bg-amber-400/25 text-amber-200 font-extrabold ring-1 ring-amber-400/50'
+                        : 'opacity-75'
+                    }`}
+                  >
+                    <span className="w-3 shrink-0 text-amber-300">{isActive ? '▶' : ''}</span>
+                    <span className="whitespace-pre">{line}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Playback Controls, Keyboard Shortcut Hints & Scrubber */}
+        <div
+          className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 pt-4 border-t"
           style={{ borderColor: 'var(--border-card)' }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <button
               onClick={() => {
                 setIsPlaying(false);
                 setCurrentStepIdx(0);
               }}
-              title="Reset to start"
+              title="Reset to start (Key: R)"
               className="p-2.5 rounded-xl ux-inset-interactive"
             >
               <RotateCcw className="w-4 h-4" />
@@ -533,7 +597,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                 setCurrentStepIdx((prev) => Math.max(0, prev - 1));
               }}
               disabled={currentStepIdx === 0}
-              title="Previous Step"
+              title="Previous Step (Key: ←)"
               className="p-2.5 rounded-xl ux-inset-interactive disabled:opacity-40"
             >
               <SkipBack className="w-4 h-4" />
@@ -548,6 +612,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                   setIsPlaying((p) => !p);
                 }
               }}
+              title="Play / Pause (Key: Space)"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl ux-btn-primary text-xs font-extrabold shadow-md"
             >
               {isPlaying ? (
@@ -567,14 +632,24 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                 setCurrentStepIdx((prev) => Math.min(steps.length - 1, prev + 1));
               }}
               disabled={currentStepIdx >= steps.length - 1}
-              title="Next Step"
+              title="Next Step (Key: →)"
               className="p-2.5 rounded-xl ux-inset-interactive disabled:opacity-40"
             >
               <SkipForward className="w-4 h-4" />
             </button>
+
+            <div className="hidden md:flex items-center gap-1.5 pl-2 text-[11px] ux-text-muted">
+              <span className="ux-kbd">←</span>
+              <span className="ux-kbd">→</span>
+              <span>Step</span>
+              <span className="ux-kbd ml-1">Space</span>
+              <span>Play</span>
+              <span className="ux-kbd ml-1">R</span>
+              <span>Reset</span>
+            </div>
           </div>
 
-          <div className="flex-1 max-w-xs flex items-center gap-3">
+          <div className="w-full sm:flex-1 sm:max-w-xs flex items-center gap-3">
             <input
               type="range"
               min={0}
@@ -589,7 +664,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
             />
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-xl ux-inset">
+          <div className="flex items-center justify-center gap-1 p-1 rounded-xl ux-inset w-full sm:w-auto">
             {[
               { label: '0.5x', ms: 1800 },
               { label: '1x', ms: 1100 },
@@ -663,11 +738,10 @@ function GraphCanvasView({ graph }) {
           <marker
             id="viz-arrow"
             viewBox="0 0 10 10"
-            markerUnits="userSpaceOnUse"
-            refX="32"
+            refX="27"
             refY="5"
-            markerWidth="9"
-            markerHeight="9"
+            markerWidth="6"
+            markerHeight="6"
             orient="auto-start-reverse"
           >
             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-primary)" />
@@ -675,11 +749,10 @@ function GraphCanvasView({ graph }) {
           <marker
             id="viz-arrow-danger"
             viewBox="0 0 10 10"
-            markerUnits="userSpaceOnUse"
-            refX="32"
+            refX="27"
             refY="5"
-            markerWidth="9"
-            markerHeight="9"
+            markerWidth="6"
+            markerHeight="6"
             orient="auto-start-reverse"
           >
             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--danger-badge)" />

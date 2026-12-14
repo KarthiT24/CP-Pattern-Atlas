@@ -9,8 +9,10 @@ import {
   Sparkles,
   Compass,
   Award,
+  ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
+  Target,
 } from 'lucide-react';
 import { PATTERN_QUIZ_PROBLEMS, COMPARISON_MATRIX, APPROACHES } from '../data/patternsData';
 
@@ -128,9 +130,21 @@ export default function PatternQuizAndComparison({
   completedChecks = {},
   onCompleteCheck,
   onSelectPattern,
+  activeSubTab = 'quiz',
+  onChangeSubTab,
+  hideChrome = false,
 }) {
+  const [internalTab, setInternalTab] = useState(activeSubTab);
+  const currentTab = onChangeSubTab ? activeSubTab : internalTab;
+  const setTab = (t) => {
+    setInternalTab(t);
+    if (onChangeSubTab) onChangeSubTab(t);
+  };
+
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [showClues, setShowClues] = useState({});
+  const [quizViewMode, setQuizViewMode] = useState('focus'); // 'focus' (1-by-1) | 'all'
+  const [currentQuizIdx, setCurrentQuizIdx] = useState(0);
 
   // Interactive Constraint-to-Algorithm Advisor state
   const [advN, setAdvN] = useState('large');
@@ -201,10 +215,60 @@ export default function PatternQuizAndComparison({
     (q) => !!completedChecks[`gym-${q.id}`] || selectedAnswers[q.id] === q.correctOptionId
   ).length;
 
+  const visibleQuizzes =
+    quizViewMode === 'focus'
+      ? [PATTERN_QUIZ_PROBLEMS[currentQuizIdx] || PATTERN_QUIZ_PROBLEMS[0]]
+      : PATTERN_QUIZ_PROBLEMS;
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
+      {/* Clean Document-First Gym Header (hidden inside unified Algo Lab shell) */}
+      {!hideChrome && (
+      <header className="space-y-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-xs">
+            <span
+              className="font-mono font-bold uppercase tracking-wider"
+              style={{ color: 'var(--accent-primary)' }}
+            >
+              Chapter 04
+            </span>
+            <span className="ux-text-muted">•</span>
+            <span className="ux-text-muted font-medium">Practice & Assessment Gym</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold ux-text-main tracking-tight">
+            Pattern Recognition & Problem Decoding
+          </h1>
+          <p className="text-sm ux-text-body max-w-3xl leading-relaxed">
+            Test your instincts on contest statements, map input constraints to optimal time complexities, and compare all 16 algorithm families side-by-side.
+          </p>
+        </div>
+
+        <div className="ux-tab-bar">
+          {[
+            { id: 'quiz', label: `Spot the Pattern (${PATTERN_QUIZ_PROBLEMS.length})`, icon: Target },
+            { id: 'advisor', label: 'Constraint Advisor', icon: SlidersHorizontal },
+            { id: 'matrix', label: 'Comparison Matrix', icon: Scale },
+          ].map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`ux-tab ${currentTab === t.id ? 'ux-tab-active' : ''}`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </header>
+      )}
+
       {/* Section 1: Interactive Constraint-to-Algorithm Advisor */}
-      <div className="rounded-3xl ux-hero p-6 sm:p-8 space-y-6">
+      {currentTab === 'advisor' && (
+      <div className="ux-panel p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3.5">
             <div className="p-3 rounded-2xl ux-btn-primary shrink-0 shadow-md">
@@ -336,9 +400,11 @@ export default function PatternQuizAndComparison({
           ))}
         </div>
       </div>
+      )}
 
       {/* Section 2: Master Comparison Matrix across ALL Approaches */}
-      <div className="rounded-3xl ux-card p-6 sm:p-8 space-y-5">
+      {currentTab === 'matrix' && (
+      <div className="ux-panel p-5 sm:p-6 space-y-5">
         <div className="flex items-start gap-3.5">
           <div className="p-3 rounded-2xl ux-badge-secondary shrink-0">
             <Scale className="w-5 h-5" />
@@ -356,8 +422,37 @@ export default function PatternQuizAndComparison({
           </div>
         </div>
 
+        {/* Mobile Stacked Cards for Comparison Matrix */}
+        <div className="md:hidden space-y-3">
+          {COMPARISON_MATRIX.map((row, idx) => (
+            <div key={idx} className="p-4 rounded-xl ux-inset space-y-2">
+              <div className="text-sm font-extrabold" style={{ color: 'var(--accent-primary)' }}>
+                {row.approach}
+              </div>
+              <p className="text-xs ux-text-main leading-relaxed">{row.bestFor}</p>
+              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+                <div className="p-2 rounded-lg ux-card">
+                  <span className="ux-text-muted block text-[10px]">Sorting Needed?</span>
+                  <span className="font-semibold ux-text-main">{row.requiresSorted}</span>
+                </div>
+                <div className="p-2 rounded-lg ux-card">
+                  <span className="ux-text-muted block text-[10px]">Negatives?</span>
+                  <span className="font-mono font-bold" style={{ color: 'var(--positive-badge)' }}>
+                    {row.handlesNegatives}
+                  </span>
+                </div>
+              </div>
+              <div className="text-[11px] font-mono ux-text-body pt-1 border-t" style={{ borderColor: 'var(--border-card)' }}>
+                <span className="ux-text-muted font-sans">Clue: </span>
+                {row.giveawayPhrase}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop & Tablet Table */}
         <div
-          className="overflow-x-auto rounded-2xl border"
+          className="hidden md:block overflow-x-auto rounded-2xl border"
           style={{ borderColor: 'var(--border-card)' }}
         >
           <table className="w-full text-left border-collapse">
@@ -402,9 +497,11 @@ export default function PatternQuizAndComparison({
           </table>
         </div>
       </div>
+      )}
 
       {/* Section 3: Interactive 16-Problem "Spot the Pattern" Trainer (+40 XP Each!) */}
-      <div className="rounded-3xl ux-card p-6 sm:p-8 space-y-6">
+      {currentTab === 'quiz' && (
+      <div className="ux-panel p-5 sm:p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="p-3 rounded-2xl ux-badge-primary shrink-0">
@@ -423,10 +520,28 @@ export default function PatternQuizAndComparison({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="px-4 py-2 rounded-xl ux-callout-positive text-xs font-mono font-extrabold flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-1 p-1 rounded-xl ux-inset">
+              <button
+                onClick={() => setQuizViewMode('focus')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                  quizViewMode === 'focus' ? 'ux-btn-primary' : 'ux-text-body'
+                }`}
+              >
+                1-by-1 Focus
+              </button>
+              <button
+                onClick={() => setQuizViewMode('all')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                  quizViewMode === 'all' ? 'ux-btn-primary' : 'ux-text-body'
+                }`}
+              >
+                List All {PATTERN_QUIZ_PROBLEMS.length}
+              </button>
+            </div>
+            <div className="px-3.5 py-2 rounded-xl ux-callout-positive text-xs font-mono font-extrabold flex items-center gap-1.5">
               <Award className="w-4 h-4" />
-              Mastered: {masteredGymCount} / {PATTERN_QUIZ_PROBLEMS.length}
+              {masteredGymCount} / {PATTERN_QUIZ_PROBLEMS.length}
             </div>
             {Object.keys(selectedAnswers).length > 0 && (
               <button
@@ -434,16 +549,44 @@ export default function PatternQuizAndComparison({
                   setSelectedAnswers({});
                   setShowClues({});
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl ux-inset-interactive text-xs font-extrabold"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl ux-inset-interactive text-xs font-extrabold"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset Attempts
+                <RotateCcw className="w-3.5 h-3.5" /> Reset
               </button>
             )}
           </div>
         </div>
 
+        {/* Focused 1-by-1 Progress Dots */}
+        {quizViewMode === 'focus' && (
+          <div className="flex items-center gap-1.5">
+            {PATTERN_QUIZ_PROBLEMS.map((pq, idx) => {
+              const isCur = idx === currentQuizIdx;
+              const isDone =
+                !!completedChecks[`gym-${pq.id}`] ||
+                selectedAnswers[pq.id] === pq.correctOptionId;
+              return (
+                <button
+                  key={pq.id}
+                  onClick={() => setCurrentQuizIdx(idx)}
+                  title={pq.title}
+                  className="flex-1 h-2.5 rounded-full transition-all"
+                  style={{
+                    backgroundColor: isCur
+                      ? 'var(--accent-primary)'
+                      : isDone
+                      ? 'var(--positive-badge)'
+                      : 'var(--border-card)',
+                    transform: isCur ? 'scaleY(1.35)' : undefined,
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
+
         <div className="space-y-6">
-          {PATTERN_QUIZ_PROBLEMS.map((q) => {
+          {visibleQuizzes.map((q) => {
             const picked = selectedAnswers[q.id];
             const isCorrect = picked === q.correctOptionId;
             const isPreviouslyMastered = !!completedChecks[`gym-${q.id}`];
@@ -540,7 +683,37 @@ export default function PatternQuizAndComparison({
             );
           })}
         </div>
+
+        {quizViewMode === 'focus' && (
+          <div
+            className="pt-4 border-t flex items-center justify-between gap-3"
+            style={{ borderColor: 'var(--border-card)' }}
+          >
+            <button
+              onClick={() => setCurrentQuizIdx((i) => Math.max(0, i - 1))}
+              disabled={currentQuizIdx === 0}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl ux-inset-interactive text-xs font-extrabold disabled:opacity-40"
+            >
+              <ChevronLeft className="w-4 h-4" /> Previous Problem
+            </button>
+            <span className="text-xs font-mono font-bold ux-text-muted">
+              Problem {currentQuizIdx + 1} of {PATTERN_QUIZ_PROBLEMS.length}
+            </span>
+            <button
+              onClick={() =>
+                setCurrentQuizIdx((i) =>
+                  Math.min(PATTERN_QUIZ_PROBLEMS.length - 1, i + 1)
+                )
+              }
+              disabled={currentQuizIdx >= PATTERN_QUIZ_PROBLEMS.length - 1}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl ux-btn-primary text-xs font-extrabold disabled:opacity-40 shadow-sm"
+            >
+              Next Problem <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
+      )}
     </div>
   );
 }

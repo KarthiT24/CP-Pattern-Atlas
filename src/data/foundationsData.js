@@ -1,13 +1,23 @@
 // Zero-jargon Computer Science, Data Types, Memory & Advanced Data Structure Foundations for complete beginners
 
 export const FOUNDATION_TRACKS = [
-  'All 10 Modules',
+  'All 11 Modules',
   'Core CS & Hardware',
   'Data Types, Sizes & RAM',
   'Linear, Tree & Graph Structures',
 ];
 
 export const JARGON_DICTIONARY = [
+  {
+    term: 'P vs. NP (Tractable vs. Verifiable)',
+    plainEnglish: 'P = problems a computer can SOLVE fast (polynomial time like O(N), O(N²)). NP = problems where, if someone hands you a candidate answer, you can CHECK (verify) whether it works fast—even if finding that answer from scratch seems to take O(2ᴺ) exponential time!',
+    analogy: 'A giant 100×100 Sudoku puzzle: solving it from scratch could take hours (exponential search), but if your friend hands you a filled grid, checking every row & column takes 30 seconds!',
+  },
+  {
+    term: 'Asymptotic Growth (Dropping Constants)',
+    plainEnglish: 'Big-O ignores leading multipliers (3N → N) and smaller terms (N² + 50N → N²) because as N grows large (10⁵+), the dominant curve completely overwhelms everything else.',
+    analogy: 'Compare walking at 5 mph vs 10 mph (constant factor 2×) against flying a rocket at N² mph—once the trip is 100,000 miles, walking speed differences vanish next to the rocket!',
+  },
   {
     term: 'Divide & Conquer',
     plainEnglish: 'Splitting a big problem into two smaller independent halves (like Merge Sort), solving each half recursively, and combining the two solved halves into the final answer.',
@@ -24,9 +34,14 @@ export const JARGON_DICTIONARY = [
     analogy: 'A phone keyboard’s autocomplete menu: typing "pro" immediately narrows you into the "p → r → o" branch containing "program", "project", and "proof".',
   },
   {
+    term: 'Ownership & Borrowing (Rust)',
+    plainEnglish: 'Rust’s compile-time memory safety rule: every heap value (like a Vec or String) has ONE Owner at a time, and other functions can temporarily Borrow read-only (&v) or mutable (&mut v) references—eliminating memory leaks, dangling pointers, and garbage collector pauses!',
+    analogy: 'Lending a library book: either many people can read the book at once (& immutable borrow), OR one person can edit notes in it (&mut exclusive borrow), and when the owner leaves the room, the book is cleanly returned to the shelf!',
+  },
+  {
     term: 'Modulo 10⁹ + 7 (1,000,000,007)',
-    plainEnglish: 'A famous large prime number used in contests whenever an answer (like counting ways in DP) would exceed 64-bit integer limits. You take `% 1000000007` after additions/multiplications so numbers never overflow.',
-    analogy: 'A 12-hour clock wraps around every 12 hours (modulo 12). Contest judges use a 1,000,000,007-hour clock so every intermediate number fits cleanly inside a 64-bit `long long`!',
+    plainEnglish: 'A famous large prime number used in contests whenever an answer (like counting ways in DP) would exceed 64-bit integer limits. You take `% 1_000_000_007` after additions/multiplications so numbers never overflow.',
+    analogy: 'A 12-hour clock wraps around every 12 hours (modulo 12). Contest judges use a 1,000,000,007-hour clock so every intermediate number fits cleanly inside a 64-bit `i64` / `long`!',
   },
   {
     term: 'Integer Overflow',
@@ -132,7 +147,7 @@ export const FOUNDATIONS_MODULES = [
       question: 'Why can a computer execute a loop of 100,000 additions in 0.001 seconds, yet fail if our instructions are slightly ambiguous?',
       options: [
         { id: 'a', text: 'Because the CPU is a literal state machine that executes billions of exact binary switch flips per second, with zero guessing.', correct: true },
-        { id: 'b', text: 'Because computers only understand Python and ignore C++.', correct: false },
+        { id: 'b', text: 'Because computers only understand Python and ignore Rust or Java.', correct: false },
         { id: 'c', text: 'Because RAM deletes instructions randomly.', correct: false },
       ],
       successMessage:
@@ -143,38 +158,38 @@ export const FOUNDATIONS_MODULES = [
     id: 'coding-syntax-basics',
     stepNumber: '02',
     track: 'Core CS & Hardware',
-    title: 'First Lines of Code: Variables, Loops, Functions & Fast I/O',
-    subtitle: 'Zero-to-code side-by-side in C++, Python & Java — step through live variables, if/else branches, loops, and contest I/O',
-    badge: 'Day-1 Coding Lab',
+    title: 'Basics of Rust, Python & Java: Syntax, Loops, Ownership & Fast I/O',
+    subtitle: 'Learn core fundamentals of Rust, Python & Java side-by-side — variables, mutability, collections, functions, memory safety & contest Fast I/O',
+    badge: 'Rust • Python • Java',
     simulatorType: 'coding-syntax',
     realWorldAnalogy:
-      'Learning your first programming language is just like learning 4 road signs! A VARIABLE (`sum = 0`) is a whiteboard where you write and update numbers. An IF/ELSE statement is a fork in the road ("If raining → take umbrella, else → sunglasses"). A LOOP (`for` / `while`) is a treadmill repeating the exact same move N times without rewriting it. And a FUNCTION is a microwave button—press `add(3, 5)` anytime to run a saved mini-recipe!',
+      'Learning Rust, Python, and Java together is like learning to drive 3 vehicles with the same 4 traffic signs! Every language uses Variables (labeled boxes), Conditionals (`if`/`else`), Loops (`for`/`while`), and Functions. Python is a nimble scooter (ultra-clean, dynamic typing), Java is a reliable family SUV (structured classes & automatic Garbage Collector), and Rust is a Formula-1 race car with built-in safety shields (compiled native speed + `let` immutable by default + Ownership checking bugs before you even run)!',
     keyConcepts: [
       {
-        title: 'Variables, Assignment (`=`) vs. Comparison (`==`)',
+        title: 'Variables, Mutability & Typing (Rust vs. Python vs. Java)',
         explanation:
-          'One of the first surprises for beginners: a single `=` means "STORE the right side into the left box" (`x = x + 5` updates `x`!). Double `==` means "ASK a true/false question: are these equal?" (`if (x == 10)`).',
+          '• **Rust**: Immutable by default (`let x = 5;`); add `mut` when a box will change (`let mut sum = 0;`)! Strong static types with smart type inference.\n• **Python**: Dynamic & concise (`sum = 0`)—no semicolons or type declarations required (indentation defines blocks!).\n• **Java**: Explicit static types (`int sum = 0;`) inside classes; use `final` for constants.',
       },
       {
-        title: 'Loops (`for` vs `while`) & Boundary Safety',
+        title: 'Loops, Ranges & 0-Based Indexing',
         explanation:
-          'Use a `for` loop when you know how many steps to take (`for i from 0 to N - 1`—remember arrays start at index 0 and end at `N - 1`!). Use a `while` loop when you stop based on a changing condition (like `while (L < R)` in Two Pointers or `while (!q.empty())` in BFS!).',
+          'All three languages index arrays from `0` to `N - 1`!\n• **Rust**: `for i in 0..n` (exclusive end) or `for &x in &arr` (borrowing elements safely!).\n• **Python**: `for i in range(n):` or `for i, x in enumerate(arr):`.\n• **Java**: `for (int i = 0; i < n; i++)` or enhanced `for (int x : arr)`.',
       },
       {
-        title: 'Contest Fast I/O (Reading & Printing Quickly)',
+        title: 'Memory Safety & Contest Fast I/O',
         explanation:
-          '• C++: Add `ios::sync_with_stdio(false); cin.tie(nullptr);` at the top of `main()`, and print `"\\n"` instead of `endl` (which flushes the buffer slowly!).\n• Python: Use `sys.stdin.read().split()` for 100k+ inputs.\n• Java: Use `BufferedReader` + `StringTokenizer` + `StringBuilder` instead of slow `Scanner`!',
+          '• **Rust**: Zero Garbage Collector! Ownership & Borrowing (`&arr`, `&mut arr`) prevent bugs at compile time. Fast I/O: read all stdin via `io::stdin().read_to_string()` + `BufWriter`.\n• **Python**: Automatic GC + huge built-ins; Fast I/O via `sys.stdin.read().split()`.\n• **Java**: Automatic JVM GC; Fast I/O via `BufferedReader` + `StringTokenizer` + `StringBuilder` (avoid slow `Scanner`!).',
       },
     ],
     confidenceQuiz: {
-      question: 'An array `arr` has length `N = 5` (`[10, 20, 30, 40, 50]`). What are the valid index numbers, and why should a C++ loop use `i < n` instead of `i <= n`?',
+      question: 'In Rust, why does `let sum = 0; sum += 5;` fail to compile unless you write `let mut sum = 0;`?',
       options: [
-        { id: 'a', text: 'Valid indices are 0, 1, 2, 3, 4 (`0` to `N - 1`). Using `i <= n` tries to read `arr[5]`, which is out-of-bounds memory!', correct: true },
-        { id: 'b', text: 'Arrays always start at index 1 and end at index N + 1.', correct: false },
-        { id: 'c', text: 'Loops can only run up to index 2.', correct: false },
+        { id: 'a', text: 'Because Rust variables are IMMUTABLE by default to prevent accidental state bugs—you explicitly opt in with `mut` whenever a variable needs to change!', correct: true },
+        { id: 'b', text: 'Because Rust does not support integers or addition.', correct: false },
+        { id: 'c', text: 'Because `let` only works in Python and Java.', correct: false },
       ],
       successMessage:
-        'Boom! Mastering 0-based indexing (`0 .. N-1`) prevents the #1 beginner crash (Index Out of Bounds / Segfault)!',
+        'Spot on! Explicit mutability (`let mut`) and 0-based ranges (`0..n`) are two of the cleanest habits in modern Rust!',
     },
   },
   {
@@ -182,75 +197,75 @@ export const FOUNDATIONS_MODULES = [
     stepNumber: '03',
     track: 'Data Types, Sizes & RAM',
     title: 'Data Types, Bit Sizes, Ranges & Overflow',
-    subtitle: 'How much RAM each variable uses (1B to 8B), max number limits (10⁹ vs 10¹⁸), float traps, and stopping Integer Overflow',
+    subtitle: 'How much RAM each variable uses (1B to 8B), max number limits (10⁹ vs 10¹⁸), float traps, and stopping Integer Overflow in Rust, Java & Python',
     badge: 'Must-Know for Contests',
     simulatorType: 'datatypes-sizes',
     realWorldAnalogy:
-      'Think of Data Types as shipping boxes of fixed sizes! A 1-Byte `char` is a ring box (holds up to 127). A 4-Byte `int` is a shoebox (holds numbers up to ~2.14 billion, or 2×10⁹). An 8-Byte `long long` is a giant moving crate (holds numbers up to ~9.22 quintillion, or 9×10¹⁸). If you multiply two 100,000s (which equals 10 billion) and try to cram it into a 4-Byte `int` shoebox, the box bursts and wraps around into garbage—that is INTEGER OVERFLOW!',
+      'Think of Data Types as shipping boxes of fixed sizes! A 1-Byte `u8`/`byte` is a ring box (0..255). A 4-Byte `i32`/`int` is a shoebox (holds numbers up to ~2.14 billion, or 2×10⁹). An 8-Byte `i64`/`long` is a giant moving crate (holds up to ~9.22 quintillion, or 9×10¹⁸). Cramming `100,000 × 100,000` (10 billion) into a 32-bit `i32`/`int` bursts the box—in Java & Release Rust it wraps around silently, while Debug Rust catches it immediately with an overflow panic!',
     keyConcepts: [
       {
         title: 'Exact Byte Sizes & The Golden 10⁹ vs 10¹⁸ Rule',
         explanation:
-          '• `bool` / `char`: 1 Byte (8 bits) → true/false or ASCII -128..127\n• `int` (C++/Java): 4 Bytes (32 bits) → ±2.14 × 10⁹ (safe up to ~10⁹)\n• `long long` (C++) / `long` (Java): 8 Bytes (64 bits) → ±9.22 × 10¹⁸ (safe up to ~10¹⁸)\n• Python `int`: Arbitrary precision (28+ Bytes)—never overflows, auto-expands in RAM!',
+          '• `bool` / `u8` / `byte`: 1 Byte (8 bits) → true/false or ASCII bytes (note: Rust `char` is 4B Unicode, Java `char` is 2B UTF-16!)\n• `i32` (Rust) / `int` (Java): 4 Bytes (32 bits) → ±2.14 × 10⁹ (safe up to ~10⁹)\n• `i64` (Rust) / `long` (Java): 8 Bytes (64 bits) → ±9.22 × 10¹⁸ (safe up to ~10¹⁸)\n• Python `int`: Arbitrary precision (28+ Bytes)—never overflows, auto-expands in RAM!',
       },
       {
-        title: 'The #1 Silent Bug: `int * int` Overflow & Unsigned Traps',
+        title: 'The #1 Silent Bug: `i32 * i32` Overflow & `usize` Underflow',
         explanation:
-          'In C++ and Java, if `int a = 100000, b = 100000;`, writing `long long ans = a * b;` STILL OVERFLOWS! Why? Because `a * b` is computed inside a 32-bit `int` box BEFORE copying into `ans`! Fix: write `1LL * a * b` (or `(long) a * b`). Also beware `unsigned` types (`size_t`): `0u - 1` wraps around to +4,294,967,295!',
+          'In Rust and Java, if `a: i32 = 100_000, b: i32 = 100_000`, multiplying `a * b` happens in 32-bit BEFORE casting! Fix: cast FIRST → `(a as i64) * (b as i64)` in Rust or `(long) a * b` in Java. Also watch Rust’s unsigned `usize` (`v.len()`): `0usize - 1` panics/underflows! Use `v.len().saturating_sub(1)` or `isize`!',
       },
       {
-        title: 'Floating-Point Precision (`float` vs `double`)',
+        title: 'Floating-Point Precision (`f32`/`float` vs `f64`/`double`)',
         explanation:
-          '`float` (4 Bytes) only keeps ~7 accurate decimal digits—never use it in contests! Always use `double` (8 Bytes, ~15–17 digits) or `long double`. Because binary fractions cannot represent `0.1` cleanly (`0.1 + 0.2 = 0.30000000000000004`), compare floats using `abs(a - b) < 1e-9` instead of `a == b`!',
+          '32-bit `f32`/`float` (4 Bytes) only keeps ~7 accurate decimal digits—never use it in contests! Always use 64-bit `f64` (Rust) / `double` (Java) / `float` (Python, which is 64-bit!). Because binary floats cannot represent `0.1` cleanly (`0.1 + 0.2 = 0.30000000000000004`), compare using `(a - b).abs() < 1e-9`!',
       },
     ],
     confidenceQuiz: {
-      question: 'A problem states: "Array has N = 100,000 elements, and each element A[i] can be up to 10⁹. Find the sum of all elements." Which type MUST store the sum in C++/Java?',
+      question: 'A problem states: "Array has N = 100,000 elements, and each element A[i] can be up to 10⁹. Find the sum of all elements." Which type MUST store the sum in Rust / Java?',
       options: [
-        { id: 'a', text: '64-bit `long long` (C++) / `long` (Java), because the max sum is 10⁵ × 10⁹ = 10¹⁴, which easily exceeds 32-bit `int` (~2.14 × 10⁹)!', correct: true },
-        { id: 'b', text: '32-bit `int` (4 Bytes), because 10¹⁴ fits inside 2.14 billion.', correct: false },
-        { id: 'c', text: '1-Byte `char`, because sums only take 8 bits.', correct: false },
+        { id: 'a', text: '64-bit `i64` (Rust) / `long` (Java), because the max sum is 10⁵ × 10⁹ = 10¹⁴, which easily exceeds 32-bit `i32` / `int` (~2.14 × 10⁹)!', correct: true },
+        { id: 'b', text: '32-bit `i32` / `int` (4 Bytes), because 10¹⁴ fits inside 2.14 billion.', correct: false },
+        { id: 'c', text: '1-Byte `u8` / `byte`, because sums only take 8 bits.', correct: false },
       ],
       successMessage:
-        'Spot on! Checking max possible answer against 2×10⁹ saves you from 90% of "Wrong Answer on Test 12" bugs!',
+        'Spot on! Casting to `i64` (Rust) or `long` (Java) whenever answers can pass 2×10⁹ saves you from 90% of overflow bugs!',
     },
   },
   {
     id: 'compiler-vs-interpreter',
     stepNumber: '04',
     track: 'Core CS & Hardware',
-    title: 'Compiler vs. Interpreter (How Code Runs)',
-    subtitle: 'How human-readable C++, Python, and Java turn into 0s and 1s the CPU can execute',
+    title: 'Compiler vs. Interpreter (How Rust, Python & Java Run)',
+    subtitle: 'How human-readable Rust, Python, and Java turn into 0s and 1s the CPU can execute',
     badge: 'Language Internals',
     simulatorType: 'compiler-interpreter',
     realWorldAnalogy:
-      'Imagine you wrote a cookbook in English, and a French chef needs to cook from it. A COMPILER (like C++ or Rust) translates the ENTIRE book into French ahead of time and prints a finished French book—the chef can now cook at lightning speed! An INTERPRETER (like Python or JavaScript) sits next to the chef and translates one line at a time out loud while the chef is cooking—you can start immediately without waiting for the whole book to print, but every step inside a loop is slower!',
+      'Imagine you wrote a cookbook in English, and a French chef needs to cook from it. A COMPILER (like Rust’s `rustc`) translates the ENTIRE book into French ahead of time, checks every typo and safety mistake, and prints a lightning-fast native book! An INTERPRETER (like Python) sits next to the chef translating one line at a time out loud—you can start instantly, but loops run slower! Java is a HYBRID: it compiles to portable Bytecode first, then the JVM JIT-compiles hot loops on the fly!',
     keyConcepts: [
       {
-        title: 'Compiled Languages (C, C++, Rust, Go)',
+        title: 'Compiled Native Languages (Rust, Go, C)',
         explanation:
-          'Before your program runs, the Compiler scans your entire source code, checks for type/syntax errors, optimizes loops, and outputs a standalone Machine Code binary (.exe). In Competitive Programming, C++ is loved because compiled machine code runs 10x–50x faster than interpreted code!',
+          'Before your program runs, Rust’s `rustc` compiler scans your entire code, verifies types AND memory ownership (Borrow Checker!), optimizes loops with LLVM, and outputs a native machine-code binary. That gives Rust blinding C-level speed (10x–50x faster than Python) WITH memory safety!',
       },
       {
         title: 'Interpreted Languages (Python, JavaScript, Ruby)',
         explanation:
-          'No separate compilation step! The Interpreter reads and executes your code line-by-line (via internal bytecode). If there is a typo on Line 50, Lines 1–49 will still run before crashing at Line 50. Great for rapid prototyping and clean syntax.',
+          'No separate ahead-of-time compilation step! Python reads and executes code line-by-line via its bytecode VM. If there is a type error on Line 50, Lines 1–49 will still run before crashing at Line 50. Unmatched for quick prototyping and clean syntax.',
       },
       {
-        title: 'The Hybrid JIT Approach (Java, C#)',
+        title: 'The Hybrid JIT Approach (Java, Kotlin, C#)',
         explanation:
-          'Java compiles your code halfway into platform-independent "Bytecode" (.class), and then the Java Virtual Machine (JVM) uses a Just-In-Time (JIT) compiler to turn hot loops into native machine code while the program runs!',
+          'Java’s `javac` compiles your code halfway into platform-independent "Bytecode" (`.class`), and then the Java Virtual Machine (JVM) uses a Just-In-Time (JIT) compiler to turn hot loops into native machine code while the program runs!',
       },
     ],
     confidenceQuiz: {
-      question: 'Suppose you have a syntax/type error on Line 90 of a 100-line program. What happens in C++ (Compiled) vs Python (Interpreted)?',
+      question: 'Suppose you have a type error on Line 90 of a 100-line program. What happens in Rust (Compiled) vs Python (Interpreted)?',
       options: [
-        { id: 'a', text: 'C++ refuses to build and catches the error BEFORE running Line 1; Python may run Lines 1–89 first and crash when it reaches Line 90.', correct: true },
+        { id: 'a', text: 'Rust’s compiler refuses to build and catches the error BEFORE running Line 1; Python may run Lines 1–89 first and crash when it reaches Line 90.', correct: true },
         { id: 'b', text: 'Both languages ignore the error and guess what you meant.', correct: false },
-        { id: 'c', text: 'Python translates the whole file into a .exe binary before running Line 1.', correct: false },
+        { id: 'c', text: 'Python compiles the whole file into a standalone native binary before running Line 1.', correct: false },
       ],
       successMessage:
-        'Boom! You now know the exact difference between Compile-Time errors and Run-Time errors!',
+        'Boom! You now know the exact difference between Compile-Time checks (Rust / Java) and Run-Time checks (Python)!',
     },
   },
   {
@@ -262,7 +277,7 @@ export const FOUNDATIONS_MODULES = [
     badge: 'System Architecture',
     simulatorType: 'os-scheduler',
     realWorldAnalogy:
-      'If the CPU is the kitchen stove and RAM is the countertop, the Operating System (Windows, Linux, macOS) is the Head Kitchen Manager. Each running app (like Chrome or your C++ program) is a separate restaurant order called a PROCESS with its own private counter space. Inside a Process, THREADS are individual workers sharing that same counter space to get the order done faster!',
+      'If the CPU is the kitchen stove and RAM is the countertop, the Operating System (Windows, Linux, macOS) is the Head Kitchen Manager. Each running app (like Chrome or your Rust program) is a separate restaurant order called a PROCESS with its own private counter space. Inside a Process, THREADS are individual workers sharing that same counter space to get the order done faster!',
     keyConcepts: [
       {
         title: 'What is a Process vs. a Thread?',
@@ -277,7 +292,7 @@ export const FOUNDATIONS_MODULES = [
       {
         title: 'Kernel Mode vs. User Mode (System Calls)',
         explanation:
-          'Your code runs in restricted "User Mode" so it cannot accidentally wipe the hard drive. Whenever your code wants to read input (`cin`/`input()`), print to screen (`cout`/`print`), or allocate memory, it asks the OS Kernel via a System Call (`syscall`). Tip: This is why fast I/O (`ios::sync_with_stdio(false)`) matters in C++ contests!',
+          'Your code runs in restricted "User Mode" so it cannot accidentally wipe the hard drive. Whenever your code wants to read input (`stdin`/`input()`), print to screen (`println!`/`print`), or allocate memory, it asks the OS Kernel via a System Call (`syscall`). Tip: This is why buffered I/O (`BufWriter` in Rust, `StringBuilder` in Java) matters in contests!',
       },
     ],
     confidenceQuiz: {
@@ -288,7 +303,7 @@ export const FOUNDATIONS_MODULES = [
         { id: 'c', text: 'Because printing uses the GPU instead of the CPU.', correct: false },
       ],
       successMessage:
-        'Spot on! That is the exact reason competitive programmers use fast I/O or "\\n" instead of std::endl!',
+        'Spot on! That is the exact reason competitive programmers buffer output with `BufWriter` (Rust), `StringBuilder` (Java), or `sys.stdout.write` (Python)!',
     },
   },
   {
@@ -300,22 +315,22 @@ export const FOUNDATIONS_MODULES = [
     badge: 'Crucial for DSA',
     simulatorType: 'memory-allocator',
     realWorldAnalogy:
-      'Think of RAM as a giant street of numbered byte-sized mailboxes (Addresses 0, 1, 2...). Your program splits its memory into two main zones: The STACK is like a neat stack of scratchpad sticky notes on your desk—every time you call a function, a new note is placed on top for its local variables, and when the function finishes, the note is instantly tossed! The HEAP is a giant storage warehouse down the hall where you request large, dynamic lockers (like `vector<int>(100000)` or tree nodes) and hold an 8-byte address ticket (a POINTER) on your Stack!',
+      'Think of RAM as a giant street of numbered byte-sized mailboxes (Addresses 0, 1, 2...). Your program splits its memory into two main zones: The STACK is like a neat stack of scratchpad sticky notes on your desk—every time you call a function, a new note is placed on top for its local variables, and when the function finishes, the note is instantly tossed! The HEAP is a giant storage warehouse down the hall where you request large, dynamic lockers (like Rust `Vec::with_capacity(100_000)` or Java `new int[100000]`) and hold an 8-byte reference ticket on your Stack!',
     keyConcepts: [
       {
         title: 'The Call Stack (Fast, Automatic, Limited Size)',
         explanation:
-          'Stores local variables (`int L = 0, R = n - 1`) and tracks which function called which. Allocation takes 1 CPU instruction (moving the stack pointer). However, the Stack has a strict size limit (typically 1 MB – 8 MB). Calling a recursive function 1,000,000 levels deep overflows the Stack → STACK OVERFLOW!',
+          'Stores local variables (`let mut l = 0; let mut r = n - 1;`) and tracks which function called which. Allocation takes 1 CPU instruction (moving the stack pointer). However, the Stack has a strict size limit (typically 1 MB – 8 MB). Calling a recursive function 1,000,000 levels deep overflows the Stack → STACK OVERFLOW!',
       },
       {
-        title: 'The Heap & 64-Bit Pointers (Dynamic, Huge)',
+        title: 'The Heap: Rust Ownership vs. Java/Python Garbage Collector',
         explanation:
-          'Large dynamic structures (`vector`, `List`, `HashMap`, Tree/Graph nodes) live on the Heap (up to hundreds of MBs). On modern 64-bit computers, every Pointer / Reference itself takes 8 Bytes of RAM just to store a memory address!',
+          'Large dynamic structures (`Vec`, `ArrayList`, `HashMap`, Tree/Graph nodes) live on the Heap. In Java and Python, a Garbage Collector cleans up unused Heap objects automatically; in **Rust**, the compiler’s **Ownership** system frees Heap memory deterministically the exact instant the owner goes out of scope—zero GC pauses!',
       },
       {
         title: 'Why Contiguous Arrays Are So Fast (CPU Cache Locality)',
         explanation:
-          'In an Array (`vector` / `int[]`), 4-byte `int`s sit side-by-side at addresses `100, 104, 108, 112...`. When the CPU reads index 0, it pre-loads the next 64 bytes (16 ints!) into ultra-fast L1 Cache! Chasing scattered Heap pointers (like Linked Lists) misses the cache and runs slower.',
+          'In a contiguous array (`Vec<i32>` / `int[]`), 4-byte integers sit side-by-side at addresses `100, 104, 108, 112...`. When the CPU reads index 0, it pre-loads the next 64 bytes (16 ints!) into ultra-fast L1 Cache! Chasing scattered Heap pointers (like Linked Lists) misses the cache and runs slower.',
       },
     ],
     confidenceQuiz: {
@@ -341,26 +356,26 @@ export const FOUNDATIONS_MODULES = [
       'Data structures are just specialized organizers for your tools! An ARRAY is a numbered pillbox (instant jump to slot #7, hard to squeeze a new slot in the middle). A LINKED LIST is a treasure hunt where each clue holds an arrow to the next hiding spot. A STACK is a stack of cafeteria trays (Last-In, First-Out). A QUEUE is a coffee shop line (First-In, First-Out). A HASH MAP is a coat-check counter that turns your name directly into a locker number in O(1) time!',
     keyConcepts: [
       {
-        title: 'Dynamic Arrays (`vector` / `ArrayList` / Python `list`) vs. Linked Lists',
+        title: 'Dynamic Arrays (`Vec` / `ArrayList` / Python `list`) vs. Linked Lists',
         explanation:
-          'Dynamic Arrays give O(1) instant random access (`arr[i]`) and O(1) amortized append at the end (doubling capacity when full), using just 4 bytes per `int`. Linked Lists store scattered nodes (`value` + 8-byte `next` pointer = 16–24 bytes per node!): O(1) insert/delete if you already hold the node, but O(N) slow scan to reach index `i`.',
+          'Dynamic Arrays give O(1) instant random access (`arr[i]`) and O(1) amortized append at the end (doubling capacity when full), using just 4 bytes per `i32`/`int`. Linked Lists store scattered nodes (`value` + 8-byte `next` reference = 16–24 bytes per node!): O(1) insert/delete if you already hold the node, but O(N) slow scan to reach index `i`.',
       },
       {
         title: 'Stacks (LIFO), Queues (FIFO) & Deques',
         explanation:
-          '• Stack (LIFO): `push` & `pop` at the top in O(1). Powers Undo buttons, recursion, DFS, and Monotonic Stacks!\n• Queue (FIFO): `push` at back, `pop` from front in O(1). Powers fair scheduling and Graph/Tree BFS!\n• Deque (Double-Ended Queue): O(1) push & pop at BOTH front and back!',
+          '• Stack (LIFO): `push` & `pop` at the top in O(1) (`Vec` in Rust, `list` in Python, `ArrayDeque` in Java). Powers Undo buttons, recursion, DFS, and Monotonic Stacks!\n• Queue (FIFO): `push_back` & `pop_front` in O(1) (`VecDeque` in Rust, `deque` in Python, `ArrayDeque` in Java). Powers Graph/Tree BFS!\n• Deque (Double-Ended Queue): O(1) push & pop at BOTH front and back!',
       },
       {
-        title: 'Hash Maps & Hash Sets (`unordered_map` / `dict` / `HashMap`)',
+        title: 'Hash Maps & Hash Sets (`HashMap` / `dict`)',
         explanation:
-          'A **Hash Function** scrambles any key (like `"alice"` or `10⁹`) into an array bucket index in **O(1) average time**! Beware: if many keys land in the same bucket (**Hash Collision**), worst-case can degrade to O(N)—in C++ contests, `std::map` (O(log N) balanced tree) or a custom hash avoids anti-hash tests.',
+          'A **Hash Function** scrambles any key (like `"alice"` or `10⁹`) into an array bucket index in **O(1) average time**! Bonus: Rust’s `HashMap` uses SipHash by default (resistant to anti-hash attacks!), and `BTreeMap` (Rust) / `TreeMap` (Java) give guaranteed O(log N) sorted keys.',
       },
     ],
     confidenceQuiz: {
       question: 'You need to repeatedly add new items at the back AND remove the oldest item from the front in O(1) time (like level-by-level BFS). Which structure is built for this?',
       options: [
-        { id: 'a', text: 'A Queue / Deque (`std::queue` / `collections.deque` / `ArrayDeque`), which gives O(1) enqueue at back and O(1) dequeue from front!', correct: true },
-        { id: 'b', text: 'Calling `arr.erase(arr.begin())` / `list.pop(0)` on a regular array, which shifts all N remaining items in O(N) time.', correct: false },
+        { id: 'a', text: 'A Queue / Deque (`VecDeque` in Rust / `collections.deque` in Python / `ArrayDeque` in Java), giving O(1) push at back and O(1) pop from front!', correct: true },
+        { id: 'b', text: 'Calling `vec.remove(0)` / `list.pop(0)` on a regular array, which shifts all N remaining items in O(N) time.', correct: false },
         { id: 'c', text: 'A single integer variable.', correct: false },
       ],
       successMessage:
@@ -381,7 +396,7 @@ export const FOUNDATIONS_MODULES = [
       {
         title: 'Binary Trees, Traversals & Binary Search Trees (BST)',
         explanation:
-          'In a **Binary Tree**, each node has at most 2 children (`left` and `right`). A **Binary Search Tree (BST)** adds one magic rule: **Left Subtree < Node < Right Subtree**—letting you search, insert, or delete in **O(log N)** steps (when balanced, like C++ `std::set`/`map` or Java `TreeSet`)! Visiting all nodes in **Inorder (Left → Node → Right)** prints a BST in 100% sorted order!',
+          'In a **Binary Tree**, each node has at most 2 children (`left` and `right`). A **Binary Search Tree (BST)** adds one magic rule: **Left Subtree < Node < Right Subtree**—letting you search, insert, or delete in **O(log N)** steps (when balanced, like Rust `BTreeSet`/`BTreeMap` or Java `TreeSet`)! Visiting all nodes in **Inorder (Left → Node → Right)** prints a BST in 100% sorted order!',
       },
       {
         title: 'Binary Heaps (Priority Queues) — A Tree Inside an Array!',
@@ -424,7 +439,7 @@ export const FOUNDATIONS_MODULES = [
       {
         title: 'Adjacency List vs. Adjacency Matrix (Crucial RAM Math!)',
         explanation:
-          'How do we store a Graph of V = 100,000 cities and E = 200,000 roads in code?\n• **Adjacency List (`vector<int> adj[V]`)**: Each node stores a short dynamic array of ONLY its actual neighbors → **O(V + E) RAM (~3 MB)** ✅ Contest Standard!\n• **Adjacency Matrix (`int mat[V][V]`)**: A V × V table of 0s and 1s → `10⁵ × 10⁵ × 4B = 40 GB RAM` ❌ Instant Crash (MLE)! Only use Matrices when V ≤ 1,000.',
+          'How do we store a Graph of V = 100,000 cities and E = 200,000 roads in code?\n• **Adjacency List (`Vec<Vec<usize>>` / `List<List<Integer>>` / `[[] for _ in range(V)]`)**: Each node stores a short dynamic list of ONLY its actual neighbors → **O(V + E) RAM (~3 MB)** ✅ Contest Standard!\n• **Adjacency Matrix (`vec![vec![0; V]; V]`)**: A V × V table of 0s and 1s → `10⁵ × 10⁵ × 4B = 40 GB RAM` ❌ Instant Crash (MLE)! Only use Matrices when V ≤ 1,000.',
       },
       {
         title: 'Implicit Grid Graphs (2D Matrices ARE Graphs!)',
@@ -435,7 +450,7 @@ export const FOUNDATIONS_MODULES = [
     confidenceQuiz: {
       question: 'A contest problem gives you V = 100,000 cities and E = 150,000 bidirectional roads. How should you represent this graph in memory, and why?',
       options: [
-        { id: 'a', text: 'An Adjacency List (`adj[u].push_back(v)` and `adj[v].push_back(u)`), because it uses O(V + E) ≈ a few megabytes, whereas a 10⁵ × 10⁵ Adjacency Matrix would exceed RAM limits!', correct: true },
+        { id: 'a', text: 'An Adjacency List (`adj[u].push(v)` and `adj[v].push(u)`), because it uses O(V + E) ≈ a few megabytes, whereas a 10⁵ × 10⁵ Adjacency Matrix would exceed RAM limits!', correct: true },
         { id: 'b', text: 'A 100,000 × 100,000 Adjacency Matrix, because 10¹⁰ integers take 0 bytes.', correct: false },
         { id: 'c', text: 'Graphs with 100,000 nodes cannot be stored in any programming language.', correct: false },
       ],
@@ -467,7 +482,7 @@ export const FOUNDATIONS_MODULES = [
       {
         title: 'The 256-MB Memory Limit Rule (Space Complexity)',
         explanation:
-          '256 MB ≈ 2.56 × 10⁸ Bytes. Since an `int` is 4 Bytes, 256 MB holds at most ~64 million `int`s (in practice, keep arrays ≤ 10⁷–2×10⁷ `int`s or ≤ 10⁷ `long long`s). Always combine Data Type Byte Size × Element Count to ensure zero Memory Limit Exceeded (MLE) surprises!',
+          '256 MB ≈ 2.56 × 10⁸ Bytes. Since an `i32`/`int` is 4 Bytes, 256 MB holds at most ~64 million 32-bit integers (in practice, keep arrays ≤ 10⁷–2×10⁷ `i32`/`int`s or ≤ 10⁷ `i64`/`long`s). Always combine Data Type Byte Size × Element Count to ensure zero Memory Limit Exceeded (MLE) surprises!',
       },
     ],
     confidenceQuiz: {
@@ -478,6 +493,44 @@ export const FOUNDATIONS_MODULES = [
       ],
       successMessage:
         'You now possess the #1 superpower of competitive programmers: reading Time & Memory constraints to pick the winning approach instantly!',
+    },
+  },
+  {
+    id: 'p-vs-np-complexity',
+    stepNumber: '11',
+    track: 'Data Types, Sizes & RAM',
+    title: 'Complexity Theory: P vs. NP & Why Small N ≤ 20 Matters',
+    subtitle: 'Why some problems take milliseconds (Sorting, Dijkstra) while others explode to 2ᴺ (TSP, Subset Sum, SAT)—and how to spot NP-Hard problems in contests',
+    badge: 'Algo Lab Finale',
+    simulatorType: 'p-vs-np',
+    realWorldAnalogy:
+      'Think of a 1,000-piece jigsaw puzzle or a Sudoku board: SOLVING it from an empty table feels brutally slow because you have to try millions of dead-end combinations. Yet if a friend slides a finished puzzle across the table and asks "Did I solve it correctly?", you can VERIFY it in 10 seconds flat! That gap—fast to VERIFY (NP) vs. fast to SOLVE (P)—is the most famous million-dollar unsolved mystery in Computer Science!',
+    keyConcepts: [
+      {
+        title: 'Class P (Polynomial — "Fast to Solve")',
+        explanation:
+          'Problems solvable in O(Nᵏ) time (like O(1), O(log N), O(N), O(N log N), O(N²), O(N³)). Examples: Binary Search, Merge Sort, Shortest Path (BFS / Dijkstra), Minimum Spanning Tree, and Matching. Even for N = 100,000, P algorithms run in milliseconds!',
+      },
+      {
+        title: 'Class NP & NP-Complete ("Fast to Verify, Hard to Solve")',
+        explanation:
+          'NP does NOT mean "Non-Polynomial"—it stands for Nondeterministic Polynomial: any proposed solution ("certificate") can be checked in polynomial time! Classic NP-Complete problems: **Traveling Salesman (TSP)**, **Subset Sum**, **Graph 3-Coloring**, **0/1 Knapsack (huge W)**, and **Boolean SAT**.',
+      },
+      {
+        title: 'How Contest Programmers Beat NP-Hard Problems!',
+        explanation:
+          'When you spot an NP-Complete problem in a contest, DO NOT panic looking for an O(N) trick that doesn’t exist! Look at the constraints:\n• N ≤ 20 → **Backtracking with Pruning** or **O(N·2ᴺ) Bitmask DP**!\n• N ≤ 40 → **Meet-in-the-Middle** (split into two halves of 2²⁰ = 10⁶!)\n• Small weights W → **Pseudo-Polynomial DP** (O(N × W))!',
+      },
+    ],
+    confidenceQuiz: {
+      question: 'You see a problem asking for the shortest tour visiting all N cities exactly once (Traveling Salesman Problem), with constraint N ≤ 18. Why is N capped at 18?',
+      options: [
+        { id: 'a', text: 'Because TSP is NP-Hard! No fast polynomial algorithm is known, so N ≤ 18 is the author’s deliberate green light to use Bitmask DP O(N² · 2ᴺ) or Backtracking!', correct: true },
+        { id: 'b', text: 'Because computers cannot store graphs with more than 18 cities.', correct: false },
+        { id: 'c', text: 'Because NP means "Not Possible" to solve for any N.', correct: false },
+      ],
+      successMessage:
+        'Brilliant! Recognizing NP-Hard problems saves you hours of chasing impossible O(N) solutions and points straight to Bitmask DP / Backtracking!',
     },
   },
 ];

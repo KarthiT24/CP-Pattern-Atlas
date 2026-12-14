@@ -59,7 +59,7 @@ export const MONOTONIC_DEQUE_VARIANT = {
       {
         trap: 'You Need the K-th Largest or Median of Every Window',
         whyItFails: 'A Monotonic Deque discards non-max elements, so it cannot tell you the 2nd largest or median.',
-        insteadUse: 'Two Heaps or Ordered Multiset (`std::multiset`).',
+        insteadUse: 'Two Heaps or Ordered Map (`BTreeMap` in Rust / `TreeMap` in Java).',
       },
     ],
   },
@@ -78,20 +78,30 @@ export const MONOTONIC_DEQUE_VARIANT = {
     },
   ],
   templates: {
-    cpp: `// Sliding Window Maximum via Monotonic Deque (C++)
+    rust: `// Sliding Window Maximum via Monotonic Deque (Rust)
 // Time: O(N) | Space: O(K)
-vector<int> maxSlidingWindow(const vector<int>& nums, int K) {
-    deque<int> dq; // Stores indices with strictly decreasing nums[idx]
-    vector<int> ans;
+use std::collections::VecDeque;
 
-    for (int R = 0; R < (int)nums.size(); R++) {
-        if (!dq.empty() && dq.front() <= R - K) dq.pop_front();
-        while (!dq.empty() && nums[dq.back()] <= nums[R]) dq.pop_back();
-        dq.push_back(R);
+fn max_sliding_window(nums: &[i32], k: usize) -> Vec<i32> {
+    let mut dq: VecDeque<usize> = VecDeque::new(); // Indices with strictly decreasing nums[idx]
+    let mut ans = Vec::with_capacity(nums.len().saturating_sub(k) + 1);
 
-        if (R >= K - 1) ans.push_back(nums[dq.front()]);
+    for r in 0..nums.len() {
+        if let Some(&front) = dq.front() {
+            if r >= k && front <= r - k {
+                dq.pop_front();
+            }
+        }
+        while let Some(&back) = dq.back() {
+            if nums[back] <= nums[r] { dq.pop_back(); } else { break; }
+        }
+        dq.push_back(r);
+
+        if r + 1 >= k {
+            ans.push(nums[*dq.front().unwrap()]);
+        }
     }
-    return ans;
+    ans
 }`,
     python: `# Sliding Window Maximum via Monotonic Deque (Python)
 from collections import deque
@@ -206,16 +216,20 @@ export const DFS_TREES_CYCLES_VARIANT = {
     },
   ],
   templates: {
-    cpp: `// 3-Color Directed Cycle Detection & DFS Template (C++)
+    rust: `// 3-Color Directed Cycle Detection & DFS Template (Rust)
 // state: 0 = unvisited, 1 = on active path (visiting), 2 = finished
-bool hasCycleDFS(int u, const vector<vector<int>>& adj, vector<int>& state) {
+fn has_cycle_dfs(u: usize, adj: &[Vec<usize>], state: &mut [u8]) -> bool {
     state[u] = 1; // Mark currently on recursion stack
-    for (int v : adj[u]) {
-        if (state[v] == 1) return true;  // Back-edge to active ancestor -> CYCLE!
-        if (state[v] == 0 && hasCycleDFS(v, adj, state)) return true;
+    for &v in &adj[u] {
+        if state[v] == 1 {
+            return true; // Back-edge to active ancestor -> CYCLE!
+        }
+        if state[v] == 0 && has_cycle_dfs(v, adj, state) {
+            return true;
+        }
     }
     state[u] = 2; // Completely explored
-    return false;
+    false
 }`,
     python: `# 3-Color Directed Cycle Detection & DFS Template (Python)
 import sys
@@ -287,7 +301,7 @@ export const DIJKSTRA_VARIANT = {
       },
     },
     workflowSteps: [
-      { step: '1. Initialize dist[] to Infinity (1e18)', detail: 'Use 64-bit `long long` (`1e18`) so summed edge weights never overflow 32-bit `int`! Set `dist[src] = 0`.' },
+      { step: '1. Initialize dist[] to Infinity (1e18)', detail: 'Use 64-bit `i64` / `long` (`1e18`) so summed edge weights never overflow 32-bit `i32` / `int`! Set `dist[src] = 0`.' },
       { step: '2. Pop Minimum `{d, u}` from Min-Heap', detail: 'Immediately check `if (d > dist[u]) continue;` to ignore outdated entries cleanly.' },
       { step: '3. Relax All Outgoing Edges `u → (v, w)`', detail: 'If `d + w < dist[v]`, update `dist[v] = d + w` and push `{dist[v], v}` into the Min-Heap.' },
     ],
@@ -311,7 +325,7 @@ export const DIJKSTRA_VARIANT = {
     {
       phrase: '"Minimum cost / minimum time to travel from city 1 to city N where each road has length wᵢ ≥ 0..."',
       signalType: 'Classic Dijkstra',
-      translation: 'Adjacency list of `{neighbor, weight}` + Min-Heap of `{dist, node}` using 64-bit `long long`.',
+      translation: 'Adjacency list of `(neighbor, weight)` + Min-Heap of `(dist, node)` using 64-bit `i64` / `long`.',
       example: 'Network Delay Time / CSES Shortest Routes I',
     },
     {
@@ -322,29 +336,31 @@ export const DIJKSTRA_VARIANT = {
     },
   ],
   templates: {
-    cpp: `// Dijkstra's Shortest Path with Min-Heap (C++)
-// Time: O((V + E) log V) | Always use 64-bit long long for distances!
-vector<long long> dijkstra(int n, const vector<vector<pair<int, int>>>& adj, int src) {
-    const long long INF = 1e18;
-    vector<long long> dist(n, INF);
-    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;
+    rust: `// Dijkstra's Shortest Path with Min-Heap (Rust)
+// Time: O((V + E) log V) | Always use 64-bit i64 for distances!
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn dijkstra(n: usize, adj: &[Vec<(usize, i64)>], src: usize) -> Vec<i64> {
+    const INF: i64 = 1_000_000_000_000_000_000;
+    let mut dist = vec![INF; n];
+    // Rust's BinaryHeap is a Max-Heap; wrap tuples in Reverse(...) for a Min-Heap!
+    let mut pq = BinaryHeap::new();
 
     dist[src] = 0;
-    pq.push({0, src});
+    pq.push(Reverse((0_i64, src)));
 
-    while (!pq.empty()) {
-        auto [d, u] = pq.top();
-        pq.pop();
-        if (d > dist[u]) continue; // Skip stale heap entry!
+    while let Some(Reverse((d, u))) = pq.pop() {
+        if d > dist[u] { continue; } // Skip stale heap entry!
 
-        for (auto [v, w] : adj[u]) {
-            if (d + w < dist[v]) {
+        for &(v, w) in &adj[u] {
+            if d + w < dist[v] {
                 dist[v] = d + w;
-                pq.push({dist[v], v});
+                pq.push(Reverse((dist[v], v)));
             }
         }
     }
-    return dist;
+    dist
 }`,
     python: `# Dijkstra's Shortest Path with Min-Heap (Python)
 import heapq
@@ -405,7 +421,7 @@ export const DP_2D_KNAPSACK_LCS_VARIANT = {
     question: 'In 0/1 Knapsack (each item used at most ONCE), why must a 1D space-optimized loop iterate capacity `w` BACKWARDS from `W` down to `weight[i]`?',
     options: [
       { id: 'a', text: 'So `dp[w - weight[i]]` still holds the PREVIOUS row’s value! Looping forward would reuse the same item multiple times (which turns it into Unbounded Knapsack!).', correct: true },
-      { id: 'b', text: 'Because arrays in C++ are always read from right to left.', correct: false },
+      { id: 'b', text: 'Because arrays in Rust and Java are always read from right to left.', correct: false },
     ],
     explanation: 'What a golden insight! Backwards `w = W..wt` = 0/1 Knapsack (use once); Forwards `w = wt..W` = Unbounded Knapsack (unlimited copies)!',
   },
@@ -471,16 +487,16 @@ export const DP_2D_KNAPSACK_LCS_VARIANT = {
     },
   ],
   templates: {
-    cpp: `// 0/1 Knapsack DP Template (Space-Optimized O(W) RAM) (C++)
-long long knapsack01(const vector<int>& wt, const vector<int>& val, int W) {
-    vector<long long> dp(W + 1, 0);
-    for (size_t i = 0; i < wt.size(); i++) {
+    rust: `// 0/1 Knapsack DP Template (Space-Optimized O(W) RAM) (Rust)
+fn knapsack_01(wt: &[usize], val: &[i64], cap: usize) -> i64 {
+    let mut dp = vec![0_i64; cap + 1];
+    for (&weight, &value) in wt.iter().zip(val.iter()) {
         // Loop BACKWARDS so each item is used at most ONCE!
-        for (int w = W; w >= wt[i]; w--) {
-            dp[w] = max(dp[w], dp[w - wt[i]] + val[i]);
+        for w in (weight..=cap).rev() {
+            dp[w] = dp[w].max(dp[w - weight] + value);
         }
     }
-    return dp[W];
+    dp[cap]
 }`,
     python: `# 0/1 Knapsack DP Template (Space-Optimized O(W) RAM) (Python)
 def knapsack_01(wt: list[int], val: list[int], W: int) -> int:
@@ -577,35 +593,41 @@ export const NUMBER_THEORY_VARIANT = {
     {
       phrase: '"Compute a^b modulo 10⁹ + 7 where b ≤ 10¹⁸..."',
       signalType: 'Binary Exponentiation',
-      translation: 'Use `modPow(a, b, 1e9 + 7)` with 64-bit `long long` intermediate products.',
+      translation: 'Use `mod_pow(a, b, 1_000_000_007)` with 64-bit `i64` / `long` intermediate products.',
       example: 'CSES Exponentiation / Super Pow',
     },
   ],
   templates: {
-    cpp: `// Sieve of Eratosthenes + O(log b) Binary Exponentiation (C++)
-const long long MOD = 1e9 + 7;
+    rust: `// Sieve of Eratosthenes + O(log b) Binary Exponentiation (Rust)
+const MOD: i64 = 1_000_000_007;
 
-long long modPow(long long base, long long exp, long long mod = MOD) {
-    long long res = 1;
-    base %= mod;
-    while (exp > 0) {
-        if (exp & 1) res = (res * base) % mod;
-        base = (base * base) % mod;
+fn mod_pow(mut base: i64, mut exp: i64, m: i64) -> i64 {
+    let mut res = 1_i64;
+    base %= m;
+    while exp > 0 {
+        if (exp & 1) == 1 {
+            res = (res * base) % m;
+        }
+        base = (base * base) % m;
         exp >>= 1;
     }
-    return res;
+    res
 }
 
-vector<bool> sievePrimes(int n) {
-    vector<bool> isPrime(n + 1, true);
-    if (n >= 0) isPrime[0] = false;
-    if (n >= 1) isPrime[1] = false;
-    for (int p = 2; 1LL * p * p <= n; p++) {
-        if (isPrime[p]) {
-            for (int m = p * p; m <= n; m += p) isPrime[m] = false;
+fn sieve_primes(n: usize) -> Vec<bool> {
+    let mut is_prime = vec![true; n + 1];
+    is_prime[0] = false;
+    if n >= 1 { is_prime[1] = false; }
+    let mut p = 2;
+    while p * p <= n {
+        if is_prime[p] {
+            for m in (p * p..=n).step_by(p) {
+                is_prime[m] = false;
+            }
         }
+        p += 1;
     }
-    return isPrime;
+    is_prime
 }`,
     python: `# Sieve of Eratosthenes + Binary Exponentiation (Python)
 MOD = 10**9 + 7
@@ -719,7 +741,7 @@ export const NEW_EXPERT_APPROACHES = [
             {
               trap: 'You Need to Delete Arbitrary Elements in the Middle by Value',
               whyItFails: 'Standard binary heaps only pop the top element in O(log N); finding a middle value takes O(N).',
-              insteadUse: 'Balanced BST (`std::multiset` / Java `TreeMap`) or Lazy-Deletion Heap.',
+              insteadUse: 'Balanced BST (`BTreeMap` in Rust / `TreeMap` in Java) or Lazy-Deletion Heap.',
             },
           ],
         },
@@ -738,17 +760,20 @@ export const NEW_EXPERT_APPROACHES = [
           },
         ],
         templates: {
-          cpp: `// Top-K Largest Elements using a Size-K Min-Heap (C++)
+          rust: `// Top-K Largest Elements using a Size-K Min-Heap (Rust)
 // Time: O(N log K) | Space: O(K)
-int findKthLargest(const vector<int>& nums, int k) {
-    priority_queue<int, vector<int>, greater<int>> minHeap;
-    for (int x : nums) {
-        minHeap.push(x);
-        if ((int)minHeap.size() > k) {
-            minHeap.pop(); // Kick out the smallest of our K+1 candidates
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn find_kth_largest(nums: &[i32], k: usize) -> i32 {
+    let mut min_heap = BinaryHeap::new();
+    for &x in nums {
+        min_heap.push(Reverse(x));
+        if min_heap.len() > k {
+            min_heap.pop(); // Kick out the smallest of our K+1 candidates
         }
     }
-    return minHeap.top(); // Exact K-th largest!
+    min_heap.peek().unwrap().0 // Exact K-th largest!
 }`,
           python: `# Top-K Largest Elements using a Size-K Min-Heap (Python)
 import heapq
@@ -831,8 +856,8 @@ public int findKthLargest(int[] nums, int k) {
           whenNotToApply: [
             {
               trap: 'Static Array Where Median Is Asked Only Once',
-              whyItFails: 'For a single median query on a static array, QuickSelect (`nth_element`) runs in O(N) without building heaps.',
-              insteadUse: 'QuickSelect (`std::nth_element`).',
+              whyItFails: 'For a single median query on a static array, QuickSelect (`select_nth_unstable` in Rust) runs in O(N) without building heaps.',
+              insteadUse: 'QuickSelect (`slice::select_nth_unstable`).',
             },
           ],
         },
@@ -845,22 +870,43 @@ public int findKthLargest(int[] nums, int k) {
           },
         ],
         templates: {
-          cpp: `// Two-Heaps Running Median (C++)
-class MedianFinder {
-    priority_queue<int> low;                             // Max-Heap (smaller half)
-    priority_queue<int, vector<int>, greater<int>> high; // Min-Heap (larger half)
-public:
-    void addNum(int x) {
-        low.push(x);
-        high.push(low.top()); low.pop(); // Guarantee max(low) <= min(high)
-        if (high.size() > low.size()) {
-            low.push(high.top()); high.pop();
+          rust: `// Two-Heaps Running Median (Rust)
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+struct MedianFinder {
+    low: BinaryHeap<i32>,           // Max-Heap (smaller half)
+    high: BinaryHeap<Reverse<i32>>, // Min-Heap (larger half)
+}
+
+impl MedianFinder {
+    fn new() -> Self {
+        Self { low: BinaryHeap::new(), high: BinaryHeap::new() }
+    }
+
+    fn add_num(&mut self, x: i32) {
+        self.low.push(x);
+        // Guarantee max(low) <= min(high)
+        if let Some(top) = self.low.pop() {
+            self.high.push(Reverse(top));
+        }
+        if self.high.len() > self.low.len() {
+            if let Some(Reverse(top)) = self.high.pop() {
+                self.low.push(top);
+            }
         }
     }
-    double findMedian() {
-        return low.size() > high.size() ? low.top() : (low.top() + high.top()) / 2.0;
+
+    fn find_median(&self) -> f64 {
+        let low_top = *self.low.peek().unwrap() as f64;
+        if self.low.len() > self.high.len() {
+            low_top
+        } else {
+            let high_top = self.high.peek().unwrap().0 as f64;
+            (low_top + high_top) / 2.0
+        }
     }
-};`,
+}`,
           python: `# Two-Heaps Running Median (Python)
 import heapq
 
@@ -966,7 +1012,7 @@ class MedianFinder {
           whenNotToApply: [
             {
               trap: 'You Just Need to Sort Standard Numbers Without Counting Pairs',
-              whyItFails: 'Don’t rewrite Merge Sort from scratch in a contest—just call `std::sort`, `Arrays.sort`, or Python’s `list.sort()` (Timsort) with a custom comparator!',
+              whyItFails: 'Don’t rewrite Merge Sort from scratch in a contest—just call Rust’s `slice::sort_unstable()`, Java’s `Arrays.sort()`, or Python’s `list.sort()` (Timsort) with a custom comparator!',
               insteadUse: 'Built-in `sort()` with custom comparator lambda.',
             },
           ],
@@ -975,7 +1021,7 @@ class MedianFinder {
           {
             phrase: '"Count the number of pairs (i, j) where i < j and nums[i] > 2 * nums[j]..."',
             signalType: 'Merge Sort Pair Counting',
-            translation: 'Inside Merge Sort, right before merging sorted halves `[L..mid]` and `[mid+1..R]`, use a two-pointer scan to count `nums[i] > 2LL * nums[j]` in O(N)!',
+            translation: 'Inside Merge Sort, right before merging sorted halves `[L..mid]` and `[mid+1..R]`, use a two-pointer scan to count `nums[i] as i64 > 2 * nums[j] as i64` in O(N)!',
             example: 'Reverse Pairs (LC 493)',
           },
           {
@@ -986,27 +1032,31 @@ class MedianFinder {
           },
         ],
         templates: {
-          cpp: `// Merge Sort + Inversion Count Template (C++)
+          rust: `// Merge Sort + Inversion Count Template (Rust)
 // Time: O(N log N) | Space: O(N)
-long long mergeSortCount(vector<int>& a, vector<int>& tmp, int L, int R) {
-    if (L >= R) return 0;
-    int mid = L + (R - L) / 2;
-    long long inv = mergeSortCount(a, tmp, L, mid)
-                  + mergeSortCount(a, tmp, mid + 1, R);
+fn merge_sort_count(a: &mut [i32], tmp: &mut [i32]) -> i64 {
+    let n = a.len();
+    if n <= 1 { return 0; }
+    let mid = n / 2;
 
-    int i = L, j = mid + 1, k = L;
-    while (i <= mid && j <= R) {
-        if (a[i] <= a[j]) {
-            tmp[k++] = a[i++];
+    let (left, right) = a.split_at_mut(mid);
+    let (tmp_l, tmp_r) = tmp.split_at_mut(mid);
+    let mut inv = merge_sort_count(left, tmp_l) + merge_sort_count(right, tmp_r);
+
+    let (mut i, mut j, mut k) = (0, mid, 0);
+    while i < mid && j < n {
+        if a[i] <= a[j] {
+            tmp[k] = a[i]; i += 1;
         } else {
-            inv += (mid - i + 1); // All remaining in [i..mid] > a[j]!
-            tmp[k++] = a[j++];
+            inv += (mid - i) as i64; // All remaining in [i..mid) > a[j]!
+            tmp[k] = a[j]; j += 1;
         }
+        k += 1;
     }
-    while (i <= mid) tmp[k++] = a[i++];
-    while (j <= R)   tmp[k++] = a[j++];
-    for (int idx = L; idx <= R; idx++) a[idx] = tmp[idx];
-    return inv;
+    while i < mid { tmp[k] = a[i]; i += 1; k += 1; }
+    while j < n   { tmp[k] = a[j]; j += 1; k += 1; }
+    a.copy_from_slice(&tmp[..n]);
+    inv
 }`,
           python: `# Merge Sort + Inversion Count Template (Python)
 def merge_sort_count(arr: list[int]) -> tuple[list[int], int]:
@@ -1130,24 +1180,37 @@ public long mergeSortCount(int[] a, int[] tmp, int L, int R) {
           },
         ],
         templates: {
-          cpp: `// Fenwick Tree / Binary Indexed Tree (1-indexed) (C++)
+          rust: `// Fenwick Tree / Binary Indexed Tree (1-indexed) (Rust)
 struct Fenwick {
-    int n;
-    vector<long long> bit;
-    Fenwick(int n) : n(n), bit(n + 1, 0) {}
+    n: usize,
+    bit: Vec<i64>,
+}
 
-    void add(int i, long long delta) {
-        for (; i <= n; i += i & -i) bit[i] += delta;
+impl Fenwick {
+    fn new(n: usize) -> Self {
+        Self { n, bit: vec![0; n + 1] }
     }
-    long long query(int i) const {
-        long long sum = 0;
-        for (; i > 0; i -= i & -i) sum += bit[i];
-        return sum;
+
+    fn add(&mut self, mut i: usize, delta: i64) {
+        while i <= self.n {
+            self.bit[i] += delta;
+            i += i & i.wrapping_neg(); // Two's-complement LSB(i) = i & -i
+        }
     }
-    long long rangeSum(int L, int R) const {
-        return query(R) - query(L - 1);
+
+    fn query(&self, mut i: usize) -> i64 {
+        let mut sum = 0;
+        while i > 0 {
+            sum += self.bit[i];
+            i -= i & i.wrapping_neg();
+        }
+        sum
     }
-};`,
+
+    fn range_sum(&self, l: usize, r: usize) -> i64 {
+        self.query(r) - self.query(l - 1)
+    }
+}`,
           python: `# Fenwick Tree / Binary Indexed Tree (1-indexed) (Python)
 class Fenwick:
     def __init__(self, n: int):
@@ -1258,34 +1321,43 @@ class Fenwick {
           },
         ],
         templates: {
-          cpp: `// Segment Tree Template (Range Sum / Change '+' to min() for RMQ!) (C++)
+          rust: `// Segment Tree Template (Range Sum / Change '+' to .min() for RMQ!) (Rust)
 struct SegTree {
-    int n;
-    vector<long long> tree;
-    SegTree(const vector<int>& a) : n(a.size()), tree(4 * n, 0) {
-        build(1, 0, n - 1, a);
+    n: usize,
+    tree: Vec<i64>,
+}
+
+impl SegTree {
+    fn new(a: &[i64]) -> Self {
+        let n = a.len();
+        let mut st = Self { n, tree: vec![0; 4 * n.max(1)] };
+        if n > 0 { st.build(1, 0, n - 1, a); }
+        st
     }
-    void build(int p, int L, int R, const vector<int>& a) {
-        if (L == R) { tree[p] = a[L]; return; }
-        int mid = (L + R) / 2;
-        build(2 * p, L, mid, a);
-        build(2 * p + 1, mid + 1, R, a);
-        tree[p] = tree[2 * p] + tree[2 * p + 1];
+
+    fn build(&mut self, p: usize, l: usize, r: usize, a: &[i64]) {
+        if l == r { self.tree[p] = a[l]; return; }
+        let mid = l + (r - l) / 2;
+        self.build(2 * p, l, mid, a);
+        self.build(2 * p + 1, mid + 1, r, a);
+        self.tree[p] = self.tree[2 * p] + self.tree[2 * p + 1];
     }
-    void update(int p, int L, int R, int idx, long long val) {
-        if (L == R) { tree[p] = val; return; }
-        int mid = (L + R) / 2;
-        if (idx <= mid) update(2 * p, L, mid, idx, val);
-        else update(2 * p + 1, mid + 1, R, idx, val);
-        tree[p] = tree[2 * p] + tree[2 * p + 1];
+
+    fn update(&mut self, p: usize, l: usize, r: usize, idx: usize, val: i64) {
+        if l == r { self.tree[p] = val; return; }
+        let mid = l + (r - l) / 2;
+        if idx <= mid { self.update(2 * p, l, mid, idx, val); }
+        else { self.update(2 * p + 1, mid + 1, r, idx, val); }
+        self.tree[p] = self.tree[2 * p] + self.tree[2 * p + 1];
     }
-    long long query(int p, int L, int R, int qL, int qR) const {
-        if (qR < L || R < qL) return 0;            // No overlap
-        if (qL <= L && R <= qR) return tree[p];    // Total overlap!
-        int mid = (L + R) / 2;
-        return query(2 * p, L, mid, qL, qR) + query(2 * p + 1, mid + 1, R, qL, qR);
+
+    fn query(&self, p: usize, l: usize, r: usize, ql: usize, qr: usize) -> i64 {
+        if qr < l || r < ql { return 0; }              // No overlap
+        if ql <= l && r <= qr { return self.tree[p]; } // Total overlap!
+        let mid = l + (r - l) / 2;
+        self.query(2 * p, l, mid, ql, qr) + self.query(2 * p + 1, mid + 1, r, ql, qr)
     }
-};`,
+}`,
           python: `# Iterative Segment Tree Template (Super Fast in Python!)
 class SegTree:
     def __init__(self, arr: list[int]):
@@ -1424,38 +1496,43 @@ class SegTree {
           },
         ],
         templates: {
-          cpp: `// Compact Array-Backed Trie Template (C++)
-// Fast, zero heap-pointer fragmentation!
+          rust: `// Compact Array-Backed Trie Template (Rust)
+// Cache-friendly Vec arena: zero heap-pointer fragmentation!
 struct Trie {
-    vector<array<int, 26>> nxt;
-    vector<bool> isEnd;
+    nxt: Vec<[usize; 26]>,
+    is_end: Vec<bool>,
+}
 
-    Trie() { nxt.push_back({}); nxt[0].fill(-1); isEnd.push_back(false); }
+impl Trie {
+    fn new() -> Self {
+        Self { nxt: vec![[0; 26]], is_end: vec![false] } // Node 0 = Root
+    }
 
-    void insert(const string& word) {
-        int u = 0;
-        for (char c : word) {
-            int idx = c - 'a';
-            if (nxt[u][idx] == -1) {
-                nxt[u][idx] = nxt.size();
-                nxt.push_back({}); nxt.back().fill(-1);
-                isEnd.push_back(false);
+    fn insert(&mut self, word: &str) {
+        let mut u = 0;
+        for &b in word.as_bytes() {
+            let idx = (b - b'a') as usize;
+            if self.nxt[u][idx] == 0 {
+                let next_id = self.nxt.len();
+                self.nxt[u][idx] = next_id;
+                self.nxt.push([0; 26]);
+                self.is_end.push(false);
             }
-            u = nxt[u][idx];
+            u = self.nxt[u][idx];
         }
-        isEnd[u] = true;
+        self.is_end[u] = true;
     }
 
-    bool startsWith(const string& prefix) const {
-        int u = 0;
-        for (char c : prefix) {
-            int idx = c - 'a';
-            if (nxt[u][idx] == -1) return false;
-            u = nxt[u][idx];
+    fn starts_with(&self, prefix: &str) -> bool {
+        let mut u = 0;
+        for &b in prefix.as_bytes() {
+            let idx = (b - b'a') as usize;
+            if self.nxt[u][idx] == 0 { return false; }
+            u = self.nxt[u][idx];
         }
-        return true;
+        true
     }
-};`,
+}`,
           python: `# Clean Dictionary-Backed Trie Template (Python)
 class Trie:
     def __init__(self):
@@ -1584,29 +1661,40 @@ class Trie {
           },
         ],
         templates: {
-          cpp: `// KMP Prefix Function (LPS) & O(N + M) Pattern Search (C++)
-vector<int> buildLPS(const string& p) {
-    int m = p.size();
-    vector<int> lps(m, 0);
-    for (int i = 1, len = 0; i < m; i++) {
-        while (len > 0 && p[i] != p[len]) len = lps[len - 1];
-        if (p[i] == p[len]) len++;
+          rust: `// KMP Prefix Function (LPS) & O(N + M) Pattern Search (Rust)
+fn build_lps(p: &[u8]) -> Vec<usize> {
+    let mut lps = vec![0; p.len()];
+    let mut len = 0;
+    for i in 1..p.len() {
+        while len > 0 && p[i] != p[len] {
+            len = lps[len - 1];
+        }
+        if p[i] == p[len] {
+            len += 1;
+        }
         lps[i] = len;
     }
-    return lps;
+    lps
 }
 
-vector<int> kmpSearch(const string& text, const string& pat) {
-    vector<int> lps = buildLPS(pat), matches;
-    for (int i = 0, j = 0; i < (int)text.size(); i++) {
-        while (j > 0 && text[i] != pat[j]) j = lps[j - 1];
-        if (text[i] == pat[j]) j++;
-        if (j == (int)pat.size()) {
-            matches.push_back(i - j + 1); // Found match!
-            j = lps[j - 1];               // Allow overlapping matches
+fn kmp_search(text: &[u8], pat: &[u8]) -> Vec<usize> {
+    if pat.is_empty() { return vec![]; }
+    let lps = build_lps(pat);
+    let mut matches = Vec::new();
+    let mut j = 0;
+    for i in 0..text.len() {
+        while j > 0 && text[i] != pat[j] {
+            j = lps[j - 1];
+        }
+        if text[i] == pat[j] {
+            j += 1;
+        }
+        if j == pat.len() {
+            matches.push(i + 1 - j); // Found match!
+            j = lps[j - 1];          // Allow overlapping matches
         }
     }
-    return matches;
+    matches
 }`,
           python: `# KMP Prefix Function (LPS) & O(N + M) Pattern Search (Python)
 def build_lps(p: str) -> list[int]:

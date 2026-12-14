@@ -42,31 +42,38 @@ const MODULE_ICONS = {
   'advanced-trees-foundations': GitBranch,
   'advanced-graphs-foundations': Share2,
   'big-o-and-constraints': Gauge,
+  'p-vs-np-complexity': Sparkles,
 };
 
 export default function FoundationsTab({
+  selectedLang = 'rust',
+  onSelectLang,
   onEarnXp,
   completedChecks,
   onCompleteCheck,
   initialModuleId,
+  onSelectModule,
+  onOpenJargon,
+  forcedSectionTab = null,
+  hideChrome = false,
 }) {
-  const [selectedTrack, setSelectedTrack] = useState('All 10 Modules');
   const [activeModId, setActiveModId] = useState(
     initialModuleId || FOUNDATIONS_MODULES[0].id
   );
+  const [internalSectionTab, setSectionTab] = useState(forcedSectionTab || 'lab'); // 'lab' | 'concepts' | 'all'
+  const sectionTab = forcedSectionTab || internalSectionTab;
   const [quizAnswers, setQuizAnswers] = useState({});
 
   useEffect(() => {
-    if (initialModuleId) {
-      setSelectedTrack('All 10 Modules');
+    if (initialModuleId && initialModuleId !== activeModId) {
       setActiveModId(initialModuleId);
     }
   }, [initialModuleId]);
 
-  const visibleModules =
-    selectedTrack === 'All 10 Modules'
-      ? FOUNDATIONS_MODULES
-      : FOUNDATIONS_MODULES.filter((m) => m.track === selectedTrack);
+  const selectModule = (modId) => {
+    setActiveModId(modId);
+    if (onSelectModule) onSelectModule(modId);
+  };
 
   const currentMod =
     FOUNDATIONS_MODULES.find((m) => m.id === activeModId) || FOUNDATIONS_MODULES[0];
@@ -79,16 +86,7 @@ export default function FoundationsTab({
     (m) => !!completedChecks[`foundation-${m.id}`]
   ).length;
   const totalModulesStr = String(FOUNDATIONS_MODULES.length).padStart(2, '0');
-
-  const handlePickTrack = (track) => {
-    setSelectedTrack(track);
-    if (track !== 'All 10 Modules') {
-      const inTrack = FOUNDATIONS_MODULES.filter((m) => m.track === track);
-      if (inTrack.length > 0 && !inTrack.some((m) => m.id === activeModId)) {
-        setActiveModId(inTrack[0].id);
-      }
-    }
-  };
+  const ActiveIcon = MODULE_ICONS[currentMod.id] || Cpu;
 
   const handlePickQuiz = (modId, opt) => {
     setQuizAnswers((prev) => ({ ...prev, [modId]: opt.id }));
@@ -98,292 +96,287 @@ export default function FoundationsTab({
   };
 
   return (
-    <div className="space-y-8">
-      {/* Hero Banner */}
-      <div className="rounded-3xl ux-hero p-6 sm:p-8 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ux-badge-primary">
-            <Sparkles className="w-3.5 h-3.5" />
-            Zero-Prior-Knowledge Friendly • Complete CS & Data Structure Foundations
-          </div>
-          <div className="px-3.5 py-1 rounded-full text-xs font-mono font-extrabold ux-callout-positive">
-            🏆 {masteredCount} / {FOUNDATIONS_MODULES.length} Modules Mastered
-          </div>
-        </div>
-
-        <h1 className="text-2xl sm:text-4xl font-extrabold ux-text-main tracking-tight">
-          From Bits & Data Types to Trees, Graphs & OS Internals
-        </h1>
-        <p className="text-sm sm:text-base ux-text-body max-w-4xl leading-relaxed">
-          Whether you have never written a line of code or want rock-solid clarity on{' '}
-          <strong>data type byte sizes & overflow</strong>, <strong>stack vs. heap RAM</strong>,{' '}
-          <strong>arrays & hash maps</strong>, and advanced structures like{' '}
-          <strong>Trees, Heaps, Tries & Graphs</strong>—every module below turns complex CS into an effortless hands-on playground.
-        </p>
-
-        {/* Track Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {FOUNDATION_TRACKS.map((track) => {
-            const active = selectedTrack === track;
+    <div className="space-y-5">
+      {/* Clean Document-First Foundations Header (hidden when rendered inside unified Algo Lab shell) */}
+      {!hideChrome && (
+      <header className="space-y-4">
+        {/* Compact Segmented Chapter Progress Strip */}
+        <div className="flex items-center gap-1">
+          {FOUNDATIONS_MODULES.map((m) => {
+            const isCur = m.id === currentMod.id;
+            const isDone = !!completedChecks[`foundation-${m.id}`];
             return (
               <button
-                key={track}
-                onClick={() => handlePickTrack(track)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
-                  active ? 'ux-btn-primary shadow-sm' : 'ux-inset-interactive'
-                }`}
-              >
-                {track}
-              </button>
+                key={m.id}
+                onClick={() => selectModule(m.id)}
+                title={`Step ${m.stepNumber}: ${m.title}`}
+                className="flex-1 h-1.5 rounded-full transition-all"
+                style={{
+                  backgroundColor: isCur
+                    ? 'var(--accent-primary)'
+                    : isDone
+                    ? 'var(--positive-badge)'
+                    : 'var(--border-card)',
+                }}
+              />
             );
           })}
         </div>
 
-        {/* Module Step Selector Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-          {visibleModules.map((mod) => {
-            const Icon = MODULE_ICONS[mod.id] || Cpu;
-            const isSelected = mod.id === activeModId;
-            const isDone = !!completedChecks[`foundation-${mod.id}`];
-
-            return (
-              <button
-                key={mod.id}
-                onClick={() => setActiveModId(mod.id)}
-                className={`p-4 rounded-2xl text-left transition flex flex-col justify-between gap-2 ${
-                  isSelected
-                    ? 'ux-card ring-2 shadow-lg scale-[1.01]'
-                    : 'ux-inset-interactive'
-                }`}
-                style={isSelected ? { '--tw-ring-color': 'var(--accent-primary)' } : {}}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-mono font-extrabold ux-badge-primary px-2 py-0.5 rounded-md">
-                      Step {mod.stepNumber}
-                    </span>
-                    <span className="text-[10px] font-bold ux-text-muted truncate">
-                      {mod.track}
-                    </span>
-                  </div>
-                  {isDone ? (
-                    <span
-                      className="text-xs font-extrabold shrink-0"
-                      style={{ color: 'var(--positive-badge)' }}
-                    >
-                      ✓ Mastered
-                    </span>
-                  ) : (
-                    <Icon className="w-4 h-4 ux-text-muted shrink-0" />
-                  )}
-                </div>
-                <div className="text-sm font-extrabold ux-text-main leading-snug">
-                  {mod.title}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Active Foundation Module Content */}
-      <div className="space-y-6">
-        {/* Everyday Analogy Card */}
-        <div className="rounded-3xl ux-card p-6 sm:p-8 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ux-callout-warn">
-              💡 Real-World Analogy (Zero Jargon)
-            </span>
-            <span className="text-xs font-mono font-bold ux-text-muted">
-              Module {currentMod.stepNumber} of {totalModulesStr} • {currentMod.badge}
-            </span>
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold ux-text-main">
-              {currentMod.title}
-            </h2>
-            <p className="text-xs sm:text-sm ux-text-muted mt-1">{currentMod.subtitle}</p>
-          </div>
-          <p className="text-sm sm:text-base ux-text-body leading-relaxed">
-            {currentMod.realWorldAnalogy}
-          </p>
-
-          {/* 3 Core Concepts Breakdown */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3">
-            {currentMod.keyConcepts.map((concept, idx) => (
-              <div key={idx} className="p-5 rounded-2xl ux-inset space-y-2">
-                <div
-                  className="text-xs font-mono font-extrabold"
-                  style={{ color: 'var(--accent-primary)' }}
-                >
-                  Core Concept #{idx + 1}
-                </div>
-                <h3 className="text-sm sm:text-base font-extrabold ux-text-main">
-                  {concept.title}
-                </h3>
-                <p className="text-xs sm:text-sm ux-text-body leading-relaxed whitespace-pre-line">
-                  {concept.explanation}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Interactive Hands-On Simulator for Current Module */}
-        <div className="rounded-3xl ux-card overflow-hidden">
-          <div
-            className="px-6 py-4 border-b flex flex-wrap items-center justify-between gap-3 ux-inset"
-            style={{ borderColor: 'var(--border-card)' }}
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="px-3 py-1 rounded-full text-xs font-extrabold ux-btn-primary">
-                Interactive Lab
-              </span>
-              <h3 className="text-base sm:text-lg font-extrabold ux-text-main">
-                Hands-On Simulator: Try It Yourself!
-              </h3>
-            </div>
-            <span className="text-xs font-mono ux-text-muted">
-              Step {currentMod.stepNumber} Playground
-            </span>
-          </div>
-
-          <div className="p-6 sm:p-8">
-            {currentMod.simulatorType === 'binary-cpu' && <BinaryCpuSimulator />}
-            {currentMod.simulatorType === 'coding-syntax' && <CodingSyntaxSimulator />}
-            {currentMod.simulatorType === 'datatypes-sizes' && <DataTypesSizesSimulator />}
-            {currentMod.simulatorType === 'compiler-interpreter' && (
-              <CompilerInterpreterSimulator />
-            )}
-            {currentMod.simulatorType === 'os-scheduler' && <OsSchedulerSimulator />}
-            {currentMod.simulatorType === 'memory-allocator' && <MemoryAllocatorSimulator />}
-            {currentMod.simulatorType === 'linear-ds' && <LinearStructuresSimulator />}
-            {currentMod.simulatorType === 'trees-visualizer' && <TreesFoundationSimulator />}
-            {currentMod.simulatorType === 'graphs-visualizer' && <GraphsFoundationSimulator />}
-            {currentMod.simulatorType === 'big-o-race' && <BigORaceSimulator />}
-          </div>
-        </div>
-
-        {/* Confidence Check Micro-Quiz + Step Navigation */}
-        <div className="rounded-3xl ux-card p-6 sm:p-8 space-y-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Award className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
-              <h3 className="text-base sm:text-lg font-extrabold ux-text-main">
-                10-Second Confidence Check (+50 XP)
-              </h3>
-            </div>
-            {completedChecks[`foundation-${currentMod.id}`] && (
-              <span className="px-3 py-1 rounded-full text-xs font-extrabold ux-callout-positive">
-                ✓ +50 XP Earned!
-              </span>
-            )}
-          </div>
-
-          <p className="text-sm sm:text-base font-bold ux-text-main">
-            {currentMod.confidenceQuiz.question}
-          </p>
-
-          <div className="space-y-2.5">
-            {currentMod.confidenceQuiz.options.map((opt) => {
-              const pickedId = quizAnswers[currentMod.id];
-              const isPicked = pickedId === opt.id;
-              let btnClass = 'ux-inset-interactive';
-              if (pickedId) {
-                if (opt.correct) btnClass = 'ux-callout-positive font-extrabold';
-                else if (isPicked) btnClass = 'ux-callout-danger font-bold';
-              }
-
-              return (
-                <button
-                  key={opt.id}
-                  onClick={() => handlePickQuiz(currentMod.id, opt)}
-                  className={`w-full p-4 rounded-2xl text-left text-xs sm:text-sm flex items-center justify-between gap-3 transition ${btnClass}`}
-                >
-                  <span>{opt.text}</span>
-                  {pickedId && opt.correct && <CheckCircle2 className="w-5 h-5 shrink-0" />}
-                  {pickedId && isPicked && !opt.correct && (
-                    <XCircle className="w-5 h-5 shrink-0" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {quizAnswers[currentMod.id] && (
-            <div className="p-4 rounded-2xl ux-callout-positive text-xs sm:text-sm font-medium">
-              🎉 {currentMod.confidenceQuiz.successMessage}
-            </div>
-          )}
-
-          {/* Guided Prev / Next Step Bar */}
-          <div
-            className="pt-4 border-t flex flex-wrap items-center justify-between gap-3"
-            style={{ borderColor: 'var(--border-card)' }}
-          >
-            {prevMod ? (
-              <button
-                onClick={() => setActiveModId(prevMod.id)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ux-inset-interactive text-xs font-extrabold"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>
-                  Step {prevMod.stepNumber}: {prevMod.title}
-                </span>
-              </button>
-            ) : (
-              <div />
-            )}
-
-            {nextMod && (
-              <button
-                onClick={() => setActiveModId(nextMod.id)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ux-btn-primary text-xs font-extrabold shadow-sm"
-              >
-                <span>
-                  Next → Step {nextMod.stepNumber}: {nextMod.title}
-                </span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Plain-English Jargon Buster Dictionary */}
-      <div className="rounded-3xl ux-card p-6 sm:p-8 space-y-5">
-        <div className="flex items-center gap-3">
-          <div className="p-3 rounded-2xl ux-badge-secondary">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider ux-text-muted">
-              Zero-Intimidation Glossary ({JARGON_DICTIONARY.length} Essential Terms)
-            </span>
-            <h3 className="text-lg sm:text-2xl font-extrabold ux-text-main">
-              Plain-English Jargon Buster (Scary Words Made Simple)
-            </h3>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {JARGON_DICTIONARY.map((item, idx) => (
-            <div key={idx} className="p-5 rounded-2xl ux-inset space-y-2">
-              <div
-                className="text-sm sm:text-base font-extrabold"
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1.5 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span
+                className="font-mono font-bold uppercase tracking-wider"
                 style={{ color: 'var(--accent-primary)' }}
               >
-                {item.term}
-              </div>
-              <p className="text-xs sm:text-sm ux-text-main leading-relaxed">
-                {item.plainEnglish}
-              </p>
-              <div className="p-3 rounded-xl ux-card text-xs ux-text-body">
-                <strong>Everyday Analogy:</strong> {item.analogy}
-              </div>
+                Chapter 02 · Step {currentMod.stepNumber} / {totalModulesStr}
+              </span>
+              <span className="ux-text-muted">•</span>
+              <span className="ux-text-muted font-medium">{currentMod.track}</span>
+              {completedChecks[`foundation-${currentMod.id}`] && (
+                <>
+                  <span className="ux-text-muted">•</span>
+                  <span className="font-semibold" style={{ color: 'var(--positive-badge)' }}>
+                    ✓ Mastered
+                  </span>
+                </>
+              )}
             </div>
-          ))}
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold ux-text-main tracking-tight">
+              {currentMod.title}
+            </h1>
+            <p className="text-sm ux-text-body leading-relaxed">
+              {currentMod.subtitle}
+            </p>
+          </div>
+
+          <span className="px-2.5 py-1 rounded-lg ux-inset text-xs font-mono font-semibold ux-text-muted shrink-0">
+            {masteredCount}/{FOUNDATIONS_MODULES.length} Done
+          </span>
         </div>
+
+        {/* Clean Underline Tab Bar */}
+        <div
+          className="flex items-center justify-between gap-2 border-b min-w-0"
+          style={{ borderColor: 'var(--border-card)' }}
+        >
+          <div className="ux-tab-bar border-b-0 flex-1 min-w-0">
+            {[
+              { id: 'lab', label: '1. Interactive Lab', short: '1. Lab' },
+              { id: 'concepts', label: '2. Core Concepts & Quick Check (+50 XP)', short: '2. Concepts & Quiz' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setSectionTab(tab.id)}
+                className={`ux-tab ${sectionTab === tab.id ? 'ux-tab-active' : ''}`}
+              >
+                <span className="hidden sm:inline">{tab.label}</span>
+                <span className="sm:hidden">{tab.short}</span>
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={() => setSectionTab((t) => (t === 'all' ? 'lab' : 'all'))}
+            className={`px-2.5 py-1 mb-1 rounded-lg text-[11px] font-semibold shrink-0 transition ${
+              sectionTab === 'all' ? 'ux-badge-primary' : 'ux-nav-item'
+            }`}
+          >
+            {sectionTab === 'all' ? '✓ All' : 'All'}
+          </button>
+        </div>
+      </header>
+      )}
+
+      {/* Active Foundation Module Content */}
+      <div className="space-y-5">
+        {/* Everyday Analogy — Calm Left-Accent Editorial Strip */}
+        {(sectionTab === 'lab' || sectionTab === 'all') && (
+          <div className="rounded-xl ux-editorial-quote px-4 py-3.5 space-y-1">
+            <div
+              className="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5"
+              style={{ color: 'var(--accent-primary)' }}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Real-World Intuition</span>
+            </div>
+            <p className="text-xs sm:text-sm ux-text-main leading-relaxed">
+              {currentMod.realWorldAnalogy}
+            </p>
+          </div>
+        )}
+
+        {/* Interactive Hands-On Simulator */}
+        {(sectionTab === 'lab' || sectionTab === 'all') && (
+          <div className="ux-panel overflow-hidden">
+            <div
+              className="px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 ux-inset"
+              style={{ borderColor: 'var(--border-card)' }}
+            >
+              <div className="flex items-center gap-2">
+                <ActiveIcon className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+                <h2 className="text-sm font-bold ux-text-main">
+                  Interactive Lab — Hands-On Simulator
+                </h2>
+              </div>
+              <span className="text-[11px] font-mono ux-text-muted">
+                Step {currentMod.stepNumber} Playground
+              </span>
+            </div>
+
+            <div className="p-3.5 sm:p-6">
+              {currentMod.simulatorType === 'binary-cpu' && <BinaryCpuSimulator />}
+              {currentMod.simulatorType === 'coding-syntax' && (
+                <CodingSyntaxSimulator selectedLang={selectedLang} onSelectLang={onSelectLang} />
+              )}
+              {currentMod.simulatorType === 'datatypes-sizes' && <DataTypesSizesSimulator />}
+              {currentMod.simulatorType === 'compiler-interpreter' && (
+                <CompilerInterpreterSimulator selectedLang={selectedLang} />
+              )}
+              {currentMod.simulatorType === 'os-scheduler' && <OsSchedulerSimulator />}
+              {currentMod.simulatorType === 'memory-allocator' && (
+                <MemoryAllocatorSimulator selectedLang={selectedLang} />
+              )}
+              {currentMod.simulatorType === 'linear-ds' && (
+                <LinearStructuresSimulator selectedLang={selectedLang} />
+              )}
+              {currentMod.simulatorType === 'trees-visualizer' && (
+                <TreesFoundationSimulator selectedLang={selectedLang} />
+              )}
+              {currentMod.simulatorType === 'graphs-visualizer' && <GraphsFoundationSimulator />}
+              {currentMod.simulatorType === 'big-o-race' && <BigORaceSimulator />}
+              {currentMod.simulatorType === 'p-vs-np' && <PvsNpSimulator />}
+            </div>
+          </div>
+        )}
+
+        {/* 3 Core Concepts Breakdown */}
+        {(sectionTab === 'concepts' || sectionTab === 'all') && (
+          <div className="ux-panel p-5 sm:p-6 space-y-4">
+            <div className="text-xs font-bold uppercase tracking-wider ux-text-muted">
+              Essential Key Takeaways
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {currentMod.keyConcepts.map((concept, idx) => (
+                <div key={idx} className="p-4 rounded-xl ux-inset space-y-1.5">
+                  <div
+                    className="text-[11px] font-mono font-bold"
+                    style={{ color: 'var(--accent-primary)' }}
+                  >
+                    Concept 0{idx + 1}
+                  </div>
+                  <h3 className="text-sm font-bold ux-text-main">
+                    {concept.title}
+                  </h3>
+                  <p className="text-xs ux-text-body leading-relaxed whitespace-pre-line">
+                    {concept.explanation}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Confidence Check Micro-Quiz */}
+        {(sectionTab === 'concepts' || sectionTab === 'all') && (
+          <div className="ux-panel p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Award className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
+                <h3 className="text-base sm:text-lg font-extrabold ux-text-main">
+                  10-Second Confidence Check (+50 XP)
+                </h3>
+              </div>
+              {completedChecks[`foundation-${currentMod.id}`] && (
+                <span className="px-3 py-1 rounded-full text-xs font-extrabold ux-callout-positive">
+                  ✓ +50 XP Earned!
+                </span>
+              )}
+            </div>
+
+            <p className="text-sm sm:text-base font-bold ux-text-main">
+              {currentMod.confidenceQuiz.question}
+            </p>
+
+            <div className="space-y-2.5">
+              {currentMod.confidenceQuiz.options.map((opt) => {
+                const pickedId = quizAnswers[currentMod.id];
+                const isPicked = pickedId === opt.id;
+                let btnClass = 'ux-inset-interactive';
+                if (pickedId) {
+                  if (opt.correct) btnClass = 'ux-callout-positive font-extrabold';
+                  else if (isPicked) btnClass = 'ux-callout-danger font-bold';
+                }
+
+                return (
+                  <button
+                    key={opt.id}
+                    onClick={() => handlePickQuiz(currentMod.id, opt)}
+                    className={`w-full p-4 rounded-2xl text-left text-xs sm:text-sm flex items-center justify-between gap-3 transition ${btnClass}`}
+                  >
+                    <span>{opt.text}</span>
+                    {pickedId && opt.correct && <CheckCircle2 className="w-5 h-5 shrink-0" />}
+                    {pickedId && isPicked && !opt.correct && (
+                      <XCircle className="w-5 h-5 shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {quizAnswers[currentMod.id] && (
+              <div className="p-4 rounded-2xl ux-callout-positive text-xs sm:text-sm font-medium">
+                🎉 {currentMod.confidenceQuiz.successMessage}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Clean Document Footer Navigation (hidden inside unified Algo Lab shell) */}
+        {!hideChrome && (
+        <footer
+          className="pt-5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+          style={{ borderColor: 'var(--border-card)' }}
+        >
+          {prevMod ? (
+            <button
+              onClick={() => selectModule(prevMod.id)}
+              className="w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg ux-inset-interactive text-xs font-semibold"
+            >
+              <ChevronLeft className="w-4 h-4 shrink-0" />
+              <span className="truncate">
+                Step {prevMod.stepNumber}: {prevMod.title}
+              </span>
+            </button>
+          ) : (
+            <div className="hidden sm:block" />
+          )}
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            {sectionTab === 'lab' && (
+              <button
+                onClick={() => setSectionTab('concepts')}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg ux-callout-positive text-xs font-semibold"
+              >
+                Core Concepts & Quiz (+50 XP) →
+              </button>
+            )}
+            {nextMod && (
+              <button
+                onClick={() => selectModule(nextMod.id)}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg ux-btn-primary text-xs font-semibold"
+              >
+                <span className="truncate">
+                  Next: Step {nextMod.stepNumber} · {nextMod.title}
+                </span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
+              </button>
+            )}
+          </div>
+        </footer>
+        )}
       </div>
     </div>
   );
@@ -495,65 +488,63 @@ function BinaryCpuSimulator() {
 }
 
 /* ============================================================================
-   SIMULATOR 1B: DAY-1 CODING SYNTAX & LIVE CONTROL-FLOW TRACER (C++ / PY / JAVA)
+   SIMULATOR 1B: BASICS OF RUST, PYTHON & JAVA (LIVE TRACER + SIDE-BY-SIDE LAB)
    ============================================================================ */
 const SYNTAX_LESSONS = {
   loopSum: {
-    label: '🔁 For-Loop Running Sum',
+    label: 'For-Loop Sum',
     code: {
-      cpp: [
-        'vector<int> arr = {4, 7, 2, 9};',
-        'int sum = 0;',
-        'for (int i = 0; i < 4; i++) {',
-        '    sum = sum + arr[i];',
+      rust: [
+        'let arr = vec![4, 7, 2, 9];',
+        'let mut sum = 0;',
+        'for i in 0..arr.len() {',
+        '    sum += arr[i];',
         '}',
-        'cout << "Total = " << sum << "\\n";',
+        'println!("Total = {}", sum);',
       ],
       python: [
         'arr = [4, 7, 2, 9]',
         'total = 0',
-        'for i in range(4):',
-        '    total = total + arr[i]',
+        'for i in range(len(arr)):',
+        '    total += arr[i]',
         '# Loop finishes after i = 3',
         'print("Total =", total)',
       ],
       java: [
         'int[] arr = {4, 7, 2, 9};',
         'int sum = 0;',
-        'for (int i = 0; i < 4; i++) {',
-        '    sum = sum + arr[i];',
+        'for (int i = 0; i < arr.length; i++) {',
+        '    sum += arr[i];',
         '}',
         'System.out.println("Total = " + sum);',
       ],
     },
     trace: [
-      { line: 0, vars: { arr: '[4, 7, 2, 9]' }, out: '', note: 'Created a 4-element array stored at 0-based indices 0, 1, 2, 3.' },
-      { line: 1, vars: { arr: '[4, 7, 2, 9]', sum: 0 }, out: '', note: 'Initialized accumulator variable sum = 0.' },
-      { line: 2, vars: { arr: '[4, 7, 2, 9]', sum: 0, i: 0 }, out: '', note: 'Loop starts: i = 0. Check condition (0 < 4) → TRUE! Enter loop body.' },
+      { line: 0, vars: { arr: '[4, 7, 2, 9]' }, out: '', note: 'Created a 4-element array/Vec stored at 0-based indices 0, 1, 2, 3.' },
+      { line: 1, vars: { arr: '[4, 7, 2, 9]', sum: 0 }, out: '', note: 'Initialized mutable accumulator variable sum = 0 (notice `let mut` in Rust!).' },
+      { line: 2, vars: { arr: '[4, 7, 2, 9]', sum: 0, i: 0 }, out: '', note: 'Loop starts: i = 0 (0 < 4 TRUE). Enter loop body.' },
       { line: 3, vars: { arr: '[4, 7, 2, 9]', sum: 4, i: 0 }, out: '', note: 'Add arr[0] (4): sum becomes 0 + 4 = 4.' },
-      { line: 3, vars: { arr: '[4, 7, 2, 9]', sum: 11, i: 1 }, out: '', note: 'i advances to 1 (1 < 4 TRUE). Add arr[1] (7): sum becomes 4 + 7 = 11.' },
-      { line: 3, vars: { arr: '[4, 7, 2, 9]', sum: 13, i: 2 }, out: '', note: 'i advances to 2 (2 < 4 TRUE). Add arr[2] (2): sum becomes 11 + 2 = 13.' },
-      { line: 3, vars: { arr: '[4, 7, 2, 9]', sum: 22, i: 3 }, out: '', note: 'i advances to 3 (3 < 4 TRUE). Add arr[3] (9): sum becomes 13 + 9 = 22.' },
-      { line: 4, vars: { arr: '[4, 7, 2, 9]', sum: 22, i: 4 }, out: '', note: 'i becomes 4. Check (4 < 4) → FALSE! Exit the loop safely without out-of-bounds!' },
-      { line: 5, vars: { arr: '[4, 7, 2, 9]', sum: 22 }, out: 'Total = 22', note: 'Printed final answer to standard output using fast newline "\\n"!' },
+      { line: 3, vars: { arr: '[4, 7, 2, 9]', sum: 11, i: 1 }, out: '', note: 'i = 1 (1 < 4 TRUE). Add arr[1] (7): sum becomes 4 + 7 = 11.' },
+      { line: 3, vars: { arr: '[4, 7, 2, 9]', sum: 13, i: 2 }, out: '', note: 'i = 2 (2 < 4 TRUE). Add arr[2] (2): sum becomes 11 + 2 = 13.' },
+      { line: 3, vars: { arr: '[4, 7, 2, 9]', sum: 22, i: 3 }, out: '', note: 'i = 3 (3 < 4 TRUE). Add arr[3] (9): sum becomes 13 + 9 = 22.' },
+      { line: 4, vars: { arr: '[4, 7, 2, 9]', sum: 22, i: 4 }, out: '', note: 'Reached end of range 0..4! Exit safely with zero out-of-bounds access.' },
+      { line: 5, vars: { arr: '[4, 7, 2, 9]', sum: 22 }, out: 'Total = 22', note: 'Printed final sum cleanly!' },
     ],
   },
   ifBranch: {
-    label: '🔀 If / Else & Modulo (%)',
+    label: 'If / Else & Expressions',
     code: {
-      cpp: [
-        'int score = 85;',
-        'string grade = "";',
-        'if (score >= 90) {',
-        '    grade = "A";',
-        '} else if (score >= 80) {',
-        '    grade = "B";',
-        '} else { grade = "C"; }',
-        'cout << "Grade: " << grade << "\\n";',
+      rust: [
+        'let score = 85;',
+        'let grade = if score >= 90 {',
+        '    "A"',
+        '} else if score >= 80 {',
+        '    "B"',
+        '} else { "C" };',
+        'println!("Grade: {}", grade);',
       ],
       python: [
         'score = 85',
-        'grade = ""',
         'if score >= 90:',
         '    grade = "A"',
         'elif score >= 80:',
@@ -563,71 +554,140 @@ const SYNTAX_LESSONS = {
       ],
       java: [
         'int score = 85;',
-        'String grade = "";',
-        'if (score >= 90) {',
-        '    grade = "A";',
-        '} else if (score >= 80) {',
+        'String grade;',
+        'if (score >= 90) { grade = "A"; }',
+        'else if (score >= 80) {',
         '    grade = "B";',
         '} else { grade = "C"; }',
         'System.out.println("Grade: " + grade);',
       ],
     },
     trace: [
-      { line: 0, vars: { score: 85 }, out: '', note: 'Store 85 inside integer box `score`.' },
-      { line: 2, vars: { score: 85, grade: '""' }, out: '', note: 'Test `score >= 90` (85 >= 90) → FALSE! Skip the "A" block completely.' },
-      { line: 4, vars: { score: 85, grade: '""' }, out: '', note: 'Test `else if (score >= 80)` (85 >= 80) → TRUE! Enter this branch.' },
-      { line: 5, vars: { score: 85, grade: '"B"' }, out: '', note: 'Assign `grade = "B"`. Because one branch matched, `else` is skipped!' },
-      { line: 7, vars: { score: 85, grade: '"B"' }, out: 'Grade: B', note: 'Outputs "Grade: B"!' },
+      { line: 0, vars: { score: 85 }, out: '', note: 'Store immutable value 85 inside `score`.' },
+      { line: 1, vars: { score: 85 }, out: '', note: 'Test `score >= 90` (85 >= 90) → FALSE! Skip the "A" branch.' },
+      { line: 3, vars: { score: 85 }, out: '', note: 'Test `else if / elif score >= 80` (85 >= 80) → TRUE! Enter this branch.' },
+      { line: 4, vars: { score: 85, grade: '"B"' }, out: '', note: 'In Rust, `if` is an expression that directly returns `"B"` to `grade`!' },
+      { line: 6, vars: { score: 85, grade: '"B"' }, out: 'Grade: B', note: 'Outputs "Grade: B"!' },
     ],
   },
-  funcFastIO: {
-    label: '⚡ Reusable Function + Fast I/O',
+  ownershipFn: {
+    label: 'Functions, Borrowing & Fast I/O',
     code: {
-      cpp: [
-        'int doubleIt(int x) { return x * 2; }',
-        'int main() {',
-        '    ios::sync_with_stdio(false); cin.tie(nullptr);',
-        '    int n = 21;',
-        '    int ans = doubleIt(n);',
-        '    cout << ans << "\\n";',
+      rust: [
+        'fn double_sum(nums: &[i32]) -> i64 { // Borrow slice!',
+        '    nums.iter().map(|&x| (x as i64) * 2).sum()',
+        '}',
+        'fn main() {',
+        '    let data = vec![10, 11]; // Owned on Heap',
+        '    let ans = double_sum(&data); // Borrowed, NOT moved!',
+        '    println!("ans={} len={}", ans, data.len());',
         '}',
       ],
       python: [
-        'def double_it(x: int) -> int: return x * 2',
-        'import sys',
-        '# Fast input: data = sys.stdin.read().split()',
-        'n = 21',
-        'ans = double_it(n)',
-        'print(ans)',
+        'def double_sum(nums: list[int]) -> int:',
+        '    return sum(x * 2 for x in nums)',
+        '# Fast I/O: import sys; tokens = sys.stdin.read().split()',
+        'def main():',
+        '    data = [10, 11]',
+        '    ans = double_sum(data)',
+        '    print(f"ans={ans} len={len(data)}")',
+        'main()',
       ],
       java: [
-        'static int doubleIt(int x) { return x * 2; }',
+        'static long doubleSum(int[] nums) {',
+        '    long s = 0; for (int x : nums) s += (long) x * 2; return s;',
+        '}',
         'public static void main(String[] args) {',
-        '    // Fast I/O: BufferedReader + StringBuilder',
-        '    int n = 21;',
-        '    int ans = doubleIt(n);',
-        '    System.out.println(ans);',
+        '    int[] data = {10, 11}; // Fast I/O: BufferedReader',
+        '    long ans = doubleSum(data);',
+        '    System.out.println("ans=" + ans + " len=" + data.length);',
         '}',
       ],
     },
     trace: [
-      { line: 2, vars: {}, out: '', note: 'Fast I/O unties C++ streams / uses BufferedReader so reading 100,000 inputs takes 0.02s instead of 1.5s!' },
-      { line: 3, vars: { n: 21 }, out: '', note: 'Stored input `n = 21` on main()’s Call Stack frame.' },
-      { line: 4, vars: { n: 21, 'call → x': 21 }, out: '', note: 'Calling `doubleIt(21)` jumps to the function with parameter `x = 21`.' },
-      { line: 0, vars: { x: 21, 'return': 42 }, out: '', note: 'Function computes `21 * 2 = 42` and hands `42` back to `main()`!' },
-      { line: 5, vars: { n: 21, ans: 42 }, out: '42', note: '`ans` receives 42 and prints it to the contest judge!' },
+      { line: 4, vars: { data: '[10, 11]' }, out: '', note: 'Allocated `data` on the Heap. In Rust, `main()` is the single Owner of `data`.' },
+      { line: 5, vars: { data: '[10, 11]', 'borrow → &data': '[10, 11]' }, out: '', note: 'Calling `double_sum(&data)` LENDS a read-only slice without copying or transferring ownership!' },
+      { line: 0, vars: { nums: '&[10, 11]' }, out: '', note: 'Function receives the slice reference and safely computes 64-bit doubled sum.' },
+      { line: 1, vars: { nums: '&[10, 11]', return: 42 }, out: '', note: 'Returns `(10*2) + (11*2) = 42` back to `main()`.' },
+      { line: 6, vars: { ans: 42, 'data.len()': 2 }, out: 'ans=42 len=2', note: 'Because we borrowed `&data`, `data` is STILL valid in `main()`—zero GC overhead!' },
     ],
   },
 };
 
-function CodingSyntaxSimulator() {
+const LANG_BASICS_MATRIX = [
+  {
+    id: 'vars',
+    topic: 'Variables & Mutability',
+    takeaway: 'Rust locks variables immutable by default (`let`) so accidental mutations are impossible unless you write `let mut`.',
+    rust: 'let x = 10;          // immutable\nlet mut sum: i64 = 0; // mutable 64-bit\nconst MOD: i64 = 1_000_000_007;',
+    python: 'x = 10               # dynamic type\nsum_val = 0          # unlimited int\nMOD = 10**9 + 7',
+    java: 'final int x = 10;    // constant\nlong sum = 0L;       // mutable 64-bit\nstatic final long MOD = 1_000_000_007L;',
+  },
+  {
+    id: 'loops',
+    topic: 'Conditionals & Loops',
+    takeaway: 'Rust ranges (`0..n` exclusive, `0..=n` inclusive) and Python `range(n)` eliminate classic C-style `i <= n` off-by-one bugs!',
+    rust: 'for i in 0..n { /* 0 to n-1 */ }\nfor i in (0..n).rev() { /* backwards */ }\nwhile left < right { left += 1; }',
+    python: 'for i in range(n):      # 0 to n-1\nfor i in range(n-1, -1, -1): # rev\nwhile left < right: left += 1',
+    java: 'for (int i = 0; i < n; i++) { }\nfor (int i = n - 1; i >= 0; i--) { }\nwhile (left < right) { left++; }',
+  },
+  {
+    id: 'collections',
+    topic: 'Arrays, Vec & Lists',
+    takeaway: 'All 3 give O(1) index read & O(1) push-back. Rust `Vec<T>` is contiguous in RAM with zero wrapper boxing!',
+    rust: 'let mut v = vec![0; n]; // n zeros\nv.push(42); v.pop();\nv.sort_unstable(); // O(N log N) fast!',
+    python: 'v = [0] * n             # n zeros\nv.append(42); v.pop()\nv.sort()                # Timsort',
+    java: 'int[] a = new int[n];\nList<Integer> v = new ArrayList<>();\nv.add(42); Collections.sort(v);',
+  },
+  {
+    id: 'maps',
+    topic: 'HashMap, Queue & Heap',
+    takeaway: 'Watch Heap direction! Rust `BinaryHeap` is a MAX-Heap (wrap in `Reverse(x)` for Min-Heap); Python `heapq` & Java `PriorityQueue` are MIN-Heaps!',
+    rust: 'use std::collections::{HashMap, VecDeque, BinaryHeap};\nuse std::cmp::Reverse;\n*freq.entry(x).or_insert(0) += 1;\nlet mut min_pq = BinaryHeap::<Reverse<i32>>::new();',
+    python: 'from collections import defaultdict, deque\nimport heapq\nfreq = defaultdict(int); freq[x] += 1\nq = deque(); heapq.heappush(min_pq, x)',
+    java: 'Map<Integer, Integer> freq = new HashMap<>();\nfreq.merge(x, 1, Integer::sum);\nDeque<Integer> q = new ArrayDeque<>();\nPriorityQueue<Integer> minPq = new PriorityQueue<>();',
+  },
+  {
+    id: 'memory',
+    topic: 'Ownership vs. Garbage Collector',
+    takeaway: 'Python & Java run a background Garbage Collector to free unused heap objects. Rust verifies Ownership at COMPILE TIME → zero GC pauses & native speed!',
+    rust: '// Ownership & Borrowing (Zero GC!)\nfn sum(a: &[i32]) -> i64 { ... } // immutable borrow\nfn edit(a: &mut Vec<i32>) { ... } // exclusive mut borrow\n// Memory freed deterministically when owner exits scope!',
+    python: '# Automatic Reference Counting + GC\ndef sum_arr(a: list[int]) -> int:\n    return sum(a)\n# Objects freed automatically when references hit 0',
+    java: '// JVM Garbage Collector\nstatic long sumArr(int[] a) {\n    long s = 0; for (int x : a) s += x; return s;\n}\n// Unreferenced Heap objects collected by JVM GC',
+  },
+  {
+    id: 'fastio',
+    topic: 'Contest Fast I/O Boilerplate',
+    takeaway: 'Unbuffered prints trigger thousands of OS syscalls and cause TLE! Always buffer output in Rust (`BufWriter`), Python (`sys.stdout`), and Java (`StringBuilder`).',
+    rust: 'use std::io::{self, Read, Write, BufWriter};\nlet mut s = String::new();\nio::stdin().read_to_string(&mut s).unwrap();\nlet mut it = s.split_whitespace();\nlet mut out = BufWriter::new(io::stdout().lock());',
+    python: 'import sys\ndata = sys.stdin.read().split()\nn = int(data[0])\n# Collect answers in list, then:\nsys.stdout.write("\\n".join(out) + "\\n")',
+    java: 'BufferedReader br = new BufferedReader(\n    new InputStreamReader(System.in));\nStringTokenizer st = new StringTokenizer(br.readLine());\nStringBuilder sb = new StringBuilder(); // fast output',
+  },
+];
+
+function CodingSyntaxSimulator({ selectedLang = 'rust', onSelectLang }) {
+  const [subMode, setSubMode] = useState('tracer'); // Default directly to active language tracer!
+  const [matrixTopicId, setMatrixTopicId] = useState('vars');
   const [lessonKey, setLessonKey] = useState('loopSum');
-  const [lang, setLang] = useState('cpp');
+  const [lang, setLang] = useState(selectedLang);
   const [stepIdx, setStepIdx] = useState(0);
+
+  useEffect(() => {
+    if (selectedLang && selectedLang !== lang) {
+      setLang(selectedLang);
+    }
+  }, [selectedLang]);
+
+  const handleLangSwitch = (nextLang) => {
+    setLang(nextLang);
+    if (onSelectLang) onSelectLang(nextLang);
+  };
 
   const lesson = SYNTAX_LESSONS[lessonKey];
   const lines = lesson.code[lang];
   const current = lesson.trace[Math.min(stepIdx, lesson.trace.length - 1)];
+  const activeMatrix =
+    LANG_BASICS_MATRIX.find((m) => m.id === matrixTopicId) || LANG_BASICS_MATRIX[0];
 
   const switchLesson = (k) => {
     setLessonKey(k);
@@ -636,119 +696,204 @@ function CodingSyntaxSimulator() {
 
   return (
     <div className="space-y-5">
+      {/* Top Mode Switcher: Side-by-Side Basics vs Live Line-by-Line Tracer */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(SYNTAX_LESSONS).map(([k, val]) => (
-            <button
-              key={k}
-              onClick={() => switchLesson(k)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${
-                lessonKey === k ? 'ux-btn-primary shadow-sm' : 'ux-inset-interactive'
-              }`}
-            >
-              {val.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-1.5 p-1 rounded-xl ux-inset">
-          {[
-            { id: 'cpp', label: 'C++' },
-            { id: 'python', label: 'Python' },
-            { id: 'java', label: 'Java' },
-          ].map((l) => (
-            <button
-              key={l.id}
-              onClick={() => setLang(l.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-extrabold transition ${
-                lang === l.id ? 'ux-btn-primary' : 'ux-text-body'
-              }`}
-            >
-              {l.label}
-            </button>
-          ))}
+        <div className="flex items-center gap-1.5 p-1 rounded-2xl ux-inset">
+          <button
+            onClick={() => setSubMode('compare')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              subMode === 'compare' ? 'ux-btn-primary shadow-sm' : 'ux-text-body'
+            }`}
+          >
+            ⚡ Basics of Rust, Python & Java (Side-by-Side)
+          </button>
+          <button
+            onClick={() => setSubMode('tracer')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              subMode === 'tracer' ? 'ux-btn-primary shadow-sm' : 'ux-text-body'
+            }`}
+          >
+            ▶ Live Line-by-Line Code Tracer
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Highlighted Live Code Lines */}
-        <div className="lg:col-span-7 rounded-2xl ux-code-block p-4 font-mono text-xs sm:text-sm space-y-1 overflow-x-auto">
-          {lines.map((txt, idx) => {
-            const active = current.line === idx;
-            return (
-              <div
-                key={idx}
-                className={`px-2.5 py-1 rounded-lg flex items-center gap-3 transition ${
-                  active ? 'bg-amber-400/25 text-amber-200 font-extrabold ring-1 ring-amber-400/60' : 'opacity-85'
+      {subMode === 'compare' ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {LANG_BASICS_MATRIX.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setMatrixTopicId(item.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                  matrixTopicId === item.id ? 'ux-btn-primary shadow-sm' : 'ux-inset-interactive'
                 }`}
               >
-                <span className="w-5 text-right opacity-50 select-none">{idx + 1}</span>
-                <span className="whitespace-pre">{active ? `▶ ${txt}` : `  ${txt}`}</span>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Live Variable Whiteboard & Console */}
-        <div className="lg:col-span-5 space-y-3">
-          <div className="p-4 rounded-2xl ux-inset space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-wider ux-text-muted">
-                Live Variable Boxes in RAM
-              </span>
-              <span className="text-xs font-mono font-bold ux-text-muted">
-                Step {stepIdx + 1} / {lesson.trace.length}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {Object.keys(current.vars).length === 0 ? (
-                <span className="text-xs font-mono ux-text-muted">
-                  (No local variables allocated yet)
-                </span>
-              ) : (
-                Object.entries(current.vars).map(([k, v]) => (
-                  <div
-                    key={k}
-                    className="px-3 py-2 rounded-xl ux-cell-active font-mono text-xs flex flex-col items-center min-w-[74px]"
-                  >
-                    <span className="text-[10px] opacity-80">{k}</span>
-                    <span className="font-extrabold text-sm">{String(v)}</span>
-                  </div>
-                ))
-              )}
-            </div>
+                {item.topic}
+              </button>
+            ))}
           </div>
 
           <div className="p-4 rounded-2xl ux-callout-info text-xs sm:text-sm leading-relaxed">
-            <strong>What Just Happened:</strong> {current.note}
+            <strong>Key Insight ({activeMatrix.topic}):</strong> {activeMatrix.takeaway}
           </div>
 
-          <div className="p-3.5 rounded-2xl ux-code-block font-mono text-xs">
-            <div className="opacity-60 text-[10px] uppercase mb-1">Console Output</div>
-            <div className="text-emerald-300 font-bold">
-              {current.out ? `> ${current.out}` : '> (waiting for print...)'}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            {[
+              { id: 'rust', name: 'Rust', badge: 'Compiled • Ownership', code: activeMatrix.rust },
+              { id: 'java', name: 'Java', badge: 'JVM JIT • OOP', code: activeMatrix.java },
+              { id: 'python', name: 'Python 3', badge: 'Interpreted • Clean', code: activeMatrix.python },
+            ]
+              .sort((a, b) => (a.id === selectedLang ? -1 : b.id === selectedLang ? 1 : 0))
+              .map((col) => {
+                const isSelected = col.id === selectedLang;
+                return (
+                  <div
+                    key={col.name}
+                    className={`rounded-2xl ux-card overflow-hidden flex flex-col min-w-0 ${
+                      isSelected ? 'ring-2' : ''
+                    }`}
+                    style={isSelected ? { '--tw-ring-color': 'var(--accent-primary)' } : {}}
+                  >
+                    <div
+                      className="px-4 py-2.5 ux-inset border-b flex items-center justify-between gap-2"
+                      style={{ borderColor: 'var(--border-card)' }}
+                    >
+                      <span className="text-xs font-extrabold ux-text-main flex items-center gap-1.5">
+                        <span>{col.name}</span>
+                        {isSelected && (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono ux-badge-primary">
+                            Active
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-[10px] font-mono ux-text-muted">{col.badge}</span>
+                    </div>
+                    <pre className="p-4 ux-code-block text-[11px] sm:text-xs font-mono overflow-x-auto leading-relaxed flex-1">
+                      {col.code}
+                    </pre>
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(SYNTAX_LESSONS).map(([k, val]) => (
+                <button
+                  key={k}
+                  onClick={() => switchLesson(k)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${
+                    lessonKey === k ? 'ux-btn-primary shadow-sm' : 'ux-inset-interactive'
+                  }`}
+                >
+                  {val.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5 p-1 rounded-xl ux-inset">
+              {[
+                { id: 'rust', label: 'Rust' },
+                { id: 'java', label: 'Java' },
+                { id: 'python', label: 'Python' },
+              ].map((l) => (
+                <button
+                  key={l.id}
+                  onClick={() => handleLangSwitch(l.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-extrabold transition ${
+                    lang === l.id ? 'ux-btn-primary' : 'ux-text-body'
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
-              disabled={stepIdx === 0}
-              className="px-3.5 py-2 rounded-xl ux-inset-interactive text-xs font-extrabold disabled:opacity-40"
-            >
-              ◀ Prev Line
-            </button>
-            <button
-              onClick={() =>
-                setStepIdx((s) => (s >= lesson.trace.length - 1 ? 0 : s + 1))
-              }
-              className="flex-1 px-4 py-2 rounded-xl ux-btn-primary text-xs font-extrabold shadow-sm"
-            >
-              {stepIdx >= lesson.trace.length - 1 ? '↻ Replay from Line 1' : '▶ Execute Next Line'}
-            </button>
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            {/* Highlighted Live Code Lines */}
+            <div className="xl:col-span-7 min-w-0 rounded-2xl ux-code-block p-3.5 sm:p-4 font-mono text-xs sm:text-sm space-y-1 overflow-x-auto">
+              {lines.map((txt, idx) => {
+                const active = current.line === idx;
+                return (
+                  <div
+                    key={idx}
+                    className={`px-2.5 py-1 rounded-lg flex items-center gap-3 transition ${
+                      active ? 'bg-amber-400/25 text-amber-200 font-extrabold ring-1 ring-amber-400/60' : 'opacity-85'
+                    }`}
+                  >
+                    <span className="w-5 text-right opacity-50 select-none">{idx + 1}</span>
+                    <span className="whitespace-pre">{active ? `▶ ${txt}` : `  ${txt}`}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Live Variable Whiteboard & Console */}
+            <div className="xl:col-span-5 min-w-0 space-y-3">
+              <div className="p-4 rounded-2xl ux-inset space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold uppercase tracking-wider ux-text-muted">
+                    Live Variable Boxes in RAM
+                  </span>
+                  <span className="text-xs font-mono font-bold ux-text-muted">
+                    Step {stepIdx + 1} / {lesson.trace.length}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {Object.keys(current.vars).length === 0 ? (
+                    <span className="text-xs font-mono ux-text-muted">
+                      (No local variables allocated yet)
+                    </span>
+                  ) : (
+                    Object.entries(current.vars).map(([k, v]) => (
+                      <div
+                        key={k}
+                        className="px-3 py-2 rounded-xl ux-cell-active font-mono text-xs flex flex-col items-center min-w-[74px]"
+                      >
+                        <span className="text-[10px] opacity-80">{k}</span>
+                        <span className="font-extrabold text-sm">{String(v)}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl ux-callout-info text-xs sm:text-sm leading-relaxed">
+                <strong>What Just Happened:</strong> {current.note}
+              </div>
+
+              <div className="p-3.5 rounded-2xl ux-code-block font-mono text-xs">
+                <div className="opacity-60 text-[10px] uppercase mb-1">Console Output</div>
+                <div className="text-emerald-300 font-bold">
+                  {current.out ? `> ${current.out}` : '> (waiting for print...)'}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
+                  disabled={stepIdx === 0}
+                  className="px-3.5 py-2 rounded-xl ux-inset-interactive text-xs font-extrabold disabled:opacity-40"
+                >
+                  ◀ Prev Line
+                </button>
+                <button
+                  onClick={() =>
+                    setStepIdx((s) => (s >= lesson.trace.length - 1 ? 0 : s + 1))
+                  }
+                  className="flex-1 px-4 py-2 rounded-xl ux-btn-primary text-xs font-extrabold shadow-sm"
+                >
+                  {stepIdx >= lesson.trace.length - 1 ? '↻ Replay from Line 1' : '▶ Execute Next Line'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -765,74 +910,74 @@ const DATA_TYPE_SPECS = [
     range: 'false (0) or true (1)',
     safeRule: 'Visited flags & yes/no states',
     bitLayout: '7 unused padding bits + 1 truth bit (takes 1 full Byte in RAM so it has its own memory address!)',
-    languages: 'C++: bool (1B) • Java: boolean (~1B in boolean[]) • Python: bool (28B object)',
-    contestTip: 'Use vector<bool> or bool vis[100005] for ultra-compact visited arrays (~100 KB for 10⁵ nodes!).',
+    languages: 'Rust: bool (1B) • Java: boolean (~1B in boolean[]) • Python: bool (28B object)',
+    contestTip: 'Use `vec![false; n]` in Rust or `new boolean[n]` in Java for ultra-compact visited arrays (~100 KB for 10⁵ nodes!).',
   },
   {
     id: 'char',
-    name: 'char (ASCII)',
+    name: 'u8 / byte (ASCII)',
     bytes: 1,
     bits: 8,
-    range: '-128 to +127 (or 0..255)',
-    safeRule: 'Single letters, digits & grid cells',
-    bitLayout: '1 sign bit + 7 value bits (2⁷ = 128). Note: Java char is 2 Bytes (UTF-16 Unicode).',
-    languages: "C++: char (1B) • Java: byte (1B), char (2B) • Python: str of len 1",
-    contestTip: "Subtract 'a' (`ch - 'a'`) to turn 'a'..'z' into array indices 0..25, or `ch - '0'` to turn '0'..'9' into 0..9!",
+    range: '0 to 255 (ASCII) or -128..127',
+    safeRule: 'ASCII bytes, letters & grid cells',
+    bitLayout: '8 bits = 256 byte values. Note: Rust `char` is 4B Unicode (use `s.as_bytes()` for 1B ASCII!); Java `char` is 2B UTF-16.',
+    languages: 'Rust: u8 (1B), char (4B) • Java: byte (1B), char (2B) • Python: str of len 1',
+    contestTip: "In Rust, call `s.as_bytes()` and subtract `b'a'` (`(b - b'a') as usize`) to index `[0; 26]` in O(1)!",
   },
   {
     id: 'short',
-    name: 'short (int16)',
+    name: 'i16 / short (16-bit)',
     bytes: 2,
     bits: 16,
     range: '-32,768 to +32,767',
     safeRule: 'Safe only up to ~3 × 10⁴',
     bitLayout: '1 sign bit + 15 magnitude bits (2¹⁵ = 32,768).',
-    languages: 'C++: short / int16_t (2B) • Java: short (2B)',
-    contestTip: 'Rarely needed unless squeezing a huge DP table under a tight 64 MB memory limit.',
+    languages: 'Rust: i16 (2B) • Java: short (2B)',
+    contestTip: 'Rarely needed unless squeezing a huge 2D DP table under a tight 64 MB memory limit.',
   },
   {
     id: 'int32',
-    name: 'int (32-bit Signed)',
+    name: 'i32 / int (32-bit Signed)',
     bytes: 4,
     bits: 32,
     range: '-2,147,483,648 to +2,147,483,647',
     safeRule: 'Safe up to ~2 × 10⁹ (10⁹ fits, 10¹⁰ OVERFLOWS!)',
     bitLayout: '1 sign bit + 31 value bits (2³¹ − 1 ≈ 2.14 × 10⁹).',
-    languages: 'C++: int / int32_t (4B) • Java: int (4B)',
-    contestTip: 'Default choice for counts, indices, and values ≤ 10⁹. NEVER store `a * b` or prefix sums of 10⁹ values in `int`!',
+    languages: 'Rust: i32 (4B) • Java: int (4B)',
+    contestTip: 'Default choice for counts and values ≤ 10⁹. NEVER compute `a * b` or prefix sums of 10⁹ values inside 32-bit `i32`/`int`!',
   },
   {
     id: 'uint32',
-    name: 'unsigned int (uint32)',
+    name: 'u32 / usize (Unsigned)',
     bytes: 4,
     bits: 32,
-    range: '0 to +4,294,967,295',
-    safeRule: 'Doubles max positive (~4.29 × 10⁹), NO negatives!',
-    bitLayout: 'All 32 bits store magnitude (2³² − 1). No sign bit!',
-    languages: 'C++: unsigned int / size_t • Java: Integer.toUnsignedLong',
-    contestTip: 'DANGER TRAP: `v.size()` in C++ is unsigned! If `v` is empty, `v.size() - 1` wraps around to +18.4 quintillion instead of -1! Cast `(int)v.size()`.',
+    range: '0 to +4,294,967,295 (usize: 64-bit)',
+    safeRule: 'Array indexing & non-negative counts',
+    bitLayout: 'All bits store magnitude (no sign bit). Rust uses `usize` (8 Bytes on 64-bit CPUs) for ALL array/Vec indexing!',
+    languages: 'Rust: u32 (4B), usize (8B) • Java: Integer.toUnsignedLong',
+    contestTip: 'DANGER TRAP: `v.len()` in Rust is `usize`! If `v` is empty, `v.len() - 1` panics (debug) or underflows (release)! Use `v.len().saturating_sub(1)` or check `if v.is_empty()`.',
   },
   {
     id: 'int64',
-    name: 'long long / long (64-bit)',
+    name: 'i64 / long (64-bit)',
     bytes: 8,
     bits: 64,
     range: '-9.22 × 10¹⁸ to +9.22 × 10¹⁸',
     safeRule: 'Safe up to ~9 × 10¹⁸ (Contest Gold Standard!)',
     bitLayout: '1 sign bit + 63 value bits (2⁶³ − 1 = 9,223,372,036,854,775,807).',
-    languages: 'C++: long long / int64_t (8B) • Java: long (8B)',
-    contestTip: 'Use whenever summing arrays, multiplying 10⁵ × 10⁵, computing areas, or running Dijkstra shortest paths!',
+    languages: 'Rust: i64 (8B) • Java: long (8B)',
+    contestTip: 'Use `i64` (Rust) / `long` (Java) whenever summing arrays, multiplying 10⁵ × 10⁵, or running Dijkstra shortest paths!',
   },
   {
     id: 'double',
-    name: 'double (64-bit Float)',
+    name: 'f64 / double (64-bit Float)',
     bytes: 8,
     bits: 64,
     range: '±1.8 × 10³⁰⁸ (~15–17 accurate digits)',
-    safeRule: 'Geometry, probabilities & averages (Beat 4B float!)',
+    safeRule: 'Geometry, probabilities & averages (Beat 4B f32!)',
     bitLayout: '1 sign bit + 11 exponent bits + 52 fraction (mantissa) bits (IEEE-754).',
-    languages: 'C++: double (8B) • Java: double (8B) • Python: float (is actually 64-bit double!)',
-    contestTip: 'Avoid 4-Byte `float` (loses precision at just 7 digits!). Always compare doubles with `abs(a - b) < 1e-9`.',
+    languages: 'Rust: f64 (8B) • Java: double (8B) • Python: float (is actually 64-bit!)',
+    contestTip: 'Avoid 4-Byte `f32`/`float` (loses precision at ~7 digits!). Always compare floats with `(a - b).abs() < 1e-9`.',
   },
   {
     id: 'pyint',
@@ -842,8 +987,8 @@ const DATA_TYPE_SPECS = [
     range: 'Unlimited! (10¹⁰⁰⁰+ works until RAM fills)',
     safeRule: 'Zero integer overflow ever, but 7× more RAM per int',
     bitLayout: 'Object header + reference count + expandable array of 30-bit digit chunks (starts at 28 Bytes).',
-    languages: 'Python 3: int (auto-big-integer) • C++/Java equiv: BigInteger',
-    contestTip: 'In Python you never worry about 32-bit overflow, though a list of 10⁷ Python ints takes ~280 MB RAM!',
+    languages: 'Python 3: int (auto-big-integer) • Rust: i128 (16B) • Java: BigInteger',
+    contestTip: 'In Python you never worry about overflow, and Rust even has built-in 128-bit `i128` (±1.7×10³⁸) with zero extra libraries!',
   },
 ];
 
@@ -851,37 +996,37 @@ const OVERFLOW_PRESETS = [
   {
     id: 'mul',
     label: '100,000 × 100,000 (10⁵ × 10⁵)',
-    code32: 'int a = 100000, b = 100000;\nlong long ans = a * b; // ❌ Multiplied in 32-bit int FIRST!',
-    code64: 'int a = 100000, b = 100000;\nlong long ans = 1LL * a * b; // ✅ Promoted to 64-bit BEFORE *',
+    code32: 'let (a, b): (i32, i32) = (100_000, 100_000);\nlet ans = (a * b) as i64; // ❌ Multiplied in 32-bit i32 FIRST!',
+    code64: 'let (a, b): (i32, i32) = (100_000, 100_000);\nlet ans = (a as i64) * (b as i64); // ✅ Cast to i64 BEFORE *',
     trueResult: '10,000,000,000 (10 Billion)',
-    int32Result: '1,410,065,408 (SILENT OVERFLOW! Wrapped modulo 2³²)',
+    int32Result: '1,410,065,408 (Release wrap / Debug PANIC in Rust!)',
     overflows: true,
   },
   {
     id: 'add',
     label: '2,000,000,000 + 2,000,000,000',
-    code32: 'int a = 2e9, b = 2e9;\nint sum = a + b; // ❌ Exceeds +2,147,483,647!',
-    code64: 'long long a = 2e9, b = 2e9;\nlong long sum = a + b; // ✅ Fits comfortably in 64-bit!',
+    code32: 'let (a, b): (i32, i32) = (2_000_000_000, 2_000_000_000);\nlet sum = a + b; // ❌ Exceeds +2,147,483,647!',
+    code64: 'let (a, b): (i64, i64) = (2_000_000_000, 2_000_000_000);\nlet sum = a + b; // ✅ Fits comfortably in 64-bit i64!',
     trueResult: '4,000,000,000 (4 Billion)',
-    int32Result: '-294,967,296 (WRAPPED INTO NEGATIVE!)',
+    int32Result: '-294,967,296 (Wrapped negative in Java/Release, Panics in Debug Rust!)',
     overflows: true,
   },
   {
     id: 'unsigned',
-    label: 'Empty vector: v.size() - 1',
-    code32: 'vector<int> v; // v.size() is unsigned 0\nauto idx = v.size() - 1; // ❌ Unsigned underflow!',
-    code64: 'vector<int> v;\nint idx = (int)v.size() - 1; // ✅ Safely equals -1',
+    label: 'Empty Vec: v.len() - 1',
+    code32: 'let v: Vec<i32> = vec![]; // v.len() is unsigned 0usize\nlet idx = v.len() - 1;    // ❌ Unsigned underflow!',
+    code64: 'let v: Vec<i32> = vec![];\nlet idx = v.len() as isize - 1; // ✅ Safely equals -1 (or use checked_sub)',
     trueResult: '-1',
-    int32Result: '+4,294,967,295 (or 18.4 × 10¹⁸ in 64-bit size_t! Loop runs forever!)',
+    int32Result: 'PANIC (Debug Rust) / +18.4 × 10¹⁸ (Release usize wrap!)',
     overflows: true,
   },
   {
     id: 'safe',
     label: 'Safe: 40,000 × 30,000',
-    code32: 'int a = 40000, b = 30000;\nint ans = a * b; // ✅ 1.2 × 10⁹ ≤ 2.14 × 10⁹',
-    code64: 'long long ans = 1LL * a * b; // ✅ Also 1,200,000,000',
+    code32: 'let (a, b): (i32, i32) = (40_000, 30_000);\nlet ans = a * b; // ✅ 1.2 × 10⁹ ≤ 2.14 × 10⁹',
+    code64: 'let ans = (a as i64) * (b as i64); // ✅ Also 1,200,000,000',
     trueResult: '1,200,000,000 (1.2 Billion)',
-    int32Result: '1,200,000,000 (Fits safely inside 32-bit int!)',
+    int32Result: '1,200,000,000 (Fits safely inside 32-bit i32/int!)',
     overflows: false,
   },
 ];
@@ -892,7 +1037,6 @@ function DataTypesSizesSimulator() {
   const [use64BitFix, setUse64BitFix] = useState(false);
   const [elemBytes, setElemBytes] = useState(4);
   const [elemCount, setElemCount] = useState(1000000);
-  const [sizeLabel, setSizeLabel] = useState('N = 10⁶');
 
   const spec =
     DATA_TYPE_SPECS.find((d) => d.id === selectedTypeId) || DATA_TYPE_SPECS[3];
@@ -995,7 +1139,7 @@ function DataTypesSizesSimulator() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs font-extrabold uppercase tracking-wider ux-text-muted">
-            2. Live Integer Overflow Simulator: Watch Why 32-Bit `int` Breaks & How `1LL` Saves It
+            2. Live Integer Overflow Simulator: Watch Why 32-Bit `i32`/`int` Breaks & How `i64`/`long` Saves It
           </div>
           <button
             onClick={() => setUse64BitFix((v) => !v)}
@@ -1004,8 +1148,8 @@ function DataTypesSizesSimulator() {
             }`}
           >
             {use64BitFix
-              ? '✅ Using 64-Bit Fix (`long long` / `1LL`) — Click to Test 32-Bit `int`'
-              : '⚠️ Testing Raw 32-Bit / Unsigned — Click to Apply 64-Bit Fix!'}
+              ? '✅ Using 64-Bit Fix (`as i64` / `(long)`) — Click to Test 32-Bit `i32`'
+              : '⚠️ Testing Raw 32-Bit / `usize` — Click to Apply 64-Bit Fix!'}
           </button>
         </div>
 
@@ -1065,9 +1209,9 @@ function DataTypesSizesSimulator() {
             <div className="text-xs font-bold ux-text-main">Pick Element Type:</div>
             <div className="flex flex-wrap gap-2">
               {[
-                { label: 'bool / char (1B)', bytes: 1 },
-                { label: 'int (4B)', bytes: 4 },
-                { label: 'long long / double (8B)', bytes: 8 },
+                { label: 'bool / u8 (1B)', bytes: 1 },
+                { label: 'i32 / int (4B)', bytes: 4 },
+                { label: 'i64 / long / f64 (8B)', bytes: 8 },
                 { label: 'Tree/List Node (24B)', bytes: 24 },
               ].map((opt) => (
                 <button
@@ -1095,12 +1239,9 @@ function DataTypesSizesSimulator() {
               ].map((opt) => (
                 <button
                   key={opt.label}
-                  onClick={() => {
-                    setElemCount(opt.count);
-                    setSizeLabel(opt.label);
-                  }}
+                  onClick={() => setElemCount(opt.count)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition ${
-                    sizeLabel === opt.label ? 'ux-btn-primary' : 'ux-card'
+                    elemCount === opt.count ? 'ux-btn-primary' : 'ux-card'
                   }`}
                 >
                   {opt.label}
@@ -1131,27 +1272,48 @@ function DataTypesSizesSimulator() {
 }
 
 /* ============================================================================
-   SIMULATOR 3: COMPILER (C++) VS INTERPRETER (PYTHON)
+   SIMULATOR 3: COMPILER (RUST) VS INTERPRETER (PYTHON)
    ============================================================================ */
-function CompilerInterpreterSimulator() {
+function CompilerInterpreterSimulator({ selectedLang = 'rust' }) {
   const [hasBugOnLine4, setHasBugOnLine4] = useState(true);
   const [mode, setMode] = useState(null);
 
-  const codeLines = [
-    '1: print("Step 1: Reading array [10, 20, 30]...")',
-    '2: total = 10 + 20 + 30',
-    '3: print("Step 2: Current total is", total)',
-    hasBugOnLine4
-      ? '4: broken = total + "hello"   // <-- TYPE ERROR ON LINE 4!'
-      : '4: final_ans = total * 2      // <-- Clean valid code!',
-    '5: print("Step 3: Final Result =", final_ans)',
-  ];
+  const codeLines =
+    selectedLang === 'rust'
+      ? [
+          '1: println!("Step 1: Reading array [10, 20, 30]...");',
+          '2: let total: i32 = 10 + 20 + 30;',
+          '3: println!("Step 2: Current total is {}", total);',
+          hasBugOnLine4
+            ? '4: let broken = total + "hello"; // <-- TYPE ERROR ON LINE 4!'
+            : '4: let final_ans = total * 2;    // <-- Clean valid Rust!',
+          '5: println!("Step 3: Final Result = {}", final_ans);',
+        ]
+      : selectedLang === 'java'
+      ? [
+          '1: System.out.println("Step 1: Reading array [10, 20, 30]...");',
+          '2: int total = 10 + 20 + 30;',
+          '3: System.out.println("Step 2: Current total is " + total);',
+          hasBugOnLine4
+            ? '4: int broken = "hello";         // <-- TYPE ERROR ON LINE 4!'
+            : '4: int finalAns = total * 2;     // <-- Clean valid Java!',
+          '5: System.out.println("Step 3: Final Result = " + finalAns);',
+        ]
+      : [
+          '1: print("Step 1: Reading array [10, 20, 30]...")',
+          '2: total = 10 + 20 + 30',
+          '3: print("Step 2: Current total is", total)',
+          hasBugOnLine4
+            ? '4: broken = total + "hello"      # <-- TYPE ERROR ON LINE 4!'
+            : '4: final_ans = total * 2         # <-- Clean valid Python!',
+          '5: print("Step 3: Final Result =", final_ans)',
+        ];
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs sm:text-sm ux-text-body">
-          Toggle the bug on Line 4 and compare how a <strong>Compiler (C++)</strong> vs. an{' '}
+          Toggle the bug on Line 4 and compare how a <strong>Compiler (Rust / Java)</strong> vs. an{' '}
           <strong>Interpreter (Python)</strong> handles your program!
         </p>
 
@@ -1185,7 +1347,7 @@ function CompilerInterpreterSimulator() {
           onClick={() => setMode('compiler')}
           className="px-5 py-2.5 rounded-xl ux-btn-primary text-xs font-extrabold shadow-sm"
         >
-          ⚡ Run with Compiler (C++ / Rust)
+          🦀 Run with Compiler (Rust `rustc` / Go)
         </button>
         <button
           onClick={() => setMode('interpreter')}
@@ -1250,10 +1412,10 @@ function OsSchedulerSimulator() {
   );
 
   const handleTimeSlice = () => {
-    const runningIdx = processes.findIndex((p) => p.state === 'RUNNING');
-    const nextIdx = (runningIdx + 1) % processes.length;
-    setProcesses((prev) =>
-      prev.map((p, idx) => {
+    setProcesses((prev) => {
+      const runningIdx = prev.findIndex((p) => p.state === 'RUNNING');
+      const nextIdx = (runningIdx + 1) % prev.length;
+      const updated = prev.map((p, idx) => {
         if (idx === runningIdx) {
           return { ...p, state: 'READY', progress: Math.min(100, p.progress + 20) };
         }
@@ -1261,11 +1423,12 @@ function OsSchedulerSimulator() {
           return { ...p, state: 'RUNNING' };
         }
         return p;
-      })
-    );
-    setLog(
-      `OS Timer Interrupt! Saved CPU registers for ${processes[runningIdx].id} (+20% work done) and switched CPU Core to ${processes[nextIdx].id} (${processes[nextIdx].name}) in 0.002ms!`
-    );
+      });
+      setLog(
+        `OS Timer Interrupt! Saved CPU registers for ${prev[runningIdx].id} (+20% work done) and switched CPU Core to ${prev[nextIdx].id} (${prev[nextIdx].name}) in 0.002ms!`
+      );
+      return updated;
+    });
   };
 
   return (
@@ -1325,13 +1488,39 @@ function OsSchedulerSimulator() {
 /* ============================================================================
    SIMULATOR 5: RAM MEMORY ALLOCATOR (STACK VS HEAP)
    ============================================================================ */
-function MemoryAllocatorSimulator() {
-  const [stackFrames, setStackFrames] = useState([
-    { id: 1, fn: 'main()', vars: 'int n = 5; int* arrPtr = 0x7F01;' },
-  ]);
-  const [heapBlocks, setHeapBlocks] = useState([
-    { id: '0x7F01', label: 'vector<int> [2, 5, 8, 11, 14]', size: '20 Bytes' },
-  ]);
+function MemoryAllocatorSimulator({ selectedLang = 'rust' }) {
+  const getInitialStack = (l) => [
+    {
+      id: 1,
+      fn: l === 'java' ? 'main(String[] args)' : l === 'python' ? 'main()' : 'fn main()',
+      vars:
+        l === 'java'
+          ? 'int n = 5; int[] arr = 0x7F01;'
+          : l === 'python'
+          ? 'n = 5; arr -> 0x7F01'
+          : 'let n: i32 = 5; let v: Vec<i32> -> 0x7F01;',
+    },
+  ];
+  const getInitialHeap = (l) => [
+    {
+      id: '0x7F01',
+      label:
+        l === 'java'
+          ? 'new int[]{2, 5, 8, 11, 14} (JVM Heap)'
+          : l === 'python'
+          ? 'list [2, 5, 8, 11, 14] (PyObject Heap)'
+          : 'Vec<i32> [2, 5, 8, 11, 14] (Rust Heap)',
+      size: '20 Bytes',
+    },
+  ];
+
+  const [stackFrames, setStackFrames] = useState(() => getInitialStack(selectedLang));
+  const [heapBlocks, setHeapBlocks] = useState(() => getInitialHeap(selectedLang));
+
+  useEffect(() => {
+    setStackFrames(getInitialStack(selectedLang));
+    setHeapBlocks(getInitialHeap(selectedLang));
+  }, [selectedLang]);
 
   const pushStack = () => {
     if (stackFrames.length >= 5) return;
@@ -1341,7 +1530,12 @@ function MemoryAllocatorSimulator() {
       {
         id: depth + 1,
         fn: `dfs(node = ${depth})`,
-        vars: `int localVisited = 1; // Return addr: Frame #${depth}`,
+        vars:
+          selectedLang === 'java'
+            ? `boolean visited = true; // Return addr: Frame #${depth}`
+            : selectedLang === 'python'
+            ? `visited = True  # Return addr: Frame #${depth}`
+            : `let visited: bool = true; // Return addr: Frame #${depth}`,
       },
     ]);
   };
@@ -1354,14 +1548,17 @@ function MemoryAllocatorSimulator() {
   const allocHeap = () => {
     if (heapBlocks.length >= 4) return;
     const addr = `0x7F0${heapBlocks.length + 1}`;
-    setHeapBlocks((prev) => [
-      ...prev,
-      { id: addr, label: `new int[100000] (Dynamic Array)`, size: '400 KB' },
-    ]);
+    const label =
+      selectedLang === 'java'
+        ? 'new int[100000] (JVM Heap Array)'
+        : selectedLang === 'python'
+        ? '[0] * 100_000 (Python Heap List)'
+        : 'Vec::with_capacity(100_000) (Rust Heap)';
+    setHeapBlocks((prev) => [...prev, { id: addr, label, size: '400 KB' }]);
   };
 
   const clearHeap = () => {
-    setHeapBlocks([{ id: '0x7F01', label: 'vector<int> [2, 5, 8, 11, 14]', size: '20 Bytes' }]);
+    setHeapBlocks(getInitialHeap(selectedLang));
   };
 
   return (
@@ -1473,7 +1670,7 @@ function MemoryAllocatorSimulator() {
 /* ============================================================================
    SIMULATOR 6: CORE LINEAR & HASH DATA STRUCTURES PLAYGROUND
    ============================================================================ */
-function LinearStructuresSimulator() {
+function LinearStructuresSimulator({ selectedLang = 'rust' }) {
   const [dsMode, setDsMode] = useState('array'); // 'array' | 'linked' | 'stack' | 'queue' | 'hashmap'
   const [items, setItems] = useState([18, 42, 75, 90]);
   const [highlightIdx, setHighlightIdx] = useState(2);
@@ -1497,7 +1694,7 @@ function LinearStructuresSimulator() {
       setActionLog({
         cost: '4 Bytes / int • Contiguous RAM',
         positive: true,
-        msg: 'Dynamic Array (`vector`/`ArrayList`): Instant O(1) index jump & O(1) push_back, but inserting at index 0 shifts everything in O(N)!',
+        msg: 'Dynamic Array (`Vec` / `ArrayList` / `list`): Instant O(1) index jump & O(1) push, but inserting at index 0 shifts everything in O(N)!',
       });
     } else if (m === 'linked') {
       setActionLog({
@@ -1521,7 +1718,7 @@ function LinearStructuresSimulator() {
       setActionLog({
         cost: 'O(1) Avg Lookup via Hash Function',
         positive: true,
-        msg: 'Hash Map (`unordered_map`/`dict`): Computes `bucket = hash(key) % 5` to jump straight to the bucket in O(1) average time!',
+        msg: 'Hash Map (`HashMap` / `dict`): Computes `bucket = hash(key) % 5` to jump straight to the bucket in O(1) average time!',
       });
     }
   };
@@ -1624,11 +1821,39 @@ function LinearStructuresSimulator() {
       {/* Container Selector */}
       <div className="flex flex-wrap gap-2">
         {[
-          { id: 'array', label: '📦 Dynamic Array (vector)' },
-          { id: 'linked', label: '🔗 Linked List' },
-          { id: 'stack', label: '🥞 Stack (LIFO)' },
-          { id: 'queue', label: '🚶 Queue (FIFO)' },
-          { id: 'hashmap', label: '⚡ Hash Map (Key → Val)' },
+          {
+            id: 'array',
+            label:
+              selectedLang === 'java'
+                ? 'Dynamic Array (ArrayList)'
+                : selectedLang === 'python'
+                ? 'Dynamic Array (list)'
+                : 'Dynamic Array (Vec<T>)',
+          },
+          { id: 'linked', label: 'Linked List' },
+          {
+            id: 'stack',
+            label:
+              selectedLang === 'java'
+                ? 'Stack (ArrayDeque)'
+                : selectedLang === 'python'
+                ? 'Stack (list)'
+                : 'Stack (Vec)',
+          },
+          {
+            id: 'queue',
+            label:
+              selectedLang === 'java'
+                ? 'Queue (ArrayDeque)'
+                : selectedLang === 'python'
+                ? 'Queue (deque)'
+                : 'Queue (VecDeque)',
+          },
+          {
+            id: 'hashmap',
+            label:
+              selectedLang === 'python' ? 'Hash Map (dict)' : 'Hash Map (HashMap)',
+          },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -1769,7 +1994,7 @@ function LinearStructuresSimulator() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3">
           {[0, 1, 2, 3, 4].map((bIdx) => {
             const bucketItems = hashPairs.filter((p) => p.bucket === bIdx);
             return (
@@ -1858,7 +2083,7 @@ const TRAVERSAL_ORDERS = {
   },
 };
 
-function TreesFoundationSimulator() {
+function TreesFoundationSimulator({ selectedLang = 'rust' }) {
   const [treeMode, setTreeMode] = useState('bst'); // 'bst' | 'heap'
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [travKey, setTravKey] = useState('inorder');
@@ -2135,9 +2360,15 @@ function TreesFoundationSimulator() {
       ) : (
         <div className="p-5 rounded-2xl ux-inset space-y-3">
           <div className="text-xs font-extrabold uppercase tracking-wider ux-text-main">
-            How This Exact Max-Heap Sits Flat Inside RAM (<code>vector&lt;int&gt; heap</code>):
+            How This Exact Max-Heap Sits Flat Inside RAM (
+            {selectedLang === 'java'
+              ? 'int[] heap'
+              : selectedLang === 'python'
+              ? 'list heap'
+              : 'Vec<i32> heap'}
+            ):
           </div>
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2">
             {HEAP_VALUES.map((val, idx) => {
               const isSel = idx === selectedIdx;
               const isChild = idx === selNode.left || idx === selNode.right;
@@ -2310,11 +2541,10 @@ function GraphsFoundationSimulator() {
               <marker
                 id="graph-arrow"
                 viewBox="0 0 10 10"
-                markerUnits="userSpaceOnUse"
-                refX="33"
+                refX="28"
                 refY="5"
-                markerWidth="9"
-                markerHeight="9"
+                markerWidth="6"
+                markerHeight="6"
                 orient="auto-start-reverse"
               >
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-primary)" />
@@ -2440,7 +2670,7 @@ function GraphsFoundationSimulator() {
           <div className="p-4 rounded-2xl ux-inset space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold uppercase ux-text-main">
-                ✅ Adjacency List (<code>adj[u]</code>)
+                ✅ Adjacency List (`adj[u]`)
               </span>
               <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded ux-callout-positive">
                 O(V + E) RAM
@@ -2475,7 +2705,7 @@ function GraphsFoundationSimulator() {
           <div className="p-4 rounded-2xl ux-inset space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold uppercase ux-text-main">
-                📊 Adjacency Matrix (<code>mat[u][v]</code>)
+                📊 Adjacency Matrix (`mat[u][v]`)
               </span>
               <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 rounded ux-callout-warn">
                 O(V²) RAM
@@ -2527,10 +2757,94 @@ function GraphsFoundationSimulator() {
 }
 
 /* ============================================================================
-   SIMULATOR 9: BIG-O COMPLEXITY RACE & TLE SIMULATOR
+   SIMULATOR 10: ALGO-LAB BIG-O GROWTH CURVE EXPLORER, DROP CONSTANTS & TLE RACE
    ============================================================================ */
+const BIG_O_CURVES = [
+  {
+    id: 'o1',
+    label: 'O(1)',
+    name: 'Constant',
+    color: '#10B981',
+    fn: () => 1,
+    example: 'arr[i], HashMap lookup, Push/Pop Stack',
+  },
+  {
+    id: 'ologn',
+    label: 'O(log N)',
+    name: 'Logarithmic',
+    color: '#06B6D4',
+    fn: (n) => Math.max(1, Math.log2(n)),
+    example: 'Binary Search, Balanced BST, Fenwick Tree',
+  },
+  {
+    id: 'on',
+    label: 'O(N)',
+    name: 'Linear',
+    color: '#3B82F6',
+    fn: (n) => n,
+    example: 'Two Pointers, Sliding Window, BFS/DFS',
+  },
+  {
+    id: 'onlogn',
+    label: 'O(N log N)',
+    name: 'Linearithmic',
+    color: '#F59E0B',
+    fn: (n) => n * Math.max(1, Math.log2(n)),
+    example: 'Merge Sort, Heap, Dijkstra, Greedy Sort',
+  },
+  {
+    id: 'on2',
+    label: 'O(N²)',
+    name: 'Quadratic',
+    color: '#F97316',
+    fn: (n) => n * n,
+    example: 'Nested for-loops, Bubble Sort, 2D Grid pairs',
+  },
+  {
+    id: 'o2n',
+    label: 'O(2ᴺ)',
+    name: 'Exponential',
+    color: '#EF4444',
+    fn: (n) => Math.pow(2, Math.min(n, 22)),
+    example: 'Unpruned Backtracking, Naive Fibonacci, TSP',
+  },
+];
+
 function BigORaceSimulator() {
+  const [labTab, setLabTab] = useState('curves'); // 'curves' | 'constants' | 'tle'
+  const [sliderN, setSliderN] = useState(14);
+  const [focusedCurve, setFocusedCurve] = useState(null);
+  const [constN, setConstN] = useState(45);
   const [nSize, setNSize] = useState(100000);
+
+  // SVG Coordinate mapping for Growth Curves (x: N=1..32, y: ops=0..250 capped visually)
+  const MAX_X = 32;
+  const MAX_Y = 220;
+  const W = 560;
+  const H = 260;
+  const PAD = { left: 48, right: 20, top: 20, bottom: 34 };
+  const plotW = W - PAD.left - PAD.right;
+  const plotH = H - PAD.top - PAD.bottom;
+
+  const toX = (n) => PAD.left + ((n - 1) / (MAX_X - 1)) * plotW;
+  const toY = (ops) => {
+    const clamped = Math.min(ops, MAX_Y);
+    return PAD.top + plotH - (clamped / MAX_Y) * plotH;
+  };
+
+  const buildCurvePath = (fn) => {
+    const pts = [];
+    for (let x = 1; x <= MAX_X; x += 0.5) {
+      const yVal = fn(x);
+      pts.push(`${x === 1 ? 'M' : 'L'} ${toX(x).toFixed(1)} ${toY(yVal).toFixed(1)}`);
+      if (yVal > MAX_Y * 1.15) break;
+    }
+    return pts.join(' ');
+  };
+
+  const linearWithConst = 30 * constN + 200;
+  const quadHalf = 0.5 * constN * constN;
+  const quadOvertook = quadHalf > linearWithConst;
 
   const complexities = [
     {
@@ -2576,61 +2890,463 @@ function BigORaceSimulator() {
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-xs sm:text-sm ux-text-body">
-          Select an input size <strong>N</strong> from a problem statement and see which complexities pass within the <strong>1.0-second (~10⁸ ops)</strong> contest limit!
-        </p>
+    <div className="space-y-6">
+      {/* Sub-Lab Mode Switcher */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { id: 'curves', label: '📈 1. Live Big-O Growth Curves' },
+          { id: 'constants', label: '🔬 2. Why Drop Constants? (Proof)' },
+          { id: 'tle', label: '⏱️ 3. 1-Second Contest TLE Race' },
+        ].map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setLabTab(t.id)}
+            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+              labTab === t.id ? 'ux-btn-primary shadow-sm' : 'ux-inset-interactive'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-        <div className="flex items-center gap-2 p-1.5 rounded-2xl ux-inset">
-          {[100, 2000, 100000, 1000000].map((val) => (
-            <button
-              key={val}
-              onClick={() => setNSize(val)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-mono font-extrabold transition ${
-                nSize === val ? 'ux-btn-primary shadow-sm' : 'ux-text-body'
-              }`}
-            >
-              N = {val.toLocaleString()}
-            </button>
-          ))}
+      {labTab === 'curves' && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl ux-inset">
+            <div className="space-y-1">
+              <div className="text-xs font-extrabold uppercase tracking-wider ux-text-muted">
+                Drag Input Size N to Watch All 6 Curves Diverge Live!
+              </div>
+              <div className="text-lg font-mono font-extrabold ux-text-main">
+                Input Size N = <span style={{ color: 'var(--accent-primary)' }}>{sliderN}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 flex-1 max-w-sm">
+              <span className="text-xs font-mono font-bold ux-text-muted">N=1</span>
+              <input
+                type="range"
+                min={1}
+                max={MAX_X}
+                value={sliderN}
+                onChange={(e) => setSliderN(Number(e.target.value))}
+                style={{ accentColor: 'var(--accent-primary)' }}
+                className="flex-1 cursor-pointer"
+              />
+              <span className="text-xs font-mono font-bold ux-text-muted">N={MAX_X}</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Live Interactive SVG Growth Curve Graph */}
+            <div className="lg:col-span-7 p-4 rounded-2xl ux-inset space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-mono ux-text-muted px-2">
+                <span>Operations (Y-Axis, capped at {MAX_Y} for clarity)</span>
+                <span>Click any badge to isolate curve</span>
+              </div>
+
+              <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none">
+                {/* Horizontal gridlines */}
+                {[0, 50, 100, 150, 200].map((val) => (
+                  <g key={val}>
+                    <line
+                      x1={PAD.left}
+                      y1={toY(val)}
+                      x2={W - PAD.right}
+                      y2={toY(val)}
+                      stroke="var(--border-card)"
+                      strokeDasharray="3 3"
+                    />
+                    <text
+                      x={PAD.left - 8}
+                      y={toY(val) + 4}
+                      textAnchor="end"
+                      fill="var(--text-muted)"
+                      fontSize="10"
+                      fontFamily="JetBrains Mono, monospace"
+                    >
+                      {val}
+                    </text>
+                  </g>
+                ))}
+
+                {/* Axes */}
+                <line x1={PAD.left} y1={PAD.top} x2={PAD.left} y2={H - PAD.bottom} stroke="var(--border-strong)" strokeWidth="2" />
+                <line x1={PAD.left} y1={H - PAD.bottom} x2={W - PAD.right} y2={H - PAD.bottom} stroke="var(--border-strong)" strokeWidth="2" />
+
+                {/* Vertical marker at current sliderN */}
+                <line
+                  x1={toX(sliderN)}
+                  y1={PAD.top}
+                  x2={toX(sliderN)}
+                  y2={H - PAD.bottom}
+                  stroke="var(--accent-primary)"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 3"
+                />
+                <text
+                  x={toX(sliderN)}
+                  y={H - 12}
+                  textAnchor="middle"
+                  fill="var(--accent-primary)"
+                  fontSize="11"
+                  fontWeight="800"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  N={sliderN}
+                </text>
+
+                {/* Curves + Live Glowing Points */}
+                {BIG_O_CURVES.map((c) => {
+                  const isDimmed = focusedCurve && focusedCurve !== c.id;
+                  const curOps = c.fn(sliderN);
+                  return (
+                    <g key={c.id} opacity={isDimmed ? 0.18 : 1}>
+                      <path
+                        d={buildCurvePath(c.fn)}
+                        fill="none"
+                        stroke={c.color}
+                        strokeWidth={focusedCurve === c.id ? 4 : 2.6}
+                        strokeLinecap="round"
+                      />
+                      <circle
+                        cx={toX(sliderN)}
+                        cy={toY(curOps)}
+                        r={focusedCurve === c.id ? 6.5 : 5}
+                        fill={c.color}
+                        stroke="var(--bg-card)"
+                        strokeWidth="2"
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+
+            {/* Live Operations Breakdown & Clickable Curve Isolator */}
+            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+              {BIG_O_CURVES.map((c) => {
+                const rawOps = c.id === 'o2n' ? Math.pow(2, sliderN) : Math.round(c.fn(sliderN));
+                const opsDisplay =
+                  rawOps > 1e9
+                    ? `${(rawOps / 1e9).toFixed(1)}B+ 💥`
+                    : rawOps.toLocaleString();
+                const isFocused = focusedCurve === c.id;
+
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setFocusedCurve(isFocused ? null : c.id)}
+                    className={`p-3 rounded-2xl text-left transition flex items-center justify-between gap-3 ${
+                      isFocused ? 'ux-card ring-2 shadow-md' : 'ux-inset-interactive'
+                    }`}
+                    style={isFocused ? { '--tw-ring-color': c.color } : {}}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="w-3 h-3 rounded-full shrink-0"
+                          style={{ backgroundColor: c.color }}
+                        />
+                        <span className="font-mono text-xs sm:text-sm font-extrabold ux-text-main">
+                          {c.label}
+                        </span>
+                        <span className="text-[11px] ux-text-muted font-bold">{c.name}</span>
+                      </div>
+                      <div className="text-[11px] ux-text-body truncate mt-0.5">{c.example}</div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg ux-card font-mono text-xs font-extrabold shrink-0">
+                      {opsDisplay} ops
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {labTab === 'constants' && (
+        <div className="space-y-5">
+          <div className="p-5 rounded-2xl ux-inset space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-extrabold ux-text-main">
+                  Visual Proof: Why Big-O Drops Constants (`30·N + 200` vs `0.5·N²`)
+                </div>
+                <p className="text-xs ux-text-body mt-0.5">
+                  At tiny N = 10, the O(N²) algorithm looks faster! Drag N past <strong>66</strong> and watch why asymptotic shape ALWAYS wins!
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-sm font-extrabold" style={{ color: 'var(--accent-primary)' }}>
+                  N = {constN}
+                </span>
+                <input
+                  type="range"
+                  min={2}
+                  max={200}
+                  value={constN}
+                  onChange={(e) => setConstN(Number(e.target.value))}
+                  style={{ accentColor: 'var(--accent-primary)' }}
+                  className="w-full sm:w-44 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className={`p-4 rounded-2xl ${quadOvertook ? 'ux-callout-positive' : 'ux-card'}`}>
+                <div className="text-xs font-mono font-extrabold">
+                  Algorithm A: 30·N + 200 → Big-O: O(N)
+                </div>
+                <div className="text-2xl font-mono font-extrabold mt-1">
+                  {linearWithConst.toLocaleString()} steps
+                </div>
+                <div className="text-xs mt-1">
+                  {quadOvertook
+                    ? '✅ WINNER! Even with a 30× constant penalty, linear O(N) crushes O(N²) as N grows!'
+                    : 'Currently slower only because N is tiny—drag slider past N = 66!'}
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-2xl ${quadOvertook ? 'ux-callout-danger' : 'ux-card'}`}>
+                <div className="text-xs font-mono font-extrabold">
+                  Algorithm B: 0.5·N² → Big-O: O(N²)
+                </div>
+                <div className="text-2xl font-mono font-extrabold mt-1">
+                  {Math.round(quadHalf).toLocaleString()} steps
+                </div>
+                <div className="text-xs mt-1">
+                  {quadOvertook
+                    ? '❌ OVERTAKEN! At N = 100,000, this does 5,000,000,000 steps vs just 3,000,200!'
+                    : 'Looks fast right now because N is small—watch what happens as N increases!'}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+              <div className="p-3.5 rounded-xl ux-card text-xs space-y-1">
+                <div className="font-extrabold" style={{ color: 'var(--positive-badge)' }}>
+                  Best Case (Ω — Omega)
+                </div>
+                <p className="ux-text-body">
+                  Target is at index 0 → Linear Search finishes in <strong>1 step: Ω(1)</strong>.
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl ux-card text-xs space-y-1">
+                <div className="font-extrabold" style={{ color: 'var(--accent-primary)' }}>
+                  Average Case (Θ — Theta)
+                </div>
+                <p className="ux-text-body">
+                  Target is near the middle → <strong>N/2 steps → Θ(N)</strong>.
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl ux-card text-xs space-y-1">
+                <div className="font-extrabold" style={{ color: 'var(--danger-badge)' }}>
+                  Worst Case (O — Big-O Guarantee!)
+                </div>
+                <p className="ux-text-body">
+                  Target is missing → checks all <strong>N items: O(N)</strong>. Contest judges ALWAYS test worst-case!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {labTab === 'tle' && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="text-xs sm:text-sm ux-text-body">
+              Select an input size <strong>N</strong> from a problem statement and see which complexities pass within the <strong>1.0-second (~10⁸ ops)</strong> contest limit!
+            </p>
+
+            <div className="flex items-center gap-2 p-1.5 rounded-2xl ux-inset">
+              {[100, 2000, 100000, 1000000].map((val) => (
+                <button
+                  key={val}
+                  onClick={() => setNSize(val)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-mono font-extrabold transition ${
+                    nSize === val ? 'ux-btn-primary shadow-sm' : 'ux-text-body'
+                  }`}
+                >
+                  N = {val.toLocaleString()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {complexities.map((c, idx) => (
+              <div
+                key={idx}
+                className={`p-4 rounded-2xl space-y-2 ${
+                  c.positive ? 'ux-inset' : 'ux-callout-danger'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                  <span className="font-extrabold">{c.name}</span>
+                  <div className="flex items-center gap-3 font-mono text-xs">
+                    <span>{c.ops.toLocaleString()} ops</span>
+                    <span>•</span>
+                    <span>~{c.timeStr}</span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full font-extrabold ${
+                        c.positive ? 'ux-callout-positive' : 'ux-card'
+                      }`}
+                    >
+                      {c.verdict}
+                    </span>
+                  </div>
+                </div>
+                <div className="w-full h-2.5 rounded-full ux-card overflow-hidden">
+                  <div
+                    className="h-full transition-all duration-500"
+                    style={{
+                      width: `${c.barPct}%`,
+                      backgroundColor: c.positive ? 'var(--positive-badge)' : 'var(--danger-badge)',
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================================
+   SIMULATOR 11: P vs NP INTERACTIVE VERIFIER vs SOLVER LAB
+   ============================================================================ */
+const SUBSET_ITEMS = [3, 7, 11, 14, 18, 22];
+const SUBSET_TARGET = 29; // e.g., 7 + 22 = 29 or 11 + 18 = 29
+
+function PvsNpSimulator() {
+  const [pickedIndices, setPickedIndices] = useState([1, 5]); // 7 + 22 = 29
+  const [scaleN, setScaleN] = useState(20);
+
+  const toggleIdx = (i) => {
+    setPickedIndices((prev) =>
+      prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]
+    );
+  };
+
+  const sum = pickedIndices.reduce((acc, idx) => acc + SUBSET_ITEMS[idx], 0);
+  const verified = sum === SUBSET_TARGET;
+
+  const verifySteps = scaleN; // O(N)
+  const solveSteps = Math.pow(2, scaleN); // O(2^N)
+  const solveTimeLabel =
+    scaleN <= 20
+      ? `${(solveSteps / 1e8).toFixed(4)} sec (Fits with Bitmask DP / Backtracking ✅)`
+      : scaleN <= 30
+      ? `${(solveSteps / 1e8).toFixed(1)} sec (TLE! Use Meet-in-the-Middle ⚠️)`
+      : `${(solveSteps / (1e8 * 86400 * 365)).toExponential(1)} YEARS! (Intractable 💥)`;
+
+  return (
+    <div className="space-y-6">
+      {/* Interactive NP-Complete Subset Sum Verifier */}
+      <div className="p-5 rounded-2xl ux-inset space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-extrabold uppercase tracking-wider ux-text-muted">
+              Part 1: Try the NP-Complete "Subset Sum" Verifier Yourself!
+            </div>
+            <div className="text-sm sm:text-base font-extrabold ux-text-main mt-0.5">
+              Click cards to pick a subset that adds up to Target ={' '}
+              <span style={{ color: 'var(--accent-primary)' }}>{SUBSET_TARGET}</span>
+            </div>
+          </div>
+          <span className="px-3 py-1 rounded-full text-xs font-mono font-extrabold ux-badge-primary">
+            Verify Cost: O(N) = {pickedIndices.length} additions!
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          {SUBSET_ITEMS.map((val, idx) => {
+            const on = pickedIndices.includes(idx);
+            return (
+              <button
+                key={idx}
+                onClick={() => toggleIdx(idx)}
+                className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl border-2 font-mono text-base sm:text-lg font-extrabold transition ${
+                  on ? 'ux-cell-active ux-iso-tile-active' : 'ux-cell-default ux-iso-tile'
+                }`}
+              >
+                {val}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          className={`p-4 rounded-2xl text-xs sm:text-sm font-bold flex flex-wrap items-center justify-between gap-2 ${
+            verified ? 'ux-callout-positive' : 'ux-callout-warn'
+          }`}
+        >
+          <span>
+            {verified
+              ? `✅ VERIFIED IN O(N) INSTANTLY! (${pickedIndices.map((i) => SUBSET_ITEMS[i]).join(' + ')} = ${sum} == ${SUBSET_TARGET})`
+              : `Current Sum = ${sum} (Need ${SUBSET_TARGET}). Checking your answer only took ${pickedIndices.length} step(s)—that’s why Subset Sum is in NP!`}
+          </span>
+          <span className="font-mono text-xs">Verifier = Polynomial P</span>
         </div>
       </div>
 
-      <div className="space-y-3">
-        {complexities.map((c, idx) => (
-          <div
-            key={idx}
-            className={`p-4 rounded-2xl space-y-2 ${
-              c.positive ? 'ux-inset' : 'ux-callout-danger'
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-              <span className="font-extrabold">{c.name}</span>
-              <div className="flex items-center gap-3 font-mono text-xs">
-                <span>{c.ops.toLocaleString()} ops</span>
-                <span>•</span>
-                <span>~{c.timeStr}</span>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full font-extrabold ${
-                    c.positive ? 'ux-callout-positive' : 'ux-card'
-                  }`}
-                >
-                  {c.verdict}
-                </span>
-              </div>
+      {/* Verifier (O(N)) vs Brute-Force Solver (O(2^N)) Scaling Comparison */}
+      <div className="p-5 rounded-2xl ux-inset space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-extrabold uppercase tracking-wider ux-text-muted">
+              Part 2: Watch the Gap Between VERIFYING (P) and SOLVING (NP-Hard) Explode!
             </div>
-            <div className="w-full h-2.5 rounded-full ux-card overflow-hidden">
-              <div
-                className="h-full transition-all duration-500"
-                style={{
-                  width: `${c.barPct}%`,
-                  backgroundColor: c.positive ? 'var(--positive-badge)' : 'var(--danger-badge)',
-                }}
-              />
+            <div className="text-sm font-extrabold ux-text-main mt-0.5">
+              Number of Items N ={' '}
+              <span className="font-mono" style={{ color: 'var(--accent-primary)' }}>
+                {scaleN}
+              </span>
             </div>
           </div>
-        ))}
+
+          <div className="flex items-center gap-2">
+            {[10, 20, 30, 50].map((v) => (
+              <button
+                key={v}
+                onClick={() => setScaleN(v)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-mono font-extrabold transition ${
+                  scaleN === v ? 'ux-btn-primary' : 'ux-card'
+                }`}
+              >
+                N = {v}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 rounded-2xl ux-callout-positive space-y-1">
+            <div className="text-xs font-mono font-extrabold uppercase">
+              ⚡ Verifying a Proposed Answer (O(N))
+            </div>
+            <div className="text-2xl font-mono font-extrabold">{verifySteps} operations</div>
+            <div className="text-xs">Always finishes in 0.000001 seconds—even if N = 1,000,000!</div>
+          </div>
+
+          <div
+            className={`p-4 rounded-2xl space-y-1 ${
+              scaleN <= 20 ? 'ux-callout-warn' : 'ux-callout-danger'
+            }`}
+          >
+            <div className="text-xs font-mono font-extrabold uppercase">
+              🐢 Finding the Answer from Scratch (O(2ᴺ))
+            </div>
+            <div className="text-2xl font-mono font-extrabold">
+              {solveSteps > 1e12 ? solveSteps.toExponential(2) : solveSteps.toLocaleString()} subsets
+            </div>
+            <div className="text-xs font-bold">{solveTimeLabel}</div>
+          </div>
+        </div>
       </div>
     </div>
   );
