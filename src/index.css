@@ -532,3 +532,42 @@ a {
   background: var(--border-strong);
   border-radius: 9999px;
 }
+
+/* Algo-Lab Signature Isometric Dot-Grid Canvas & Flow Animations */
+.ux-stage-grid {
+  background-color: var(--bg-inset);
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--border-card);
+}
+
+@keyframes uxFlowDash {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ux-flow-line {
+  stroke-dasharray: 6 6;
+  animation: uxFlowDash 0.85s linear infinite;
+}
+
+@keyframes uxPulseRing {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+.ux-pulse-ring {
+  animation: uxPulseRing 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}

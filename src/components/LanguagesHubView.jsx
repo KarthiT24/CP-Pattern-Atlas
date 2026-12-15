@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Code2,
   Play,
   RotateCcw,
   ChevronLeft,
@@ -11,13 +11,15 @@ import {
   Award,
   CheckCircle2,
   XCircle,
-  BookOpen,
+  Sparkles,
+  Code2,
 } from 'lucide-react';
 import {
   LANGUAGE_CURRICULA,
   LANGUAGE_META,
   SUPPORTED_LANGUAGES,
 } from '../data/languageCurricula';
+import LanguageStoryLab from './LanguageStoryLabs';
 
 export default function LanguagesHubView({
   selectedLang = 'rust',
@@ -35,18 +37,22 @@ export default function LanguagesHubView({
 
   const [copiedKey, setCopiedKey] = useState(null);
   const [pickedAnswers, setPickedAnswers] = useState({});
+  const [activeConceptIdx, setActiveConceptIdx] = useState(0);
+  const [showAllConcepts, setShowAllConcepts] = useState(false);
 
   // Tracer state synced to active language's tracers
   const tracerKeys = Object.keys(curriculum.tracers);
   const [tracerKey, setTracerKey] = useState(tracerKeys[0]);
   const [stepIdx, setStepIdx] = useState(0);
 
-  // Reset tracer selection cleanly whenever global language changes
+  // Reset concept index & tracer cleanly whenever global language or episode changes
   useEffect(() => {
     const keys = Object.keys(curriculum.tracers);
     setTracerKey(keys[0]);
     setStepIdx(0);
-  }, [selectedLang]);
+    setActiveConceptIdx(0);
+    setShowAllConcepts(false);
+  }, [selectedLang, activeTab]);
 
   const activeTracer = curriculum.tracers[tracerKey] || curriculum.tracers[tracerKeys[0]];
   const traceFrame = activeTracer.trace[Math.min(stepIdx, activeTracer.trace.length - 1)];
@@ -78,160 +84,222 @@ export default function LanguagesHubView({
 
   return (
     <div className="space-y-5">
-      {/* Clean Document-First Header (hidden inside unified Algo Lab shell) */}
+      {/* Optional standalone header (hidden inside unified Algo Lab shell) */}
       {!hideChrome && (
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1.5 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span
-                className="font-mono font-bold uppercase tracking-wider"
-                style={{ color: 'var(--accent-primary)' }}
-              >
-                Chapter 01 · {langMeta.name} Track
-              </span>
-              <span className="ux-text-muted">•</span>
-              <span className="ux-text-muted font-medium">{langMeta.accentLabel}</span>
-              <span className="ux-text-muted">•</span>
-              <span className="font-mono ux-text-muted">
-                {completedInTrack}/{curriculum.modules.length} Checks
-              </span>
+        <header className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1.5 max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span
+                  className="font-mono font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  Chapter 01 · {langMeta.name} Track
+                </span>
+                <span className="ux-text-muted">•</span>
+                <span className="ux-text-muted font-medium">{curriculum.storyArc}</span>
+                <span className="ux-text-muted">•</span>
+                <span className="font-mono ux-text-muted">
+                  {completedInTrack}/{curriculum.modules.length} Done
+                </span>
+              </div>
+
+              <h1 className="text-2xl sm:text-3xl font-extrabold ux-text-main tracking-tight">
+                {curriculum.trackTitle}
+              </h1>
+              <p className="text-sm ux-text-body leading-relaxed">{curriculum.trackSubtitle}</p>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold ux-text-main tracking-tight">
-              {curriculum.trackTitle}
-            </h1>
-            <p className="text-sm ux-text-body leading-relaxed">
-              {curriculum.trackSubtitle}
-            </p>
-          </div>
-
-          {/* Inline quick language pills (mirrored with top-right global selector) */}
-          <div className="flex items-center gap-1 p-1 rounded-xl ux-inset shrink-0">
-            {SUPPORTED_LANGUAGES.map((lang) => {
-              const active = lang.id === selectedLang;
-              return (
+            <div className="flex items-center gap-1 p-1 rounded-xl ux-inset shrink-0">
+              {SUPPORTED_LANGUAGES.map((lang) => (
                 <button
                   key={lang.id}
                   onClick={() => onSelectLang(lang.id)}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
-                    active ? 'ux-btn-primary shadow-sm' : 'ux-text-muted hover:opacity-85'
+                    lang.id === selectedLang
+                      ? 'ux-btn-primary shadow-sm'
+                      : 'ux-text-muted hover:opacity-85'
                   }`}
                 >
                   {lang.name}
                 </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="ux-tab-bar">
+            {curriculum.modules.map((mod) => {
+              const active = activeTab === mod.id;
+              const isDone = !!completedChecks[`lang-${selectedLang}-${mod.id}`];
+              return (
+                <button
+                  key={mod.id}
+                  onClick={() => onChangeTab(mod.id)}
+                  className={`ux-tab ${active ? 'ux-tab-active' : ''}`}
+                >
+                  <span className="font-mono text-[11px] opacity-70">{mod.num}</span>
+                  <span>{mod.shortTitle}</span>
+                  {isDone && (
+                    <CheckCircle2
+                      className="w-3.5 h-3.5 shrink-0"
+                      style={{ color: 'var(--positive-badge)' }}
+                    />
+                  )}
+                </button>
               );
             })}
+            <button
+              onClick={() => onChangeTab('tracer')}
+              className={`ux-tab ${activeTab === 'tracer' ? 'ux-tab-active' : ''}`}
+            >
+              <Play className="w-3.5 h-3.5 shrink-0" />
+              <span>1.5 Live {langMeta.name} Tracer</span>
+            </button>
           </div>
-        </div>
-
-        {/* Language-Specific Underline Tab Bar */}
-        <div className="ux-tab-bar">
-          {curriculum.modules.map((mod) => {
-            const active = activeTab === mod.id;
-            const isDone = !!completedChecks[`lang-${selectedLang}-${mod.id}`];
-            return (
-              <button
-                key={mod.id}
-                onClick={() => onChangeTab(mod.id)}
-                className={`ux-tab ${active ? 'ux-tab-active' : ''}`}
-              >
-                <span className="font-mono text-[11px] opacity-70">{mod.num}</span>
-                <span>{mod.shortTitle}</span>
-                {isDone && (
-                  <CheckCircle2
-                    className="w-3.5 h-3.5 shrink-0"
-                    style={{ color: 'var(--positive-badge)' }}
-                  />
-                )}
-              </button>
-            );
-          })}
-          <button
-            onClick={() => onChangeTab('tracer')}
-            className={`ux-tab ${activeTab === 'tracer' ? 'ux-tab-active' : ''}`}
-          >
-            <Play className="w-3.5 h-3.5 shrink-0" />
-            <span>1.5 Live {langMeta.name} Tracer</span>
-          </button>
-        </div>
-      </header>
+        </header>
       )}
 
-      {/* ACTIVE MODULE LESSON VIEW */}
+      {/* ACTIVE EPISODE: 3-BEAT INTERACTIVE STORY FLOW */}
       {currentModule ? (
         <div className="space-y-5">
-          {/* Calm Module Summary Strip */}
-          <div className="rounded-xl ux-editorial-quote px-4 py-3.5 space-y-1">
+          {/* BEAT 1: STORY MISSION SCENE + LIVE ANIMATED PLAYGROUND */}
+          <section className="ux-panel overflow-hidden">
             <div
-              className="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5"
-              style={{ color: 'var(--accent-primary)' }}
+              className="px-4 sm:px-5 py-3.5 border-b ux-inset space-y-1.5"
+              style={{ borderColor: 'var(--border-card)' }}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>
-                Lesson {currentModule.num} — {currentModule.title}
-              </span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{curriculum.storyArc}</span>
+                </span>
+                <span className="px-2 py-0.5 rounded-md ux-badge-primary text-[10px] font-mono font-bold">
+                  Try It First · Interactive Scene
+                </span>
+              </div>
+              <h2 className="text-sm sm:text-base font-extrabold ux-text-main">
+                {currentModule.episodeTitle || currentModule.title}
+              </h2>
+              <p className="text-xs sm:text-sm ux-text-body leading-relaxed">
+                {currentModule.storyHook || currentModule.summary}
+              </p>
             </div>
-            <p className="text-xs sm:text-sm ux-text-main leading-relaxed">
-              {currentModule.summary}
-            </p>
-          </div>
 
-          {/* Structured Concept Panels with Idiomatic Language Examples */}
-          <div className="space-y-4">
-            {currentModule.concepts.map((concept, idx) => {
-              const copyKey = `${selectedLang}-${currentModule.id}-${idx}`;
-              return (
-                <article key={idx} className="ux-panel overflow-hidden">
-                  <div
-                    className="px-4 sm:px-5 py-3.5 border-b flex flex-wrap items-start justify-between gap-3 ux-inset"
-                    style={{ borderColor: 'var(--border-card)' }}
+            <div className="p-4 sm:p-5">
+              <LanguageStoryLab labId={currentModule.storyLabId} />
+            </div>
+          </section>
+
+          {/* BEAT 2: ORGANIZED SYNTAX DECODER (Focused Tabs, Zero Wall-of-Text!) */}
+          <section className="ux-panel overflow-hidden">
+            <div
+              className="px-4 sm:px-5 py-3 border-b flex flex-wrap items-center justify-between gap-2 ux-inset"
+              style={{ borderColor: 'var(--border-card)' }}
+            >
+              <div className="flex items-center gap-2">
+                <Code2 className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+                <h3 className="text-xs sm:text-sm font-bold ux-text-main">
+                  How {langMeta.name} Writes This ({currentModule.concepts.length} Key Patterns)
+                </h3>
+              </div>
+
+              <button
+                onClick={() => setShowAllConcepts((v) => !v)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
+                  showAllConcepts ? 'ux-badge-primary' : 'ux-card hover:opacity-85'
+                }`}
+              >
+                {showAllConcepts ? '✓ Focused Mode' : 'Show All 3'}
+              </button>
+            </div>
+
+            {!showAllConcepts && (
+              <div
+                className="px-3 sm:px-5 pt-2 border-b ux-tab-bar"
+                style={{ borderColor: 'var(--border-card)' }}
+              >
+                {currentModule.concepts.map((c, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setActiveConceptIdx(idx)}
+                    className={`ux-tab ${activeConceptIdx === idx ? 'ux-tab-active' : ''}`}
                   >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded ux-badge-primary">
-                          0{idx + 1}
-                        </span>
-                        <h2 className="text-sm font-bold ux-text-main">{concept.title}</h2>
-                      </div>
-                      <p className="text-xs ux-text-body leading-relaxed">{concept.detail}</p>
-                    </div>
+                    <span className="font-mono text-[11px] opacity-70">0{idx + 1}</span>
+                    <span>{c.title}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
-                    <button
-                      onClick={() => handleCopy(copyKey, concept.code)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ux-card text-[11px] font-semibold shrink-0 hover:opacity-85"
+            <div className="divide-y" style={{ borderColor: 'var(--border-card)' }}>
+              {(showAllConcepts
+                ? currentModule.concepts.map((c, idx) => ({ c, idx }))
+                : [
+                    {
+                      c:
+                        currentModule.concepts[activeConceptIdx] ||
+                        currentModule.concepts[0],
+                      idx: activeConceptIdx,
+                    },
+                  ]
+              ).map(({ c, idx }) => {
+                const copyKey = `${selectedLang}-${currentModule.id}-${idx}`;
+                return (
+                  <AnimatePresence mode="wait" key={copyKey}>
+                    <motion.div
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.14 }}
                     >
-                      {copiedKey === copyKey ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" style={{ color: 'var(--positive-badge)' }} />
-                          <span style={{ color: 'var(--positive-badge)' }}>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5 ux-text-muted" />
-                          <span>Copy {langMeta.name}</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
+                      <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-start justify-between gap-3">
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="text-sm font-bold ux-text-main">{c.title}</div>
+                          <p className="text-xs ux-text-body leading-relaxed">{c.detail}</p>
+                        </div>
 
-                  <pre className="ux-code-block p-4 sm:p-5 font-mono text-[11px] sm:text-xs leading-relaxed overflow-x-auto border-0">
-                    {concept.code}
-                  </pre>
-                </article>
-              );
-            })}
-          </div>
+                        <button
+                          onClick={() => handleCopy(copyKey, c.code)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ux-inset-interactive text-[11px] font-semibold shrink-0"
+                        >
+                          {copiedKey === copyKey ? (
+                            <>
+                              <Check
+                                className="w-3.5 h-3.5"
+                                style={{ color: 'var(--positive-badge)' }}
+                              />
+                              <span style={{ color: 'var(--positive-badge)' }}>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5 ux-text-muted" />
+                              <span>Copy {langMeta.name}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
 
-          {/* Language-Specific Contest Pitfall */}
-          <div className="rounded-xl ux-callout-warn p-4 flex items-start gap-3 text-xs sm:text-sm leading-relaxed">
+                      <pre className="ux-code-block p-4 sm:p-5 font-mono text-[11px] sm:text-xs leading-relaxed overflow-x-auto">
+                        {c.code}
+                      </pre>
+                    </motion.div>
+                  </AnimatePresence>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* BEAT 3: WATCH OUT + MISSION CHECK (+30 XP) */}
+          <div className="rounded-xl ux-callout-warn p-4 flex items-start gap-3 text-xs leading-relaxed">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div>{currentModule.pitfall}</div>
           </div>
 
-          {/* 10-Second Mastery Check (+30 XP) */}
           {currentModule.check && (
-            <section className="ux-panel p-5 space-y-4">
+            <section className="ux-panel p-4 sm:p-5 space-y-3.5">
               {(() => {
                 const checkKey = `lang-${selectedLang}-${currentModule.id}`;
                 const pickedId = pickedAnswers[checkKey];
@@ -242,12 +310,12 @@ export default function LanguagesHubView({
                       <div className="flex items-center gap-2">
                         <Award className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
                         <h3 className="text-sm font-bold ux-text-main">
-                          Quick {langMeta.name} Check (+30 XP)
+                          Episode Check (+30 XP)
                         </h3>
                       </div>
                       {isMastered && (
                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold ux-callout-positive">
-                          ✓ Mastered
+                          ✓ Completed
                         </span>
                       )}
                     </div>
@@ -294,7 +362,7 @@ export default function LanguagesHubView({
           )}
         </div>
       ) : (
-        /* TAB 1.5: INTERACTIVE LANGUAGE-SPECIFIC CODE TRACER */
+        /* EPISODE 1.5: INTERACTIVE FLIGHT RECORDER (LIVE CODE TRACER) */
         <div className="ux-panel overflow-hidden">
           <div
             className="px-4 sm:px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 ux-inset"
@@ -408,58 +476,58 @@ export default function LanguagesHubView({
         </div>
       )}
 
-      {/* Clean Responsive Lesson Footer (hidden inside unified Algo Lab shell) */}
+      {/* Optional standalone footer */}
       {!hideChrome && (
-      <footer
-        className="pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-        style={{ borderColor: 'var(--border-card)' }}
-      >
-        {prevTabId ? (
-          <button
-            onClick={() => onChangeTab(prevTabId)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg ux-inset-interactive text-xs font-semibold"
-          >
-            <ChevronLeft className="w-4 h-4 shrink-0" />
-            <span>Previous Lesson</span>
-          </button>
-        ) : (
-          <div className="hidden sm:block" />
-        )}
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          {nextTabId ? (
+        <footer
+          className="pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+          style={{ borderColor: 'var(--border-card)' }}
+        >
+          {prevTabId ? (
             <button
-              onClick={() => onChangeTab(nextTabId)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg ux-btn-primary text-xs font-semibold"
+              onClick={() => onChangeTab(prevTabId)}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg ux-inset-interactive text-xs font-semibold"
             >
-              <span>
-                Next:{' '}
-                {nextTabId === 'tracer'
-                  ? `Live ${langMeta.name} Tracer`
-                  : curriculum.modules.find((m) => m.id === nextTabId)?.shortTitle}
-              </span>
-              <ChevronRight className="w-4 h-4 shrink-0" />
+              <ChevronLeft className="w-4 h-4 shrink-0" />
+              <span>Previous Episode</span>
             </button>
           ) : (
-            <>
+            <div className="hidden sm:block" />
+          )}
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            {nextTabId ? (
               <button
-                onClick={() => onOpenFoundation('how-computers-think')}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg ux-inset-interactive text-xs font-semibold"
-              >
-                <span>Ch. 02: CS Foundations</span>
-                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-              </button>
-              <button
-                onClick={() => onOpenAlgorithm('two-pointers', 'opposite-ends')}
+                onClick={() => onChangeTab(nextTabId)}
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg ux-btn-primary text-xs font-semibold"
               >
-                <span>Ch. 03: {langMeta.name} Algorithms</span>
-                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  Next:{' '}
+                  {nextTabId === 'tracer'
+                    ? `Live ${langMeta.name} Tracer`
+                    : curriculum.modules.find((m) => m.id === nextTabId)?.shortTitle}
+                </span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
               </button>
-            </>
-          )}
-        </div>
-      </footer>
+            ) : (
+              <>
+                <button
+                  onClick={() => onOpenFoundation('how-computers-think')}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg ux-inset-interactive text-xs font-semibold"
+                >
+                  <span>Ch. 02: Big-O & Foundations</span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                </button>
+                <button
+                  onClick={() => onOpenAlgorithm('two-pointers', 'opposite-ends')}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg ux-btn-primary text-xs font-semibold"
+                >
+                  <span>Ch. 08: {langMeta.name} Algorithms</span>
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                </button>
+              </>
+            )}
+          </div>
+        </footer>
       )}
     </div>
   );

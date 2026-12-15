@@ -80,7 +80,7 @@ export default function App() {
 
   // 3. Unified Algo-Lab Navigation State: 'overview' | 'chapter' + (activeChapterId, activeStepNum)
   const [viewMode, setViewMode] = useState('chapter');
-  const [activeChapterId, setActiveChapterId] = useState('big-o');
+  const [activeChapterId, setActiveChapterId] = useState('lang-basics');
   const [activeStepNum, setActiveStepNum] = useState(1);
 
   const [lastLocation, setLastLocation] = useState(() => {
@@ -135,9 +135,9 @@ export default function App() {
     const parseHash = () => {
       const raw = window.location.hash.replace(/^#\/?/, '');
       if (!raw) {
-        // Default directly into Chapter 02: Big-O Notation Step 1 (#/big-o/1) just like Algo Lab!
+        // Default directly into Chapter 01 Episode 1 (#/lang-basics/1) story quest!
         setViewMode('chapter');
-        setActiveChapterId('big-o');
+        setActiveChapterId('lang-basics');
         setActiveStepNum(1);
         return;
       }

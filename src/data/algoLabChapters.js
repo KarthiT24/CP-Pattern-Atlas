@@ -61,12 +61,12 @@ export function buildAlgoLabChapters(selectedLang = 'rust') {
     id: 'lang-basics',
     part: ALGO_LAB_PARTS[0],
     title: `${langMeta.name} Fundamentals`,
-    shortDesc: langMeta.tagline,
+    shortDesc: `${curriculum.storyArc} — ${langMeta.tagline}`,
     checkKeys: curriculum.modules.map((m) => `lang-${selectedLang}-${m.id}`),
     steps: assignStepNumbers([
       ...curriculum.modules.map((mod) => ({
         label: mod.shortTitle,
-        title: mod.title,
+        title: mod.episodeTitle || mod.title,
         subtitle: mod.summary,
         kind: 'lang-module',
         langTab: mod.id,
@@ -74,8 +74,8 @@ export function buildAlgoLabChapters(selectedLang = 'rust') {
       })),
       {
         label: `Live ${langMeta.name} Tracer`,
-        title: `Interactive ${langMeta.name} Line-by-Line Tracer`,
-        subtitle: `Step through real ${langMeta.name} execution and inspect variables in memory.`,
+        title: `Episode 5 · ${langMeta.name} Flight Recorder (Live Tracer)`,
+        subtitle: `Step through real ${langMeta.name} execution and inspect variables live in memory.`,
         kind: 'lang-tracer',
         langTab: 'tracer',
       },

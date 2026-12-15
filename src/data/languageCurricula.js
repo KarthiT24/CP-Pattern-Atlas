@@ -42,13 +42,18 @@ export const LANGUAGE_CURRICULA = {
      ========================================================================== */
   rust: {
     id: 'rust',
+    storyArc: 'Mission: Ironclad — Mars Lander Flight Computer',
     trackTitle: 'Rust Programming Fundamentals',
     trackSubtitle:
-      'Master immutability by default, ownership & borrowing, algebraic enums, and zero-overhead contest data structures.',
+      'Follow the Mars Lander story arc to discover WHY Rust enforces immutability, ownership, and Option<T>—before memorizing a single syntax rule.',
     modules: [
       {
         id: 'syntax',
         num: '1.1',
+        storyLabId: 'rust-syntax',
+        episodeTitle: 'Episode 1 · The Accidental Thruster Override',
+        storyHook:
+          'Mid-descent over Mars, a stray sensor glitch tries to overwrite your spacecraft’s `max_thrust`! Experiment with Rust’s default safety lock (`let`) vs explicit `let mut` below.',
         shortTitle: 'Syntax & Mutability',
         title: 'Syntax, Variables, Mutability & Control Flow',
         summary:
@@ -99,6 +104,10 @@ for (idx, &val) in nums.iter().enumerate() {
       {
         id: 'core-paradigm',
         num: '1.2',
+        storyLabId: 'rust-ownership',
+        episodeTitle: 'Episode 2 · Who Owns the Oxygen Tank?',
+        storyHook:
+          'Two flight modules try to modify the same oxygen tank simultaneously—a classic memory crash in other languages. Pass the keycard below to feel Move, `&T` Read Borrows, and `&mut T` Exclusive Borrows!',
         shortTitle: 'Ownership & Borrowing',
         title: 'Ownership, Borrowing & Slices (Zero GC!)',
         summary:
@@ -152,6 +161,10 @@ right.sort_unstable();`,
       {
         id: 'types-structs',
         num: '1.3',
+        storyLabId: 'rust-option',
+        episodeTitle: 'Episode 3 · The Dust Storm Radar Blackout',
+        storyHook:
+          'A Martian dust storm knocks out your altitude radar! See why raw `null` crashes an autopilot—and how Rust’s `Option<T>` capsule forces safe handling before firing thrusters.',
         shortTitle: 'Structs, Enums & Option',
         title: 'Structs, Enums, Traits & Option / Result',
         summary:
@@ -208,6 +221,10 @@ let bytes = s.as_bytes(); // O(1) ASCII indexing: (bytes[i] - b'a') as usize`,
       {
         id: 'collections-io',
         num: '1.4',
+        storyLabId: 'rust-collections',
+        episodeTitle: 'Episode 4 · The 100,000-Packet Telemetry Storm',
+        storyHook:
+          'Emergency alerts are flooding Mission Control! Flip Rust’s `BinaryHeap` polarity with `Reverse(...)` to handle P1 Critical alerts first, then race `println!` against `BufWriter`.',
         shortTitle: 'Collections & Fast I/O',
         title: 'Standard Collections, Min-Heaps & Fast I/O',
         summary:
@@ -319,13 +336,18 @@ fn main() {
      ========================================================================== */
   java: {
     id: 'java',
+    storyArc: 'Mission: Architect — Smart City Blueprint Factory',
     trackTitle: 'Java Programming & OOP Fundamentals',
     trackSubtitle:
-      'Build rock-solid mastery of Java syntax, Object-Oriented Programming (Classes, Inheritance, Polymorphism, Interfaces), Collections Framework, and JVM Fast I/O.',
+      'Step into the Smart City Blueprint Factory to experience WHY Java builds scalable systems around immutable strings, OOP blueprints, lambdas, and Collections.',
     modules: [
       {
         id: 'syntax',
         num: '1.1',
+        storyLabId: 'java-syntax',
+        episodeTitle: 'Episode 1 · The Immutable Billboard Traffic Jam',
+        storyHook:
+          'Your highway ticker updates 100,000 times a second. Append words below to watch `String +=` bury JVM memory in discarded billboards—then switch to `StringBuilder`!',
         shortTitle: 'Syntax & Primitives',
         title: 'Java Syntax, Primitives vs Objects & Control Flow',
         summary:
@@ -382,6 +404,10 @@ String result = sb.toString();`,
       {
         id: 'core-paradigm',
         num: '1.2',
+        storyLabId: 'java-oop',
+        episodeTitle: 'Episode 2 · One Blueprint, Many City Vehicles',
+        storyHook:
+          'Protect sensitive battery state with `private` Encapsulation, then dispatch `vehicle.move()` polymorphically across Electric Cars, Drones, and Metro Trains!',
         shortTitle: 'OOP (Classes & Interfaces)',
         title: 'Object-Oriented Programming (OOP) in Java',
         summary:
@@ -448,6 +474,10 @@ class Task implements Scorable, Comparable<Task> {
       {
         id: 'types-structs',
         num: '1.3',
+        storyLabId: 'java-generics',
+        episodeTitle: 'Episode 3 · The Smart Cargo Sorting Crane',
+        storyHook:
+          'Cargo containers arrive unsorted with deadlines, weights, and priorities. Switch Java Lambda Comparators below and watch the crane re-sort containers smoothly in real time!',
         shortTitle: 'Generics, Lambdas & Exceptions',
         title: 'Generics, Comparators, Records & Exceptions',
         summary:
@@ -505,6 +535,10 @@ PriorityQueue<long[]> pq = new PriorityQueue<>(
       {
         id: 'collections-io',
         num: '1.4',
+        storyLabId: 'java-collections',
+        episodeTitle: 'Episode 4 · Traffic Control & Fast I/O Race',
+        storyHook:
+          'Route packets through `ArrayDeque` as both a LIFO Stack and a FIFO BFS Queue, then race legacy `Scanner` against `BufferedReader + StringBuilder`!',
         shortTitle: 'Collections & Fast I/O',
         title: 'Java Collections Framework & Contest Fast I/O',
         summary:
@@ -608,13 +642,18 @@ System.out.print(out);`,
      ========================================================================== */
   python: {
     id: 'python',
+    storyArc: 'Mission: Velocity — Express Automation Lab',
     trackTitle: 'Python Programming & CP Power-Ups',
     trackSubtitle:
-      'Master Pythonic syntax, slicing & comprehensions, functions & OOP dataclasses, arbitrary-precision integers, and the standard library (`heapq`, `bisect`, `collections`).',
+      'Enter the Express Automation Lab to see how Pythonic pipelines, @lru_cache memoization, unlimited integers, and C-speed stdlib tools turn complex logic into crisp code.',
     modules: [
       {
         id: 'syntax',
         num: '1.1',
+        storyLabId: 'python-syntax',
+        episodeTitle: 'Episode 1 · The 1-Line Data Conveyor & Clone Trap',
+        storyHook:
+          'Snap filter, transform, and reverse stages onto the live conveyor belt to watch a Python list comprehension build itself—then trigger the infamous `[[0]*3]*3` clone bug!',
         shortTitle: 'Pythonic Syntax & Slicing',
         title: 'Pythonic Syntax, Slicing & Comprehensions',
         summary:
@@ -666,6 +705,10 @@ pos_map = {val: i for i, val in enumerate(nums)}`,
       {
         id: 'core-paradigm',
         num: '1.2',
+        storyLabId: 'python-paradigm',
+        episodeTitle: 'Episode 2 · Stopping the Recursive Call Explosion',
+        storyHook:
+          'Your recursive solver is redoing the exact same work dozens of times! Toggle `@lru_cache(maxsize=None)` below and watch exponential chaos collapse into instant cache hits!',
         shortTitle: 'Functions, Lambdas & OOP',
         title: 'Functions, Lambdas, Generators & Python OOP',
         summary:
@@ -728,6 +771,10 @@ def ways(i: int, rem: int) -> int:
       {
         id: 'types-structs',
         num: '1.3',
+        storyLabId: 'python-types',
+        episodeTitle: 'Episode 3 · The Infinite Vault & Hash Gatekeeper',
+        storyHook:
+          'Multiply numbers past 64-bit limits to watch Python’s `int` expand effortlessly—then test why `set()` accepts an immutable `tuple` but rejects a mutable `list`!',
         shortTitle: 'Data Model & Zero Overflow',
         title: 'Python Data Model, Unlimited Ints & Mutability',
         summary:
@@ -771,6 +818,10 @@ sys.setrecursionlimit(300_000)    # Mandatory for deep Tree/Graph DFS!`,
       {
         id: 'collections-io',
         num: '1.4',
+        storyLabId: 'python-collections',
+        episodeTitle: 'Episode 4 · Escaping the `list.pop(0)` Traffic Jam',
+        storyHook:
+          'Watch why `list.pop(0)` forces every waiting item to shift left in O(N)—switch to `collections.deque.popleft()` for O(1) speed, and stream live tokens into `Counter`!',
         shortTitle: 'Stdlib & Fast I/O',
         title: 'CP Standard Library (`heapq`, `bisect`, `collections`) & Fast I/O',
         summary:

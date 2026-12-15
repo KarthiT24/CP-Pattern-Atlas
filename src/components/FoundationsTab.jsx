@@ -30,6 +30,7 @@ import {
   FOUNDATION_TRACKS,
   JARGON_DICTIONARY,
 } from '../data/foundationsData';
+import BigOIsometricStage from './BigOIsometricStage';
 
 const MODULE_ICONS = {
   'how-computers-think': Cpu,
@@ -246,7 +247,9 @@ export default function FoundationsTab({
                 <TreesFoundationSimulator selectedLang={selectedLang} />
               )}
               {currentMod.simulatorType === 'graphs-visualizer' && <GraphsFoundationSimulator />}
-              {currentMod.simulatorType === 'big-o-race' && <BigORaceSimulator />}
+              {currentMod.simulatorType === 'big-o-race' && (
+                <BigORaceSimulator selectedLang={selectedLang} />
+              )}
               {currentMod.simulatorType === 'p-vs-np' && <PvsNpSimulator />}
             </div>
           </div>
@@ -2810,8 +2813,8 @@ const BIG_O_CURVES = [
   },
 ];
 
-function BigORaceSimulator() {
-  const [labTab, setLabTab] = useState('curves'); // 'curves' | 'constants' | 'tle'
+function BigORaceSimulator({ selectedLang = 'rust' }) {
+  const [labTab, setLabTab] = useState('isometric'); // 'isometric' | 'curves' | 'constants' | 'tle'
   const [sliderN, setSliderN] = useState(14);
   const [focusedCurve, setFocusedCurve] = useState(null);
   const [constN, setConstN] = useState(45);
@@ -2894,14 +2897,15 @@ function BigORaceSimulator() {
       {/* Sub-Lab Mode Switcher */}
       <div className="flex flex-wrap gap-2">
         {[
-          { id: 'curves', label: '📈 1. Live Big-O Growth Curves' },
-          { id: 'constants', label: '🔬 2. Why Drop Constants? (Proof)' },
-          { id: 'tle', label: '⏱️ 3. 1-Second Contest TLE Race' },
+          { id: 'isometric', label: '🧊 1. Isometric Visual Animation' },
+          { id: 'curves', label: '📈 2. Growth Curves' },
+          { id: 'constants', label: '🔬 3. Drop Constants Proof' },
+          { id: 'tle', label: '⏱️ 4. 1-Second TLE Race' },
         ].map((t) => (
           <button
             key={t.id}
             onClick={() => setLabTab(t.id)}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${
               labTab === t.id ? 'ux-btn-primary shadow-sm' : 'ux-inset-interactive'
             }`}
           >
@@ -2909,6 +2913,8 @@ function BigORaceSimulator() {
           </button>
         ))}
       </div>
+
+      {labTab === 'isometric' && <BigOIsometricStage selectedLang={selectedLang} />}
 
       {labTab === 'curves' && (
         <div className="space-y-5">
