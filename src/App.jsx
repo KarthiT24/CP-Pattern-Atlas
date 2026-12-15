@@ -19,9 +19,13 @@ import {
   BookOpen,
   X,
   Link2,
+  Flame,
+  Download,
+  Upload,
 } from 'lucide-react';
 import { APPROACHES, THEMES } from './data/patternsData';
 import { JARGON_DICTIONARY } from './data/foundationsData';
+import { FAANG_DSA_PROBLEMS } from './data/faangSheetData';
 import {
   SUPPORTED_LANGUAGES,
   LANGUAGE_META,
@@ -43,6 +47,46 @@ import FoundationsTab from './components/FoundationsTab';
 import CourseSidebar from './components/CourseSidebar';
 import HomeJourneyView from './components/HomeJourneyView';
 import LanguagesHubView from './components/LanguagesHubView';
+import FaangDsaSheet from './components/FaangDsaSheet';
+import MockInterviewStudio from './components/MockInterviewStudio';
+import StudyRoadmapHub from './components/StudyRoadmapHub';
+import InterviewTracksView from './components/InterviewTracksView';
+import LldStudioView from './components/LldStudioView';
+import WebSecurityLabView from './components/WebSecurityLabView';
+import BehavioralStarView from './components/BehavioralStarView';
+
+const BACKUP_STORAGE_KEYS = [
+  'cp_atlas_theme',
+  'cp_atlas_lang',
+  'cp_atlas_xp',
+  'cp_atlas_checks',
+  'cp_atlas_problem_tracker_v2',
+  'cp_atlas_streak_days',
+  'cp_atlas_last_loc',
+  'cp_atlas_star_stories',
+  'cp_atlas_active_roadmap',
+];
+
+function getLocalDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function computeStreakCount(daysMap) {
+  let streak = 0;
+  const cursor = new Date();
+  const todayKey = getLocalDateKey(cursor);
+  if (!daysMap[todayKey]) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  while (daysMap[getLocalDateKey(cursor)]) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
 
 function getConfidenceRank(xp) {
   if (xp >= 1000) return { title: 'Grandmaster Ready', nextXp: 1500 };
@@ -75,7 +119,7 @@ export default function App() {
 
   const activeLangMeta = LANGUAGE_META[selectedLang] || LANGUAGE_META.rust;
 
-  // Build unified 24-chapter Algo Lab structure dynamically for selectedLang
+  // Build unified 31-chapter Algo Lab structure dynamically for selectedLang
   const chapters = useMemo(() => buildAlgoLabChapters(selectedLang), [selectedLang]);
 
   // 3. Unified Algo-Lab Navigation State: 'overview' | 'chapter' + (activeChapterId, activeStepNum)
@@ -103,6 +147,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
   const langMenuRef = useRef(null);
+  const importFileRef = useRef(null);
 
   // Close language popover on outside click
   useEffect(() => {
@@ -178,6 +223,11 @@ export default function App() {
         setViewMode('chapter');
         setActiveChapterId('lang-basics');
         setActiveStepNum(1);
+      } else if (parts[0] === 'faang-sheet') {
+        setViewMode('chapter');
+        setActiveChapterId('dsa-sheet');
+        const parsedStep = parseInt(parts[1] || '1', 10);
+        setActiveStepNum(Number.isNaN(parsedStep) ? 1 : Math.max(1, Math.min(3, parsedStep)));
       } else if (parts[0] === 'gym') {
         setViewMode('chapter');
         setActiveChapterId('practice-gym');
@@ -311,6 +361,46 @@ export default function App() {
     }
   });
 
+  // Daily Study Streak Map: { "YYYY-MM-DD": activityCount }
+  const [streakDays, setStreakDays] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cp_atlas_streak_days');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const recordDailyActivity = () => {
+    const key = getLocalDateKey();
+    setStreakDays((prev) => {
+      const next = { ...prev, [key]: (prev[key] || 0) + 1 };
+      try {
+        localStorage.setItem('cp_atlas_streak_days', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const currentStreak = useMemo(() => computeStreakCount(streakDays), [streakDays]);
+
+  const last14Days = useMemo(() => {
+    const arr = [];
+    for (let offset = 13; offset >= 0; offset -= 1) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() - offset);
+      const key = getLocalDateKey(dt);
+      arr.push({
+        key,
+        label: dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        count: streakDays[key] || 0,
+      });
+    }
+    return arr;
+  }, [streakDays]);
+
   const [xpToast, setXpToast] = useState(null);
 
   const showToast = (msg) => {
@@ -319,12 +409,87 @@ export default function App() {
   };
 
   const handleEarnXp = (amount, label = 'Great job!') => {
+    recordDailyActivity();
     setConfidenceXp((prev) => {
       const next = prev + amount;
       localStorage.setItem('cp_atlas_xp', String(next));
       return next;
     });
     showToast(`+${amount} XP · ${label}`);
+  };
+
+  const handleExportBackup = () => {
+    const payload = {
+      app: 'UpSkill - Equip Better',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      data: {},
+    };
+    BACKUP_STORAGE_KEYS.forEach((k) => {
+      const val = localStorage.getItem(k);
+      if (val !== null) payload.data[k] = val;
+    });
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `upskill-equip-better-backup-${getLocalDateKey()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Progress exported as JSON backup');
+  };
+
+  const handleImportBackup = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        const data = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        let importedCount = 0;
+        BACKUP_STORAGE_KEYS.forEach((k) => {
+          if (typeof data[k] === 'string') {
+            localStorage.setItem(k, data[k]);
+            importedCount += 1;
+          }
+        });
+        if (importedCount === 0) {
+          showToast('Invalid backup file — no recognized progress keys');
+          return;
+        }
+        // Hydrate live React state immediately
+        if (data.cp_atlas_theme) setActiveTheme(data.cp_atlas_theme);
+        if (data.cp_atlas_lang && ['rust', 'java', 'python'].includes(data.cp_atlas_lang)) {
+          setSelectedLang(data.cp_atlas_lang);
+        }
+        if (data.cp_atlas_xp) setConfidenceXp(parseInt(data.cp_atlas_xp, 10) || 50);
+        if (data.cp_atlas_checks) {
+          try {
+            setCompletedChecks(JSON.parse(data.cp_atlas_checks));
+          } catch {}
+        }
+        if (data.cp_atlas_streak_days) {
+          try {
+            setStreakDays(JSON.parse(data.cp_atlas_streak_days));
+          } catch {}
+        }
+        if (data.cp_atlas_last_loc) {
+          try {
+            setLastLocation(JSON.parse(data.cp_atlas_last_loc));
+          } catch {}
+        }
+        window.dispatchEvent(new Event('cp-tracker-updated'));
+        showToast(`Restored ${importedCount} progress backups ✓`);
+      } catch {
+        showToast('Could not parse backup JSON file');
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file);
   };
 
   const handleCompleteCheck = (checkKey, xpAmount = 50) => {
@@ -435,6 +600,19 @@ export default function App() {
       }
     });
 
+    FAANG_DSA_PROBLEMS.forEach((p) => {
+      items.push({
+        kind: `DSA · ${p.difficulty}`,
+        title: p.title,
+        subtitle: `${p.platform} · ${p.patternLabel} · ${p.companies.slice(0, 3).join(', ')}`,
+        searchable: `${p.title} ${p.platform} ${p.patternLabel} ${p.difficulty} ${p.companies.join(' ')} ${p.sheets.join(' ')}`.toLowerCase(),
+        action: () => {
+          navigateToChapterStep('dsa-sheet', 1);
+          setShowSearchModal(false);
+        },
+      });
+    });
+
     JARGON_DICTIONARY.forEach((j) => {
       items.push({
         kind: 'Glossary',
@@ -499,14 +677,19 @@ export default function App() {
             <button
               onClick={() => setViewMode('overview')}
               className="flex items-center gap-2 hover:opacity-90 transition"
-              title="All 24 Chapters Overview"
+              title={`All ${chapters.length} Chapters Overview`}
             >
               <div className="w-7 h-7 rounded-lg ux-btn-primary flex items-center justify-center shrink-0">
                 <Compass className="w-3.5 h-3.5" />
               </div>
-              <span className="font-bold text-xs sm:text-sm tracking-tight ux-text-main">
-                CP Algo Lab
-              </span>
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <span className="font-extrabold text-xs sm:text-sm tracking-tight ux-text-main">
+                  UpSkill
+                </span>
+                <span className="hidden sm:inline text-[11px] font-medium ux-text-muted">
+                  Equip Better
+                </span>
+              </div>
             </button>
           </div>
 
@@ -651,6 +834,16 @@ export default function App() {
               <span className="hidden sm:inline font-mono text-[11px] font-bold ux-text-main">
                 {confidenceXp} XP
               </span>
+              {currentStreak > 0 && (
+                <span
+                  className="hidden md:inline-flex items-center gap-0.5 font-mono text-[11px] font-bold"
+                  style={{ color: '#D97706' }}
+                  title={`${currentStreak}-day study streak`}
+                >
+                  <Flame className="w-3 h-3" />
+                  {currentStreak}d
+                </span>
+              )}
               <Menu className="w-3.5 h-3.5 ux-text-muted" />
             </button>
           </div>
@@ -683,8 +876,8 @@ export default function App() {
                 style={{ borderColor: 'var(--border-card)' }}
               >
                 <div>
-                  <div className="font-bold text-sm ux-text-main">Algo Lab Menu</div>
-                  <div className="text-xs ux-text-muted">Language, Appearance & References</div>
+                  <div className="font-bold text-sm ux-text-main">UpSkill - Equip Better</div>
+                  <div className="text-xs ux-text-muted">Language, Themes, Streaks &amp; Backup</div>
                 </div>
                 <button
                   onClick={() => setIsMenuOpen(false)}
@@ -768,27 +961,104 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 3. Mastery Progress */}
-              <div className="p-4 rounded-xl ux-inset space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold ux-text-muted">Confidence Rank</span>
-                  <span className="font-mono font-bold" style={{ color: 'var(--accent-primary)' }}>
-                    {confidenceXp} / {rankInfo.nextXp} XP
-                  </span>
+              {/* 3. Mastery Progress & 14-Day Study Streak Heatmap */}
+              <div className="p-4 rounded-xl ux-inset space-y-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold ux-text-muted">Confidence Rank</span>
+                    <span className="font-mono font-bold" style={{ color: 'var(--accent-primary)' }}>
+                      {confidenceXp} / {rankInfo.nextXp} XP
+                    </span>
+                  </div>
+                  <div className="text-sm font-bold ux-text-main">{rankInfo.title}</div>
+                  <div className="w-full h-1.5 rounded-full ux-card overflow-hidden">
+                    <div
+                      className="h-full transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, Math.round((confidenceXp / rankInfo.nextXp) * 100))}%`,
+                        backgroundColor: 'var(--accent-primary)',
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="text-sm font-bold ux-text-main">{rankInfo.title}</div>
-                <div className="w-full h-1.5 rounded-full ux-card overflow-hidden">
-                  <div
-                    className="h-full transition-all duration-500"
-                    style={{
-                      width: `${Math.min(100, Math.round((confidenceXp / rankInfo.nextXp) * 100))}%`,
-                      backgroundColor: 'var(--accent-primary)',
-                    }}
+
+                {/* 14-Day Activity Heatmap */}
+                <div
+                  className="pt-3 border-t space-y-2"
+                  style={{ borderColor: 'var(--border-card)' }}
+                >
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="inline-flex items-center gap-1 font-bold ux-text-main">
+                      <Flame className="w-3.5 h-3.5" style={{ color: '#D97706' }} />
+                      <span>Daily Study Streak</span>
+                    </span>
+                    <span
+                      className="font-mono font-extrabold"
+                      style={{ color: currentStreak > 0 ? '#D97706' : 'var(--text-muted)' }}
+                    >
+                      {currentStreak} {currentStreak === 1 ? 'day' : 'days'}
+                    </span>
+                  </div>
+                  <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(14, minmax(0, 1fr))' }}>
+                    {last14Days.map((d) => {
+                      const level = d.count === 0 ? 0 : d.count >= 4 ? 3 : d.count >= 2 ? 2 : 1;
+                      return (
+                        <div
+                          key={d.key}
+                          title={`${d.label}: ${d.count} ${d.count === 1 ? 'activity' : 'activities'}`}
+                          className="aspect-square rounded-[4px] border transition"
+                          style={{
+                            borderColor: 'var(--border-card)',
+                            backgroundColor:
+                              level === 0
+                                ? 'var(--bg-card)'
+                                : 'var(--positive-badge)',
+                            opacity: level === 0 ? 0.55 : level === 1 ? 0.45 : level === 2 ? 0.72 : 1,
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] font-mono ux-text-muted">
+                    <span>14 days ago</span>
+                    <span>Today</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. Zero-Login Portable Backup (Export / Import JSON) */}
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider ux-text-muted">
+                  Portable Backup (Zero-Login)
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportBackup}
+                    className="px-3 py-2 rounded-xl ux-inset-interactive text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
+                    <span>Export .json</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => importFileRef.current?.click()}
+                    className="px-3 py-2 rounded-xl ux-inset-interactive text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Upload className="w-3.5 h-3.5" style={{ color: 'var(--positive-badge)' }} />
+                    <span>Import .json</span>
+                  </button>
+                  <input
+                    ref={importFileRef}
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={handleImportBackup}
+                    className="hidden"
                   />
                 </div>
               </div>
 
-              {/* 4. Quick Reference Tools */}
+              {/* 5. Quick Reference Tools */}
               <div className="space-y-2">
                 <div className="text-[11px] font-bold uppercase tracking-wider ux-text-muted">
                   Quick References
@@ -845,7 +1115,7 @@ export default function App() {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder='Search Big-O, OOP, Ownership, Dijkstra, Knapsack...'
+                placeholder='Search Big-O, Ownership, System Design, LLD, SQL, RAG...'
                 className="w-full bg-transparent text-sm ux-text-main focus:outline-none"
               />
               <button
@@ -1080,6 +1350,7 @@ export default function App() {
                 onSelectLang={handleSelectLang}
                 completedChecks={completedChecks}
                 confidenceXp={confidenceXp}
+                currentStreak={currentStreak}
                 rankInfo={rankInfo}
                 lastLocation={lastLocation}
                 onResume={() => {
@@ -1289,7 +1560,9 @@ export default function App() {
                         <PracticeProblemsSection
                           problems={activeVariantObj.practiceProblems}
                           variantName={activeVariantObj.name}
+                          selectedLang={selectedLang}
                           onCompleteCheck={handleCompleteCheck}
+                          onRecordActivity={recordDailyActivity}
                         />
                       </div>
                     )}
@@ -1310,6 +1583,75 @@ export default function App() {
                           }
                         }}
                         hideChrome
+                      />
+                    )}
+
+                    {/* 8. Chapter 25 · Step 1: FAANG Company-Wise & Pattern-Wise DSA Sheet */}
+                    {currentStep.kind === 'faang-sheet' && (
+                      <FaangDsaSheet
+                        selectedLang={selectedLang}
+                        onJumpAlgorithm={handleJumpAlgorithm}
+                        onRecordActivity={recordDailyActivity}
+                        onEarnXp={handleEarnXp}
+                      />
+                    )}
+
+                    {/* 9. Chapter 25 · Step 2: Timed Mock Interview & OA Simulator */}
+                    {currentStep.kind === 'mock-interview' && (
+                      <MockInterviewStudio
+                        selectedLang={selectedLang}
+                        onJumpAlgorithm={handleJumpAlgorithm}
+                        onRecordActivity={recordDailyActivity}
+                        onEarnXp={handleEarnXp}
+                      />
+                    )}
+
+                    {/* 10. Chapter 25 · Step 3: Guided Study Roadmaps & Spaced-Repetition Queue */}
+                    {currentStep.kind === 'study-roadmap' && (
+                      <StudyRoadmapHub
+                        onJumpAlgorithm={handleJumpAlgorithm}
+                        onNavigateChapter={navigateToChapterStep}
+                        onRecordActivity={recordDailyActivity}
+                        onEarnXp={handleEarnXp}
+                      />
+                    )}
+
+                    {/* 11. Chapters 26 - 28: HLD, Core CS/SQL & AI/DevOps Animated Visual Labs */}
+                    {currentStep.kind === 'interview-track' && (
+                      <InterviewTracksView
+                        track={currentStep.track}
+                        stepKind={currentStep.trackStep}
+                        completedChecks={completedChecks}
+                        onCompleteCheck={handleCompleteCheck}
+                      />
+                    )}
+
+                    {/* 12. Chapter 29: Low-Level Design (LLD), SOLID & Machine Coding */}
+                    {currentStep.kind === 'lld-track' && (
+                      <LldStudioView
+                        stepKind={currentStep.lldStep}
+                        selectedLang={selectedLang}
+                        completedChecks={completedChecks}
+                        onCompleteCheck={handleCompleteCheck}
+                      />
+                    )}
+
+                    {/* 13. Chapter 30: Backend, Frontend & API Security */}
+                    {currentStep.kind === 'web-security-track' && (
+                      <WebSecurityLabView
+                        stepKind={currentStep.webStep}
+                        completedChecks={completedChecks}
+                        onCompleteCheck={handleCompleteCheck}
+                      />
+                    )}
+
+                    {/* 14. Chapter 31: Behavioral & STAR Story Studio */}
+                    {currentStep.kind === 'behavioral-track' && (
+                      <BehavioralStarView
+                        stepKind={currentStep.behavStep}
+                        completedChecks={completedChecks}
+                        onCompleteCheck={handleCompleteCheck}
+                        onRecordActivity={recordDailyActivity}
                       />
                     )}
                   </motion.div>
