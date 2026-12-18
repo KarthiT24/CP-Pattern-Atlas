@@ -22,6 +22,8 @@ import {
   Flame,
   Download,
   Upload,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { APPROACHES, THEMES } from './data/patternsData';
 import { JARGON_DICTIONARY } from './data/foundationsData';
@@ -54,6 +56,8 @@ import InterviewTracksView from './components/InterviewTracksView';
 import LldStudioView from './components/LldStudioView';
 import WebSecurityLabView from './components/WebSecurityLabView';
 import BehavioralStarView from './components/BehavioralStarView';
+import AudioNarrationOverlay from './components/AudioNarrationOverlay';
+import { useAudioNarration } from './context/AudioNarrationContext';
 
 const BACKUP_STORAGE_KEYS = [
   'cp_atlas_theme',
@@ -148,6 +152,15 @@ export default function App() {
   const [copiedLink, setCopiedLink] = useState(false);
   const langMenuRef = useRef(null);
   const importFileRef = useRef(null);
+
+  // Global Audio Narration Guide
+  const {
+    voiceEnabled,
+    stop: stopNarration,
+    enableVoiceAndSpeak,
+    disableVoice,
+    playSfx,
+  } = useAudioNarration();
 
   // Close language popover on outside click
   useEffect(() => {
@@ -325,6 +338,11 @@ export default function App() {
     }
   };
 
+  // Auto-stop stale narration cleanly whenever route changes
+  useEffect(() => {
+    stopNarration();
+  }, [viewMode, activeChapterId, activeStepNum, stopNarration]);
+
   // Global keyboard shortcuts: Ctrl+K search, Escape close, Alt+←/→ step navigation
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -410,6 +428,7 @@ export default function App() {
 
   const handleEarnXp = (amount, label = 'Great job!') => {
     recordDailyActivity();
+    playSfx('success');
     setConfidenceXp((prev) => {
       const next = prev + amount;
       localStorage.setItem('cp_atlas_xp', String(next));
@@ -522,6 +541,34 @@ export default function App() {
     navigator.clipboard?.writeText(window.location.href).catch(() => {});
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 1800);
+  };
+
+  // Build crisp narration text for the active view/step when Speaker button is clicked
+  const buildCurrentPageNarration = () => {
+    if (viewMode === 'overview') {
+      return `Welcome to UpSkill, Equip Better. Interactive Mastery Roadmap in ${activeLangMeta.name}. Explore 5 curated learning paths across ${chapters.length} chapters, from core fundamentals and 16 algorithm patterns to System Design, Core C S, SQL, A I, DevOps, and Low Level Design.`;
+    }
+    const parts = [
+      `Chapter ${currentChapter.number}, ${currentChapter.title}.`,
+      currentStep.title,
+      currentStep.subtitle,
+    ];
+    if (activeVariantObj?.eli10Analogy) {
+      parts.push(`Everyday intuition: ${activeVariantObj.eli10Analogy}`);
+    }
+    return parts.filter(Boolean).join('. ');
+  };
+
+  const handleToggleGlobalVoice = () => {
+    if (voiceEnabled) {
+      disableVoice();
+    } else {
+      const title =
+        viewMode === 'overview'
+          ? 'UpSkill · Roadmap Overview'
+          : `Ch. ${currentChapter.number} · ${currentStep.stageLabel || currentStep.label}`;
+      enableVoiceAndSpeak(buildCurrentPageNarration(), title);
+    }
   };
 
   // For multi-variant Algorithm chapters, compute the 4 clean step segments for the active variant
@@ -731,8 +778,29 @@ export default function App() {
             </div>
           )}
 
-          {/* Right: Global Language Switcher + Search + Hamburger Settings */}
+          {/* Right: Audio Speaker Toggle + Global Language Switcher + Search + Hamburger Settings */}
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleGlobalVoice}
+              className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-bold transition ${
+                voiceEnabled ? 'ux-btn-primary' : 'ux-nav-item'
+              }`}
+              title={
+                voiceEnabled
+                  ? 'Turn off Audio Walkthrough Overlay'
+                  : 'Listen to Audio Walkthrough Overlay for flows & steps'
+              }
+              aria-label={voiceEnabled ? 'Mute Audio Guide' : 'Enable Audio Guide'}
+            >
+              {voiceEnabled ? (
+                <Volume2 className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 ux-text-muted shrink-0" />
+              )}
+              <span className="hidden lg:inline">{voiceEnabled ? 'Audio ON' : 'Listen'}</span>
+            </button>
+
             <button
               onClick={() => setShowSearchModal(true)}
               className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[34px] rounded-lg ux-nav-item text-xs font-medium"
@@ -1342,7 +1410,7 @@ export default function App() {
 
         {/* Right Column: Focused Lesson Canvas + Signature Docked Bottom Stepper */}
         <div className="flex-1 min-w-0 flex flex-col">
-          <main className="flex-1 min-w-0 max-w-5xl mx-auto w-full px-3.5 sm:px-7 lg:px-10 py-5 sm:py-8">
+          <main className="flex-1 min-w-0 max-w-6xl mx-auto w-full px-3.5 sm:px-7 lg:px-10 py-5 sm:py-8">
             {viewMode === 'overview' ? (
               <HomeJourneyView
                 chapters={chapters}
@@ -1417,6 +1485,25 @@ export default function App() {
                           {currentStep.spaceComplexity.split(' ')[0]}
                         </span>
                       )}
+                      <button
+                        type="button"
+                        onClick={handleToggleGlobalVoice}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                          voiceEnabled ? 'ux-btn-primary' : 'ux-nav-item'
+                        }`}
+                        title={
+                          voiceEnabled
+                            ? 'Mute Audio Overlay'
+                            : 'Play Audio Walkthrough for this step'
+                        }
+                      >
+                        {voiceEnabled ? (
+                          <Volume2 className="w-3 h-3" />
+                        ) : (
+                          <VolumeX className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
+                        )}
+                        <span>{voiceEnabled ? 'Audio ON' : 'Listen'}</span>
+                      </button>
                       <button
                         onClick={handleCopyLink}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ux-nav-item text-[11px] font-semibold"
@@ -1669,7 +1756,7 @@ export default function App() {
               className="sticky bottom-0 z-20 backdrop-blur-md ux-mobile-nav border-t"
               style={{ borderColor: 'var(--border-card)' }}
             >
-              <div className="max-w-5xl mx-auto px-3 sm:px-7 lg:px-10 h-[58px] flex items-center justify-between gap-2 sm:gap-4">
+              <div className="max-w-6xl mx-auto px-3 sm:px-7 lg:px-10 h-[58px] flex items-center justify-between gap-2 sm:gap-4">
                 {/* Left: Previous Step / Chapter */}
                 {prevTarget ? (
                   <button
@@ -1758,6 +1845,8 @@ export default function App() {
               </div>
             </footer>
           )}
+          {/* Floating Audio Narration Overlay Pill */}
+          <AudioNarrationOverlay />
         </div>
       </div>
     </div>

@@ -13,6 +13,8 @@ import {
   XCircle,
   Sparkles,
   Code2,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   LANGUAGE_CURRICULA,
@@ -20,6 +22,7 @@ import {
   SUPPORTED_LANGUAGES,
 } from '../data/languageCurricula';
 import LanguageStoryLab from './LanguageStoryLabs';
+import { useAudioNarration } from '../context/AudioNarrationContext';
 
 export default function LanguagesHubView({
   selectedLang = 'rust',
@@ -44,6 +47,7 @@ export default function LanguagesHubView({
   const tracerKeys = Object.keys(curriculum.tracers);
   const [tracerKey, setTracerKey] = useState(tracerKeys[0]);
   const [stepIdx, setStepIdx] = useState(0);
+  const { voiceEnabled, speak, enableVoiceAndSpeak, disableVoice } = useAudioNarration();
 
   // Reset concept index & tracer cleanly whenever global language or episode changes
   useEffect(() => {
@@ -56,6 +60,15 @@ export default function LanguagesHubView({
 
   const activeTracer = curriculum.tracers[tracerKey] || curriculum.tracers[tracerKeys[0]];
   const traceFrame = activeTracer.trace[Math.min(stepIdx, activeTracer.trace.length - 1)];
+
+  // Auto-narrate Live Tracer lines when Audio Guide is ON
+  useEffect(() => {
+    if (activeTab !== 'tracer' || !voiceEnabled || !traceFrame) return;
+    speak(
+      `Line ${traceFrame.line}. ${traceFrame.note}`,
+      { title: `${langMeta.name} Tracer · Line ${traceFrame.line}`, sfx: 'step' }
+    );
+  }, [activeTab, stepIdx, tracerKey, voiceEnabled, traceFrame, langMeta.name, speak]);
 
   const allTabIds = [...curriculum.modules.map((m) => m.id), 'tracer'];
   const currentTabIdx = Math.max(0, allTabIds.indexOf(activeTab));
@@ -445,6 +458,25 @@ export default function LanguagesHubView({
               </div>
 
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (voiceEnabled) {
+                      disableVoice();
+                    } else {
+                      enableVoiceAndSpeak(
+                        `Line ${traceFrame.line}. ${traceFrame.note}`,
+                        `${langMeta.name} Tracer · Line ${traceFrame.line}`
+                      );
+                    }
+                  }}
+                  className={`p-2 rounded-lg transition ${
+                    voiceEnabled ? 'ux-btn-primary' : 'ux-inset-interactive'
+                  }`}
+                  title={voiceEnabled ? 'Mute Tracer Audio' : 'Narrate Tracer Lines'}
+                >
+                  {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                </button>
                 <button
                   onClick={() => setStepIdx(0)}
                   className="p-2 rounded-lg ux-inset-interactive"
