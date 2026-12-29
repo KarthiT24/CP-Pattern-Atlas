@@ -329,12 +329,12 @@ export default function CourseSidebar({
                                   onSelectChapterStep(ch.id, 1);
                                   closeMobile();
                                 }}
-                                className="flex-1 min-w-0 px-2 py-1.5 text-left text-xs flex items-center gap-2"
+                                className="flex-1 min-w-0 px-2 py-1.5 text-left text-xs flex items-start gap-2"
                               >
-                                <span className="font-mono text-[10px] opacity-65 w-4 shrink-0">
+                                <span className="font-mono text-[10px] opacity-65 w-4 shrink-0 mt-0.5">
                                   {ch.number}
                                 </span>
-                                <span className="truncate font-semibold">{ch.title}</span>
+                                <span className="line-clamp-2 leading-snug font-semibold">{ch.title}</span>
                               </button>
 
                               {/* Quick-Toggle Content Headers Caret (peek steps without leaving page!) */}
@@ -517,10 +517,13 @@ export default function CourseSidebar({
         style={{ borderColor: 'var(--border-card)' }}
       >
         <div className="flex items-center justify-between text-[11px]">
-          <span className="font-semibold ux-text-muted">Overall Mastery</span>
+          <span className="font-semibold ux-text-muted">Mastery ({langMeta.name} + Core)</span>
           <span className="font-mono font-bold ux-text-main">
             {doneCount}/{totalCount} ({masteryPct}%)
           </span>
+        </div>
+        <div className="text-[10px] ux-text-muted">
+          Ch. 01 tracks per language; Ch. 02–31 are shared.
         </div>
         <div className="w-full h-1.5 rounded-full ux-inset overflow-hidden">
           <div

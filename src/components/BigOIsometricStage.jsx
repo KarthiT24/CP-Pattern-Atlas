@@ -22,6 +22,12 @@ const CODE_BY_LANG = {
     on: ['for x in a:  # Touch each cube once', '    total += x'],
     on2: ['for i in range(n):', '    for j in range(n):  # Full row per i!', '        check_pair(a[i], a[j])'],
   },
+  cpp: {
+    o1: ['int first(const vector<int>& a) {', '    return a[0]; // Direct 1-step RAM jump!', '}'],
+    ologn: ['while (lo <= hi) {', '    int mid = lo + (hi - lo) / 2; // Halve cubes!', '    if (a[mid] == target) return mid;', '}'],
+    on: ['for (int x : a) { // Touch each cube once', '    total += x;', '}'],
+    on2: ['for (int i = 0; i < n; i++) {', '    for (int j = 0; j < n; j++) { // Full row!', '        checkPair(a[i], a[j]);', '    }', '}'],
+  },
 };
 
 const MODES = [

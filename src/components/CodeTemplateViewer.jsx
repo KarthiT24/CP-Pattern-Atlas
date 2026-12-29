@@ -3,6 +3,7 @@ import { Code2, Copy, Check } from 'lucide-react';
 
 const LANGUAGES = [
   { id: 'rust', label: 'Rust', ext: 'solution.rs' },
+  { id: 'cpp', label: 'C++', ext: 'solution.cpp' },
   { id: 'java', label: 'Java', ext: 'Solution.java' },
   { id: 'python', label: 'Python', ext: 'solution.py' },
 ];
@@ -95,21 +96,23 @@ export default function CodeTemplateViewer({
         </div>
       </div>
 
-      {/* Line-Numbered Code Surface */}
-      <div className="ux-code-block p-3.5 sm:p-5 overflow-x-auto font-mono text-[11px] sm:text-[13px] leading-relaxed">
-        <table className="w-full border-collapse">
-          <tbody>
-            {lines.map((line, idx) => (
-              <tr key={idx} className="hover:bg-white/5 transition-colors">
-                <td className="pr-4 text-right select-none opacity-35 w-8 align-top">
-                  {idx + 1}
-                </td>
-                <td className="whitespace-pre">{line || ' '}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {/* Line-Numbered Semantic Code Surface */}
+      <pre className="ux-code-block p-3.5 sm:p-5 overflow-x-auto font-mono text-[11px] sm:text-[13px] leading-relaxed m-0">
+        <code className="block">
+          <table className="w-full border-collapse">
+            <tbody>
+              {lines.map((line, idx) => (
+                <tr key={idx} className="hover:bg-white/5 transition-colors">
+                  <td className="pr-4 text-right select-none opacity-35 w-8 align-top">
+                    {idx + 1}
+                  </td>
+                  <td className="whitespace-pre">{line || ' '}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </code>
+      </pre>
     </div>
   );
 }

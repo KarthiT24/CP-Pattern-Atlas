@@ -10,6 +10,7 @@ import {
   ChevronUp,
   Sparkles,
 } from 'lucide-react';
+import { InlineText } from '../utils/renderInlineCode';
 
 export default function HowItWorksSection({
   data,
@@ -46,7 +47,7 @@ export default function HowItWorksSection({
             <span>Intuition in Plain English</span>
           </div>
           <p className="text-sm sm:text-[15px] ux-text-main leading-relaxed font-medium">
-            {eli10Analogy}
+            <InlineText text={eli10Analogy} />
           </p>
         </div>
       )}
@@ -58,10 +59,10 @@ export default function HowItWorksSection({
             Core Mental Model
           </span>
           <h3 className="text-lg sm:text-xl font-extrabold ux-text-main leading-snug">
-            {headline}
+            <InlineText text={headline} />
           </h3>
           <p className="text-sm ux-text-body leading-relaxed whitespace-pre-line">
-            {mentalModel}
+            <InlineText text={mentalModel} />
           </p>
         </div>
 
@@ -84,9 +85,9 @@ export default function HowItWorksSection({
                 </span>
                 <div className="space-y-1 min-w-0">
                   <div className="text-xs sm:text-sm font-extrabold ux-text-main">
-                    {item.step.replace(/^\d+\.\s*/, '')}
+                    <InlineText text={item.step.replace(/^\d+\.\s*/, '')} />
                   </div>
-                  <p className="text-xs ux-text-body leading-relaxed">{item.detail}</p>
+                  <p className="text-xs ux-text-body leading-relaxed"><InlineText text={item.detail} /></p>
                 </div>
               </div>
             ))}
@@ -112,7 +113,7 @@ export default function HowItWorksSection({
 
           {showInvariant && (
             <div className="mt-2 p-4 rounded-2xl ux-callout-info text-xs sm:text-sm leading-relaxed">
-              {invariant}
+              <InlineText text={invariant} />
             </div>
           )}
         </div>
@@ -137,7 +138,7 @@ export default function HowItWorksSection({
               {bruteForceComparison.bruteForce.title}
             </h4>
             <p className="text-xs sm:text-sm ux-text-body leading-relaxed">
-              {bruteForceComparison.bruteForce.description}
+              <InlineText text={bruteForceComparison.bruteForce.description} />
             </p>
           </div>
           <div
@@ -168,7 +169,7 @@ export default function HowItWorksSection({
               {bruteForceComparison.optimal.title}
             </h4>
             <p className="text-xs sm:text-sm ux-text-body leading-relaxed">
-              {bruteForceComparison.optimal.description}
+              <InlineText text={bruteForceComparison.optimal.description} />
             </p>
           </div>
           <div
@@ -202,7 +203,7 @@ export default function HowItWorksSection({
           </div>
 
           <p className="text-sm font-bold ux-text-main leading-relaxed">
-            {confidenceCheck.question}
+            <InlineText text={confidenceCheck.question} />
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -220,7 +221,7 @@ export default function HowItWorksSection({
                   onClick={() => handleSelectCheck(opt)}
                   className={`p-4 rounded-2xl text-left text-xs sm:text-sm flex items-center justify-between gap-3 transition ${btnClass}`}
                 >
-                  <span>{opt.text}</span>
+                  <span><InlineText text={opt.text} /></span>
                   {pickedOptionId && opt.correct && <CheckCircle2 className="w-4 h-4 shrink-0" />}
                   {pickedOptionId && isPicked && !opt.correct && (
                     <XCircle className="w-4 h-4 shrink-0" />
@@ -232,7 +233,7 @@ export default function HowItWorksSection({
 
           {pickedOptionId && (
             <div className="p-3.5 rounded-2xl ux-callout-positive text-xs sm:text-sm">
-              <strong>Takeaway:</strong> {confidenceCheck.explanation}
+              <strong>Takeaway:</strong> <InlineText text={confidenceCheck.explanation} />
             </div>
           )}
         </div>

@@ -13,6 +13,7 @@ import {
   Minus,
 } from 'lucide-react';
 import { StageCanvas, IsoCubeSVG, FlowBeam } from './AlgoLabVisualPrimitives';
+import { InlineText } from '../utils/renderInlineCode';
 
 /* ============================================================================
    1. CH. 26 LAB: ANIMATED CONSISTENT HASHING RING
@@ -652,8 +653,8 @@ export function DeadlockAndLruPagingLab() {
         </div>
 
         {mode === 'deadlock' ? (
-          <div className="w-full overflow-x-auto">
-            <svg viewBox="0 0 600 205" className="w-full min-w-[440px] h-auto select-none">
+          <div className="w-full">
+            <svg viewBox="0 0 600 205" className="w-full h-auto select-none">
               {!lockOrdered ? (
                 <>
                   {/* Circular Wait */}
@@ -719,8 +720,8 @@ export function DeadlockAndLruPagingLab() {
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="w-full overflow-x-auto">
-              <svg viewBox="0 0 540 165" className="w-full min-w-[400px] h-auto select-none">
+            <div className="w-full">
+              <svg viewBox="0 0 540 165" className="w-full h-auto select-none">
                 {frames.map((pg, idx) => (
                   <IsoCubeSVG
                     key={`${idx}-${pg}`}
@@ -814,8 +815,8 @@ export function ReActAgentAndAttentionLab() {
           </button>
         </div>
 
-        <div className="w-full overflow-x-auto">
-          <svg viewBox="0 0 640 190" className="w-full min-w-[460px] h-auto select-none">
+        <div className="w-full">
+          <svg viewBox="0 0 640 190" className="w-full h-auto select-none">
             <FlowBeam d="M 105 94 L 222 94" active={step >= 1} color="var(--accent-primary)" />
             <FlowBeam d="M 278 94 L 392 94" active={step >= 2} color="#D97706" />
             <FlowBeam d="M 448 94 L 548 94" active={step >= 3} color="var(--positive-badge)" />
@@ -865,7 +866,7 @@ export function ReActAgentAndAttentionLab() {
 
         <div className="rounded-xl ux-editorial-quote px-3.5 py-2.5 text-xs ux-text-main leading-relaxed flex items-start gap-2">
           <Bot className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--accent-primary)' }} />
-          <span>{cur.detail}</span>
+          <span><InlineText text={cur.detail} /></span>
         </div>
 
         {/* Compact Transformer TTFT vs TPOT Strip */}
@@ -875,7 +876,7 @@ export function ReActAgentAndAttentionLab() {
               Prefill Phase → TTFT (Time-To-First-Token)
             </div>
             <p className="ux-text-body leading-relaxed">
-              Processes entire prompt in parallel (`O(L²)` attention) to build the KV-Cache. Bottlenecked by GPU compute (FLOPs).
+              Processes entire prompt in parallel (<code className="ux-inline-code">O(L²)</code> attention) to build the KV-Cache. Bottlenecked by GPU compute (FLOPs).
             </p>
           </div>
           <div className="p-3 rounded-xl ux-card space-y-1">
@@ -883,7 +884,7 @@ export function ReActAgentAndAttentionLab() {
               Decode Phase → TPOT (Time-Per-Output-Token)
             </div>
             <p className="ux-text-body leading-relaxed">
-              Generates 1 token per step reusing KV-Cache (`O(L)`). Bottlenecked by GPU memory bandwidth (HBM) — solved via Continuous Batching &amp; Quantization (FP8/INT4)!
+              Generates 1 token per step reusing KV-Cache (<code className="ux-inline-code">O(L)</code>). Bottlenecked by GPU memory bandwidth (HBM) — solved via Continuous Batching &amp; Quantization (FP8/INT4)!
             </p>
           </div>
         </div>
@@ -1148,7 +1149,7 @@ export function SreObservabilityAndSloLab() {
             <div className="text-[10px] font-mono font-bold ux-badge-primary inline-block px-2 py-0.5 rounded">
               {p.tool}
             </div>
-            <p className="text-xs ux-text-body leading-relaxed">{p.desc}</p>
+            <p className="text-xs ux-text-body leading-relaxed"><InlineText text={p.desc} /></p>
           </div>
         ))}
       </div>

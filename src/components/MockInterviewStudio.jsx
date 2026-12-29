@@ -25,6 +25,7 @@ import {
   buildAiTutorPrompt,
 } from '../data/faangSheetData';
 import { LANGUAGE_META } from '../data/languageCurricula';
+import { InlineText } from '../utils/renderInlineCode';
 
 const ROUND_PRESETS = [
   {
@@ -632,7 +633,7 @@ export default function MockInterviewStudio({
                   {curTier >= 3 && (
                     <div className="p-2.5 rounded-lg ux-editorial-quote ux-text-main leading-relaxed">
                       <strong style={{ color: 'var(--accent-primary)' }}>3. Key Idea: </strong>
-                      {activeProb.hint1}
+                      <InlineText text={activeProb.hint1} />
                     </div>
                   )}
                 </div>

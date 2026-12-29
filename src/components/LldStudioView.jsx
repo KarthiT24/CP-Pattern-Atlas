@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { StageCanvas, IsoCubeSVG, FlowBeam } from './AlgoLabVisualPrimitives';
+import { InlineText } from '../utils/renderInlineCode';
 import {
   DESIGN_PATTERNS_DATA,
   SOLID_PRINCIPLES,
@@ -262,7 +263,7 @@ export default function LldStudioView({
                 {activePat.name}
               </h3>
               <p className="text-xs sm:text-sm ux-text-body leading-relaxed">
-                {activePat.summary}
+                <InlineText text={activePat.summary} />
               </p>
             </div>
             <button
@@ -290,7 +291,7 @@ export default function LldStudioView({
 
           <div className="rounded-xl ux-editorial-quote px-4 py-2.5 text-xs ux-text-main">
             <strong style={{ color: 'var(--accent-primary)' }}>Where interviewers ask it: </strong>
-            {activePat.useCases}
+            <InlineText text={activePat.useCases} />
           </div>
         </div>
       </div>
@@ -348,7 +349,7 @@ export default function LldStudioView({
               >
                 ✗ Red-Flag Violation
               </div>
-              <p className="text-xs ux-text-main leading-relaxed">{activeSolid.badDesc}</p>
+              <p className="text-xs ux-text-main leading-relaxed"><InlineText text={activeSolid.badDesc} /></p>
             </div>
             <div
               className="p-4 rounded-xl ux-inset border space-y-1"
@@ -360,7 +361,7 @@ export default function LldStudioView({
               >
                 ✓ Clean Senior Refactor
               </div>
-              <p className="text-xs ux-text-main leading-relaxed">{activeSolid.goodDesc}</p>
+              <p className="text-xs ux-text-main leading-relaxed"><InlineText text={activeSolid.goodDesc} /></p>
             </div>
           </div>
 
@@ -458,13 +459,13 @@ export default function LldStudioView({
             <div className="font-mono font-extrabold" style={{ color: 'var(--accent-primary)' }}>
               Concurrency &amp; Thread Safety
             </div>
-            <p className="ux-text-body leading-relaxed">{bp.concurrency}</p>
+            <p className="ux-text-body leading-relaxed"><InlineText text={bp.concurrency} /></p>
           </div>
           <div className="p-3.5 rounded-xl ux-inset space-y-1">
             <div className="font-mono font-extrabold" style={{ color: '#D97706' }}>
               Must-Mention Edge Cases
             </div>
-            <p className="ux-text-body leading-relaxed">{bp.edgeCases}</p>
+            <p className="ux-text-body leading-relaxed"><InlineText text={bp.edgeCases} /></p>
           </div>
         </div>
 
@@ -489,7 +490,7 @@ export default function LldStudioView({
             </span>
           )}
         </div>
-        <h4 className="text-sm sm:text-base font-extrabold ux-text-main">{LLD_CHECK.question}</h4>
+        <h4 className="text-sm sm:text-base font-extrabold ux-text-main"><InlineText text={LLD_CHECK.question} /></h4>
         <div className="space-y-2">
           {LLD_CHECK.options.map((opt) => {
             const picked = checkPick === opt.id;
@@ -513,7 +514,7 @@ export default function LldStudioView({
                     : undefined
                 }
               >
-                <span className="ux-text-main">{opt.text}</span>
+                <span className="ux-text-main"><InlineText text={opt.text} /></span>
                 {show &&
                   (opt.correct ? (
                     <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--positive-badge)' }} />

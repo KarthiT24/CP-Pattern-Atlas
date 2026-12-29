@@ -84,6 +84,24 @@ export const DIFFERENCE_ARRAY_VARIANT = {
     },
   ],
   templates: {
+    cpp: `// Difference Array Template (C++)
+// Time: O(Q + N) | Space: O(N)
+vector<long long> applyRangeUpdates(int n, const vector<array<int, 3>>& updates) {
+    vector<long long> diff(n + 1, 0);
+
+    for (const auto& up : updates) {
+        int L = up[0], R = up[1], val = up[2];
+        diff[L] += val;
+        diff[R + 1] -= val; // Cancel effect after index R
+    }
+
+    // Reconstruct final values via Prefix Sum
+    for (int i = 1; i < n; i++) {
+        diff[i] += diff[i - 1];
+    }
+    diff.pop_back(); // Remove extra sentinel slot n
+    return diff;
+}`,
     rust: `// Difference Array Template (Rust)
 // Time: O(Q + N) | Space: O(N)
 fn apply_range_updates(n: usize, updates: &[(usize, usize, i64)]) -> Vec<i64> {
@@ -223,6 +241,18 @@ export const EXTRA_APPROACHES = [
           },
         ],
         templates: {
+          cpp: `// One-Pass Complement Hash Map Template (C++)
+pair<int, int> twoSumUnsorted(const vector<int>& nums, int target) {
+    unordered_map<int, int> seenIndex;
+    for (int i = 0; i < (int)nums.size(); i++) {
+        int needed = target - nums[i];
+        if (seenIndex.count(needed)) {
+            return {seenIndex[needed], i};
+        }
+        seenIndex[nums[i]] = i;
+    }
+    return {-1, -1};
+}`,
           rust: `// One-Pass Complement HashMap Template (Rust)
 // Time: O(N) avg | Space: O(N)
 use std::collections::HashMap;
@@ -351,6 +381,25 @@ public int[] twoSumUnsorted(int[] nums, int target) {
           },
         ],
         templates: {
+          cpp: `// Greedy Interval Scheduling: Max Non-Overlapping Intervals (C++)
+int maxNonOverlapping(vector<pair<int, int>>& intervals) {
+    if (intervals.empty()) return 0;
+    // Sort by END time ascending
+    sort(intervals.begin(), intervals.end(), [](const auto& a, const auto& b) {
+        return a.second < b.second;
+    });
+
+    int count = 1;
+    int lastEnd = intervals[0].second;
+
+    for (size_t i = 1; i < intervals.size(); i++) {
+        if (intervals[i].first >= lastEnd) {
+            count++;
+            lastEnd = intervals[i].second;
+        }
+    }
+    return count;
+}`,
           rust: `// Greedy Interval Scheduling: Max Non-Overlapping Intervals (Rust)
 // Time: O(N log N) | Space: O(1) extra
 fn max_non_overlapping(intervals: &mut [(i32, i32)]) -> usize {
@@ -485,6 +534,21 @@ public int maxNonOverlapping(int[][] intervals) {
           },
         ],
         templates: {
+          cpp: `// Universal Backtracking Template: Generate All Subsets (C++)
+void dfs(int idx, const vector<int>& nums, vector<int>& current, vector<vector<int>>& ans) {
+    if (idx == (int)nums.size()) {
+        ans.push_back(current); // Base case: leaf reached
+        return;
+    }
+
+    // 1. CHOOSE nums[idx]
+    current.push_back(nums[idx]);
+    dfs(idx + 1, nums, current, ans);
+
+    // 2. UNCHOOSE (Backtrack!) & SKIP nums[idx]
+    current.pop_back();
+    dfs(idx + 1, nums, current, ans);
+}`,
           rust: `// Universal Backtracking Template: Generate All Subsets (Rust)
 // Choose -> Explore -> Unchoose
 fn dfs(idx: usize, nums: &[i32], current: &mut Vec<i32>, ans: &mut Vec<Vec<i32>>) {
@@ -625,6 +689,28 @@ public void dfs(int idx, int[] nums, List<Integer> current, List<List<Integer>> 
           },
         ],
         templates: {
+          cpp: `// Shortest Path BFS Template (C++)
+// Time: O(V + E) | Space: O(V)
+vector<int> bfsShortestPath(int n, const vector<vector<int>>& adj, int startNode) {
+    vector<int> dist(n, -1);
+    queue<int> q;
+
+    dist[startNode] = 0; // Mark visited BEFORE or AT push time!
+    q.push(startNode);
+
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+
+        for (int v : adj[u]) {
+            if (dist[v] == -1) { // Not visited yet
+                dist[v] = dist[u] + 1;
+                q.push(v);
+            }
+        }
+    }
+    return dist;
+}`,
           rust: `// Shortest Path BFS Template (Rust)
 // Time: O(V + E) | Space: O(V)
 use std::collections::VecDeque;
@@ -775,6 +861,27 @@ public int[] bfsShortestPath(int n, List<List<Integer>> adj, int startNode) {
           },
         ],
         templates: {
+          cpp: `// Disjoint Set Union (DSU / Union-Find) Template (C++)
+struct DSU {
+    vector<int> parent, sz;
+    int components;
+
+    DSU(int n) : parent(n), sz(n, 1), components(n) {
+        iota(parent.begin(), parent.end(), 0);
+    }
+    int find(int x) {
+        return parent[x] == x ? x : parent[x] = find(parent[x]); // Path compression
+    }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false; // Already in same component!
+        if (sz[a] < sz[b]) swap(a, b);
+        parent[b] = a;
+        sz[a] += sz[b];
+        components--;
+        return true;
+    }
+};`,
           rust: `// Disjoint Set Union (DSU / Union-Find) Template (Rust)
 struct Dsu {
     parent: Vec<usize>,
@@ -937,6 +1044,24 @@ class DSU {
           },
         ],
         templates: {
+          cpp: `// 1D DP Template: House Robber / Max Non-Adjacent Sum (C++)
+// Time: O(N) | Space: O(N) (can also use just 2 variables for O(1) space!)
+long long maxNonAdjacentSum(const vector<int>& nums) {
+    int n = nums.size();
+    if (n == 0) return 0;
+    if (n == 1) return nums[0];
+
+    vector<long long> dp(n, 0);
+    dp[0] = nums[0];
+    dp[1] = max(nums[0], nums[1]);
+
+    for (int i = 2; i < n; i++) {
+        // Choice 1: Skip house i -> dp[i - 1]
+        // Choice 2: Take house i -> nums[i] + dp[i - 2]
+        dp[i] = max(dp[i - 1], (long long)nums[i] + dp[i - 2]);
+    }
+    return dp[n - 1];
+}`,
           rust: `// 1D DP Template: House Robber / Max Non-Adjacent Sum (Rust)
 // Time: O(N) | Space: O(N) (or O(1) using two variables)
 fn max_non_adjacent_sum(nums: &[i32]) -> i64 {
@@ -1078,6 +1203,24 @@ public long maxNonAdjacentSum(int[] nums) {
           },
         ],
         templates: {
+          cpp: `// Bit Manipulation Essentials Template (C++)
+int findSingleUnique(const vector<int>& nums) {
+    int xorSum = 0;
+    for (int x : nums) {
+        xorSum ^= x; // Pairs cancel out: a ^ a == 0
+    }
+    return xorSum;
+}
+
+// Count set 1-bits using Brian Kernighan's trick
+int countSetBits(unsigned int n) {
+    int count = 0;
+    while (n > 0) {
+        n &= (n - 1); // Clears the lowest set 1-bit!
+        count++;
+    }
+    return count;
+}`,
           rust: `// Bit Manipulation Essentials Template (Rust)
 fn find_single_unique(nums: &[i32]) -> i32 {
     nums.iter().fold(0, |acc, &x| acc ^ x) // Pairs cancel: a ^ a == 0

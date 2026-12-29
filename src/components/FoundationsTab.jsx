@@ -31,6 +31,7 @@ import {
   JARGON_DICTIONARY,
 } from '../data/foundationsData';
 import BigOIsometricStage from './BigOIsometricStage';
+import { InlineText } from '../utils/renderInlineCode';
 
 const MODULE_ICONS = {
   'how-computers-think': Cpu,
@@ -204,7 +205,7 @@ export default function FoundationsTab({
               <span>Real-World Intuition</span>
             </div>
             <p className="text-xs sm:text-sm ux-text-main leading-relaxed">
-              {currentMod.realWorldAnalogy}
+              <InlineText text={currentMod.realWorldAnalogy} />
             </p>
           </div>
         )}
@@ -271,10 +272,10 @@ export default function FoundationsTab({
                     Concept 0{idx + 1}
                   </div>
                   <h3 className="text-sm font-bold ux-text-main">
-                    {concept.title}
+                    <InlineText text={concept.title} />
                   </h3>
                   <p className="text-xs ux-text-body leading-relaxed whitespace-pre-line">
-                    {concept.explanation}
+                    <InlineText text={concept.explanation} />
                   </p>
                 </div>
               ))}
@@ -300,7 +301,7 @@ export default function FoundationsTab({
             </div>
 
             <p className="text-sm sm:text-base font-bold ux-text-main">
-              {currentMod.confidenceQuiz.question}
+              <InlineText text={currentMod.confidenceQuiz.question} />
             </p>
 
             <div className="space-y-2.5">
@@ -319,7 +320,7 @@ export default function FoundationsTab({
                     onClick={() => handlePickQuiz(currentMod.id, opt)}
                     className={`w-full p-4 rounded-2xl text-left text-xs sm:text-sm flex items-center justify-between gap-3 transition ${btnClass}`}
                   >
-                    <span>{opt.text}</span>
+                    <span><InlineText text={opt.text} /></span>
                     {pickedId && opt.correct && <CheckCircle2 className="w-5 h-5 shrink-0" />}
                     {pickedId && isPicked && !opt.correct && (
                       <XCircle className="w-5 h-5 shrink-0" />
@@ -331,7 +332,7 @@ export default function FoundationsTab({
 
             {quizAnswers[currentMod.id] && (
               <div className="p-4 rounded-2xl ux-callout-positive text-xs sm:text-sm font-medium">
-                🎉 {currentMod.confidenceQuiz.successMessage}
+                🎉 <InlineText text={currentMod.confidenceQuiz.successMessage} />
               </div>
             )}
           </div>
@@ -521,6 +522,14 @@ const SYNTAX_LESSONS = {
         '}',
         'System.out.println("Total = " + sum);',
       ],
+      cpp: [
+        'vector<int> arr = {4, 7, 2, 9};',
+        'int sum = 0;',
+        'for (int i = 0; i < (int)arr.size(); i++) {',
+        '    sum += arr[i];',
+        '}',
+        'cout << "Total = " << sum << "\\n";',
+      ],
     },
     trace: [
       { line: 0, vars: { arr: '[4, 7, 2, 9]' }, out: '', note: 'Created a 4-element array/Vec stored at 0-based indices 0, 1, 2, 3.' },
@@ -564,6 +573,15 @@ const SYNTAX_LESSONS = {
         '} else { grade = "C"; }',
         'System.out.println("Grade: " + grade);',
       ],
+      cpp: [
+        'int score = 85;',
+        'string grade;',
+        'if (score >= 90) { grade = "A"; }',
+        'else if (score >= 80) {',
+        '    grade = "B";',
+        '} else { grade = "C"; }',
+        'cout << "Grade: " << grade << "\\n";',
+      ],
     },
     trace: [
       { line: 0, vars: { score: 85 }, out: '', note: 'Store immutable value 85 inside `score`.' },
@@ -606,6 +624,16 @@ const SYNTAX_LESSONS = {
         '    System.out.println("ans=" + ans + " len=" + data.length);',
         '}',
       ],
+      cpp: [
+        'long long doubleSum(const vector<int>& nums) { // Zero-copy ref!',
+        '    long long s = 0; for (int x : nums) s += 2LL * x; return s;',
+        '}',
+        'int main() {',
+        '    vector<int> data = {10, 11}; // Owned on Heap (RAII)',
+        '    long long ans = doubleSum(data);',
+        '    cout << "ans=" << ans << " len=" << data.size() << "\\n";',
+        '}',
+      ],
     },
     trace: [
       { line: 4, vars: { data: '[10, 11]' }, out: '', note: 'Allocated `data` on the Heap. In Rust, `main()` is the single Owner of `data`.' },
@@ -623,6 +651,7 @@ const LANG_BASICS_MATRIX = [
     topic: 'Variables & Mutability',
     takeaway: 'Rust locks variables immutable by default (`let`) so accidental mutations are impossible unless you write `let mut`.',
     rust: 'let x = 10;          // immutable\nlet mut sum: i64 = 0; // mutable 64-bit\nconst MOD: i64 = 1_000_000_007;',
+    cpp: 'const int x = 10;          // immutable\nlong long sum = 0;         // mutable 64-bit\nconstexpr long long MOD = 1e9 + 7;',
     python: 'x = 10               # dynamic type\nsum_val = 0          # unlimited int\nMOD = 10**9 + 7',
     java: 'final int x = 10;    // constant\nlong sum = 0L;       // mutable 64-bit\nstatic final long MOD = 1_000_000_007L;',
   },
@@ -631,6 +660,7 @@ const LANG_BASICS_MATRIX = [
     topic: 'Conditionals & Loops',
     takeaway: 'Rust ranges (`0..n` exclusive, `0..=n` inclusive) and Python `range(n)` eliminate classic C-style `i <= n` off-by-one bugs!',
     rust: 'for i in 0..n { /* 0 to n-1 */ }\nfor i in (0..n).rev() { /* backwards */ }\nwhile left < right { left += 1; }',
+    cpp: 'for (int i = 0; i < n; i++) { }\nfor (int i = n - 1; i >= 0; i--) { }\nwhile (left < right) { left++; }',
     python: 'for i in range(n):      # 0 to n-1\nfor i in range(n-1, -1, -1): # rev\nwhile left < right: left += 1',
     java: 'for (int i = 0; i < n; i++) { }\nfor (int i = n - 1; i >= 0; i--) { }\nwhile (left < right) { left++; }',
   },
@@ -639,6 +669,7 @@ const LANG_BASICS_MATRIX = [
     topic: 'Arrays, Vec & Lists',
     takeaway: 'All 3 give O(1) index read & O(1) push-back. Rust `Vec<T>` is contiguous in RAM with zero wrapper boxing!',
     rust: 'let mut v = vec![0; n]; // n zeros\nv.push(42); v.pop();\nv.sort_unstable(); // O(N log N) fast!',
+    cpp: 'vector<int> v(n, 0);   // n zeros\nv.push_back(42); v.pop_back();\nsort(v.begin(), v.end());',
     python: 'v = [0] * n             # n zeros\nv.append(42); v.pop()\nv.sort()                # Timsort',
     java: 'int[] a = new int[n];\nList<Integer> v = new ArrayList<>();\nv.add(42); Collections.sort(v);',
   },
@@ -647,6 +678,7 @@ const LANG_BASICS_MATRIX = [
     topic: 'HashMap, Queue & Heap',
     takeaway: 'Watch Heap direction! Rust `BinaryHeap` is a MAX-Heap (wrap in `Reverse(x)` for Min-Heap); Python `heapq` & Java `PriorityQueue` are MIN-Heaps!',
     rust: 'use std::collections::{HashMap, VecDeque, BinaryHeap};\nuse std::cmp::Reverse;\n*freq.entry(x).or_insert(0) += 1;\nlet mut min_pq = BinaryHeap::<Reverse<i32>>::new();',
+    cpp: 'unordered_map<int, int> freq; freq[x]++;\ndeque<int> q;\npriority_queue<int, vector<int>, greater<>> minPq;',
     python: 'from collections import defaultdict, deque\nimport heapq\nfreq = defaultdict(int); freq[x] += 1\nq = deque(); heapq.heappush(min_pq, x)',
     java: 'Map<Integer, Integer> freq = new HashMap<>();\nfreq.merge(x, 1, Integer::sum);\nDeque<Integer> q = new ArrayDeque<>();\nPriorityQueue<Integer> minPq = new PriorityQueue<>();',
   },
@@ -655,6 +687,7 @@ const LANG_BASICS_MATRIX = [
     topic: 'Ownership vs. Garbage Collector',
     takeaway: 'Python & Java run a background Garbage Collector to free unused heap objects. Rust verifies Ownership at COMPILE TIME → zero GC pauses & native speed!',
     rust: '// Ownership & Borrowing (Zero GC!)\nfn sum(a: &[i32]) -> i64 { ... } // immutable borrow\nfn edit(a: &mut Vec<i32>) { ... } // exclusive mut borrow\n// Memory freed deterministically when owner exits scope!',
+    cpp: '// RAII & Const References (Zero GC!)\nlong long sum(const vector<int>& a) { ... }\nvoid edit(vector<int>& a) { ... }\n// Heap buffers freed deterministically at scope exit!',
     python: '# Automatic Reference Counting + GC\ndef sum_arr(a: list[int]) -> int:\n    return sum(a)\n# Objects freed automatically when references hit 0',
     java: '// JVM Garbage Collector\nstatic long sumArr(int[] a) {\n    long s = 0; for (int x : a) s += x; return s;\n}\n// Unreferenced Heap objects collected by JVM GC',
   },
@@ -663,6 +696,7 @@ const LANG_BASICS_MATRIX = [
     topic: 'Contest Fast I/O Boilerplate',
     takeaway: 'Unbuffered prints trigger thousands of OS syscalls and cause TLE! Always buffer output in Rust (`BufWriter`), Python (`sys.stdout`), and Java (`StringBuilder`).',
     rust: 'use std::io::{self, Read, Write, BufWriter};\nlet mut s = String::new();\nio::stdin().read_to_string(&mut s).unwrap();\nlet mut it = s.split_whitespace();\nlet mut out = BufWriter::new(io::stdout().lock());',
+    cpp: 'ios::sync_with_stdio(false);\ncin.tie(nullptr);\n// Always print "\\n", NEVER endl!',
     python: 'import sys\ndata = sys.stdin.read().split()\nn = int(data[0])\n# Collect answers in list, then:\nsys.stdout.write("\\n".join(out) + "\\n")',
     java: 'BufferedReader br = new BufferedReader(\n    new InputStreamReader(System.in));\nStringTokenizer st = new StringTokenizer(br.readLine());\nStringBuilder sb = new StringBuilder(); // fast output',
   },
@@ -708,7 +742,7 @@ function CodingSyntaxSimulator({ selectedLang = 'rust', onSelectLang }) {
               subMode === 'compare' ? 'ux-btn-primary shadow-sm' : 'ux-text-body'
             }`}
           >
-            ⚡ Basics of Rust, Python & Java (Side-by-Side)
+            ⚡ Basics of Rust, C++, Python & Java (Side-by-Side)
           </button>
           <button
             onClick={() => setSubMode('tracer')}
@@ -738,12 +772,13 @@ function CodingSyntaxSimulator({ selectedLang = 'rust', onSelectLang }) {
           </div>
 
           <div className="p-4 rounded-2xl ux-callout-info text-xs sm:text-sm leading-relaxed">
-            <strong>Key Insight ({activeMatrix.topic}):</strong> {activeMatrix.takeaway}
+            <strong>Key Insight ({activeMatrix.topic}):</strong> <InlineText text={activeMatrix.takeaway} />
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
             {[
               { id: 'rust', name: 'Rust', badge: 'Compiled • Ownership', code: activeMatrix.rust },
+              { id: 'cpp', name: 'C++', badge: 'Compiled • STL & RAII', code: activeMatrix.cpp },
               { id: 'java', name: 'Java', badge: 'JVM JIT • OOP', code: activeMatrix.java },
               { id: 'python', name: 'Python 3', badge: 'Interpreted • Clean', code: activeMatrix.python },
             ]
@@ -800,6 +835,7 @@ function CodingSyntaxSimulator({ selectedLang = 'rust', onSelectLang }) {
             <div className="flex items-center gap-1.5 p-1 rounded-xl ux-inset">
               {[
                 { id: 'rust', label: 'Rust' },
+                { id: 'cpp', label: 'C++' },
                 { id: 'java', label: 'Java' },
                 { id: 'python', label: 'Python' },
               ].map((l) => (
@@ -866,7 +902,7 @@ function CodingSyntaxSimulator({ selectedLang = 'rust', onSelectLang }) {
               </div>
 
               <div className="p-4 rounded-2xl ux-callout-info text-xs sm:text-sm leading-relaxed">
-                <strong>What Just Happened:</strong> {current.note}
+                <strong>What Just Happened:</strong> <InlineText text={current.note} />
               </div>
 
               <div className="p-3.5 rounded-2xl ux-code-block font-mono text-xs">
@@ -913,7 +949,7 @@ const DATA_TYPE_SPECS = [
     range: 'false (0) or true (1)',
     safeRule: 'Visited flags & yes/no states',
     bitLayout: '7 unused padding bits + 1 truth bit (takes 1 full Byte in RAM so it has its own memory address!)',
-    languages: 'Rust: bool (1B) • Java: boolean (~1B in boolean[]) • Python: bool (28B object)',
+    languages: 'Rust: bool (1B) • C++: bool (1B) • Java: boolean (~1B) • Python: bool (28B)',
     contestTip: 'Use `vec![false; n]` in Rust or `new boolean[n]` in Java for ultra-compact visited arrays (~100 KB for 10⁵ nodes!).',
   },
   {
@@ -924,7 +960,7 @@ const DATA_TYPE_SPECS = [
     range: '0 to 255 (ASCII) or -128..127',
     safeRule: 'ASCII bytes, letters & grid cells',
     bitLayout: '8 bits = 256 byte values. Note: Rust `char` is 4B Unicode (use `s.as_bytes()` for 1B ASCII!); Java `char` is 2B UTF-16.',
-    languages: 'Rust: u8 (1B), char (4B) • Java: byte (1B), char (2B) • Python: str of len 1',
+    languages: 'Rust: u8 (1B), char (4B) • C++: char (1B) • Java: byte (1B), char (2B) • Python: str of len 1',
     contestTip: "In Rust, call `s.as_bytes()` and subtract `b'a'` (`(b - b'a') as usize`) to index `[0; 26]` in O(1)!",
   },
   {
@@ -946,7 +982,7 @@ const DATA_TYPE_SPECS = [
     range: '-2,147,483,648 to +2,147,483,647',
     safeRule: 'Safe up to ~2 × 10⁹ (10⁹ fits, 10¹⁰ OVERFLOWS!)',
     bitLayout: '1 sign bit + 31 value bits (2³¹ − 1 ≈ 2.14 × 10⁹).',
-    languages: 'Rust: i32 (4B) • Java: int (4B)',
+    languages: 'Rust: i32 (4B) • C++: int (4B) • Java: int (4B)',
     contestTip: 'Default choice for counts and values ≤ 10⁹. NEVER compute `a * b` or prefix sums of 10⁹ values inside 32-bit `i32`/`int`!',
   },
   {
@@ -968,7 +1004,7 @@ const DATA_TYPE_SPECS = [
     range: '-9.22 × 10¹⁸ to +9.22 × 10¹⁸',
     safeRule: 'Safe up to ~9 × 10¹⁸ (Contest Gold Standard!)',
     bitLayout: '1 sign bit + 63 value bits (2⁶³ − 1 = 9,223,372,036,854,775,807).',
-    languages: 'Rust: i64 (8B) • Java: long (8B)',
+    languages: 'Rust: i64 (8B) • C++: long long (8B) • Java: long (8B)',
     contestTip: 'Use `i64` (Rust) / `long` (Java) whenever summing arrays, multiplying 10⁵ × 10⁵, or running Dijkstra shortest paths!',
   },
   {
@@ -1125,11 +1161,11 @@ function DataTypesSizesSimulator() {
             </div>
             <div className="p-3.5 rounded-xl ux-card">
               <div className="text-[11px] font-extrabold uppercase ux-text-muted">How Bits Are Used</div>
-              <div className="text-xs ux-text-body mt-1 leading-relaxed">{spec.bitLayout}</div>
+              <div className="text-xs ux-text-body mt-1 leading-relaxed"><InlineText text={spec.bitLayout} /></div>
             </div>
             <div className="p-3.5 rounded-xl ux-callout-positive">
               <div className="text-[11px] font-extrabold uppercase">Pro Contest Tip</div>
-              <div className="text-xs mt-1 leading-relaxed">{spec.contestTip}</div>
+              <div className="text-xs mt-1 leading-relaxed"><InlineText text={spec.contestTip} /></div>
             </div>
           </div>
         </div>
@@ -1142,7 +1178,7 @@ function DataTypesSizesSimulator() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs font-extrabold uppercase tracking-wider ux-text-muted">
-            2. Live Integer Overflow Simulator: Watch Why 32-Bit `i32`/`int` Breaks & How `i64`/`long` Saves It
+            2. Live Integer Overflow Simulator: Watch Why 32-Bit <code className="ux-inline-code">i32</code>/<code className="ux-inline-code">int</code> Breaks &amp; How <code className="ux-inline-code">i64</code>/<code className="ux-inline-code">long long</code> Saves It
           </div>
           <button
             onClick={() => setUse64BitFix((v) => !v)}
@@ -1150,9 +1186,11 @@ function DataTypesSizesSimulator() {
               use64BitFix ? 'ux-callout-positive' : 'ux-callout-danger'
             }`}
           >
-            {use64BitFix
-              ? '✅ Using 64-Bit Fix (`as i64` / `(long)`) — Click to Test 32-Bit `i32`'
-              : '⚠️ Testing Raw 32-Bit / `usize` — Click to Apply 64-Bit Fix!'}
+            {use64BitFix ? (
+              <InlineText text="✅ Using 64-Bit Fix (`as i64` / `long long`) — Click to Test 32-Bit `i32`" />
+            ) : (
+              <InlineText text="⚠️ Testing Raw 32-Bit / `usize` — Click to Apply 64-Bit Fix!" />
+            )}
           </button>
         </div>
 
@@ -2039,7 +2077,7 @@ function LinearStructuresSimulator({ selectedLang = 'rust' }) {
           actionLog.positive ? 'ux-callout-positive' : 'ux-callout-warn'
         }`}
       >
-        <span className="text-xs sm:text-sm font-medium">{actionLog.msg}</span>
+        <span className="text-xs sm:text-sm font-medium"><InlineText text={actionLog.msg} /></span>
         <span className="px-3 py-1 rounded-full ux-card text-xs font-mono font-extrabold shrink-0">
           {actionLog.cost}
         </span>

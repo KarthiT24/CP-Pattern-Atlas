@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle2, Gauge, AlertOctagon, ArrowUpRight } from 'lucide-react';
+import { InlineText } from '../utils/renderInlineCode';
 
 export default function WhenToApplySection({ data }) {
   const { prerequisites, constraintSignals, whenNotToApply } = data;
@@ -32,9 +33,9 @@ export default function WhenToApplySection({ data }) {
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: 'var(--positive-badge)' }}
                   />
-                  {req.title}
+                  <InlineText text={req.title} />
                 </div>
-                <p className="text-xs ux-text-body leading-relaxed pl-4">{req.desc}</p>
+                <p className="text-xs ux-text-body leading-relaxed pl-4"><InlineText text={req.desc} /></p>
               </div>
             ))}
           </div>
@@ -58,15 +59,15 @@ export default function WhenToApplySection({ data }) {
             {whenNotToApply.map((item, idx) => (
               <div key={idx} className="p-4 rounded-2xl ux-inset space-y-2">
                 <div className="text-xs sm:text-sm font-extrabold" style={{ color: 'var(--danger-badge)' }}>
-                  {item.trap}
+                  <InlineText text={item.trap} />
                 </div>
-                <p className="text-xs ux-text-body leading-relaxed">{item.whyItFails}</p>
+                <p className="text-xs ux-text-body leading-relaxed"><InlineText text={item.whyItFails} /></p>
                 <div
                   className="pt-1 flex items-center gap-1.5 text-xs font-mono font-bold"
                   style={{ color: 'var(--positive-badge)' }}
                 >
                   <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-                  <span>Use instead: {item.insteadUse}</span>
+                  <span>Use instead: <InlineText text={item.insteadUse} /></span>
                 </div>
               </div>
             ))}
@@ -94,7 +95,7 @@ export default function WhenToApplySection({ data }) {
                   ✓ {item.verdict}
                 </span>
               </div>
-              <p className="text-xs ux-text-body leading-relaxed">{item.meaning}</p>
+              <p className="text-xs ux-text-body leading-relaxed"><InlineText text={item.meaning} /></p>
             </div>
           ))}
         </div>

@@ -83,12 +83,12 @@
   --bg-code: #070410;
   --text-code: #EDE9FE;
 
-  --border-card: rgba(196, 181, 253, 0.12);
-  --border-strong: rgba(196, 181, 253, 0.24);
+  --border-card: rgba(196, 181, 253, 0.16);
+  --border-strong: rgba(196, 181, 253, 0.34);
 
   --text-main: #FAF5FF;
-  --text-body: #D6CCF0;
-  --text-muted: #9886C4;
+  --text-body: #E2D9F5;
+  --text-muted: #B8A7E0;
 
   --accent-primary: #EC4899;
   --accent-primary-hover: #DB2777;
@@ -323,17 +323,12 @@ a {
 /* Clean Architectural Underline Tabs (Stripe Docs / Linear style) */
 .ux-tab-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
   min-width: 0;
   max-width: 100%;
   border-bottom: 1px solid var(--border-card);
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.ux-tab-bar::-webkit-scrollbar {
-  display: none;
 }
 
 .ux-tab {
@@ -341,8 +336,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 40px;
-  padding: 0.55rem 0.75rem;
+  min-height: 38px;
+  padding: 0.5rem 0.7rem;
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
@@ -351,6 +346,29 @@ a {
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Inline code pill & anti-ligature rule for exact code syntax */
+code,
+pre,
+.font-mono {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+.ux-inline-code {
+  display: inline-block;
+  padding: 0.08rem 0.38rem;
+  margin: 0 0.08rem;
+  border-radius: 0.375rem;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-size: 0.88em;
+  font-weight: 600;
+  background-color: var(--accent-soft-bg);
+  border: 1px solid var(--accent-soft-border);
+  color: var(--accent-soft-text);
+  vertical-align: baseline;
+  word-break: break-word;
 }
 
 /* Mobile Sticky Bottom Tab Bar with Notch Safe-Area Support */

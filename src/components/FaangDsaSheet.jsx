@@ -32,6 +32,7 @@ import {
   getNextReviewInfo,
 } from '../data/faangSheetData';
 import { LANGUAGE_META } from '../data/languageCurricula';
+import { InlineText } from '../utils/renderInlineCode';
 
 const STATUS_CYCLE = ['todo', 'attempted', 'solved'];
 
@@ -755,7 +756,7 @@ export default function FaangDsaSheet({
                         {prob.conceptBrief && (
                           <div className="rounded-xl ux-card px-3.5 py-2.5 text-xs leading-relaxed ux-text-body">
                             <strong className="ux-text-main">Concept Brief: </strong>
-                            {prob.conceptBrief}
+                            <InlineText text={prob.conceptBrief} />
                           </div>
                         )}
 
@@ -811,7 +812,7 @@ export default function FaangDsaSheet({
                             <strong style={{ color: 'var(--accent-primary)' }}>
                               Interviewer Hint:{' '}
                             </strong>
-                            {prob.hint1}
+                            <InlineText text={prob.hint1} />
                           </div>
                         )}
 

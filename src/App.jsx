@@ -58,6 +58,7 @@ import WebSecurityLabView from './components/WebSecurityLabView';
 import BehavioralStarView from './components/BehavioralStarView';
 import AudioNarrationOverlay from './components/AudioNarrationOverlay';
 import { useAudioNarration } from './context/AudioNarrationContext';
+import { InlineText } from './utils/renderInlineCode';
 
 const BACKUP_STORAGE_KEYS = [
   'cp_atlas_theme',
@@ -111,10 +112,10 @@ export default function App() {
     localStorage.setItem('cp_atlas_theme', activeTheme);
   }, [activeTheme]);
 
-  // 2. Global Selected Programming Language ('rust' | 'java' | 'python')
+  // 2. Global Selected Programming Language ('rust' | 'cpp' | 'java' | 'python')
   const [selectedLang, setSelectedLang] = useState(() => {
     const saved = localStorage.getItem('cp_atlas_lang');
-    return saved && ['rust', 'java', 'python'].includes(saved) ? saved : 'rust';
+    return saved && ['rust', 'cpp', 'java', 'python'].includes(saved) ? saved : 'rust';
   });
 
   useEffect(() => {
@@ -230,7 +231,7 @@ export default function App() {
         setActiveChapterId(loc.chapterId);
         setActiveStepNum(loc.stepNum);
       } else if (parts[0] === 'languages') {
-        if (parts[1] && ['rust', 'java', 'python'].includes(parts[1])) {
+        if (parts[1] && ['rust', 'cpp', 'java', 'python'].includes(parts[1])) {
           setSelectedLang(parts[1]);
         }
         setViewMode('chapter');
@@ -351,6 +352,10 @@ export default function App() {
         setShowSearchModal((v) => !v);
       } else if (e.key === 'Escape') {
         setShowSearchModal(false);
+        setShowJargonModal(false);
+        setShowDecisionTree(false);
+        setIsMenuOpen(false);
+        setIsMobileSidebarOpen(false);
         setIsLangMenuOpen(false);
       } else if (e.altKey && e.key === 'ArrowRight' && viewMode === 'chapter' && nextTarget) {
         e.preventDefault();
@@ -481,7 +486,7 @@ export default function App() {
         }
         // Hydrate live React state immediately
         if (data.cp_atlas_theme) setActiveTheme(data.cp_atlas_theme);
-        if (data.cp_atlas_lang && ['rust', 'java', 'python'].includes(data.cp_atlas_lang)) {
+        if (data.cp_atlas_lang && ['rust', 'cpp', 'java', 'python'].includes(data.cp_atlas_lang)) {
           setSelectedLang(data.cp_atlas_lang);
         }
         if (data.cp_atlas_xp) setConfidenceXp(parseInt(data.cp_atlas_xp, 10) || 50);
@@ -520,7 +525,7 @@ export default function App() {
   };
 
   const handleSelectLang = (langId) => {
-    if (!['rust', 'java', 'python'].includes(langId)) return;
+    if (!['rust', 'cpp', 'java', 'python'].includes(langId)) return;
     setSelectedLang(langId);
     setIsLangMenuOpen(false);
     const meta = LANGUAGE_META[langId];
@@ -588,16 +593,24 @@ export default function App() {
       activeApproachObj.variants[0]
     : null;
 
-  // Global Instant Search Index across all 24 chapters, all 3 languages & glossary
+  // Global Instant Search Index across all chapters, active language (or searched lang) & glossary
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const items = [];
 
-    // Language tracks (auto-switches language if clicked!)
-    const orderedLangs = [
-      selectedLang,
-      ...SUPPORTED_LANGUAGES.map((l) => l.id).filter((id) => id !== selectedLang),
-    ];
+    // Prioritize active Workspace Language; include others only when explicitly queried
+    const explicitLangMatch = SUPPORTED_LANGUAGES.some(
+      (l) =>
+        l.id !== selectedLang &&
+        (q.includes(l.id) || q.includes(l.name.toLowerCase()))
+    );
+    const orderedLangs =
+      q && explicitLangMatch
+        ? [
+            selectedLang,
+            ...SUPPORTED_LANGUAGES.map((l) => l.id).filter((id) => id !== selectedLang),
+          ]
+        : [selectedLang];
     orderedLangs.forEach((langId) => {
       const cur = LANGUAGE_CURRICULA[langId];
       const meta = LANGUAGE_META[langId];
@@ -701,10 +714,10 @@ export default function App() {
           ULTRA-MINIMAL ALGO-LAB TOP STUDIO BAR (52px)
           Left: Sidebar Toggle + Brand | Center: Live Chapter Step Segments | Right: Global Language + Search + Menu
           ===================================================================== */}
-      <header className="sticky top-0 z-30 backdrop-blur-md ux-header border-b h-[52px] flex items-center">
-        <div className="w-full px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
+      <header className="sticky top-0 z-30 backdrop-blur-md ux-header border-b h-[52px] w-full max-w-full overflow-x-clip flex items-center">
+        <div className="w-full min-w-0 px-2.5 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-4">
           {/* Left: Sidebar Toggle + Brand */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 min-w-0">
             <button
               onClick={() => setIsSidebarOpen((v) => !v)}
               title={isSidebarOpen ? 'Hide Chapters' : 'Show Chapters'}
@@ -716,25 +729,25 @@ export default function App() {
               onClick={() => setIsMobileSidebarOpen(true)}
               title="Open Chapters"
               aria-label="Open Chapters"
-              className="lg:hidden inline-flex p-2 rounded-lg ux-nav-item"
+              className="lg:hidden inline-flex p-2 rounded-lg ux-nav-item shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
 
             <button
               onClick={() => setViewMode('overview')}
-              className="flex items-center gap-2 hover:opacity-90 transition"
+              className="flex items-center gap-1.5 sm:gap-2 hover:opacity-90 transition min-w-0"
               title={`All ${chapters.length} Chapters Overview`}
             >
               <div className="w-7 h-7 rounded-lg ux-btn-primary flex items-center justify-center shrink-0">
                 <Compass className="w-3.5 h-3.5" />
               </div>
               <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="font-extrabold text-xs sm:text-sm tracking-tight ux-text-main">
-                  UpSkill
+                <span className="font-extrabold text-xs sm:text-sm tracking-tight ux-text-main truncate">
+                  CP Pattern Atlas
                 </span>
-                <span className="hidden sm:inline text-[11px] font-medium ux-text-muted">
-                  Equip Better
+                <span className="hidden sm:inline text-[11px] font-medium ux-text-muted shrink-0">
+                  UpSkill
                 </span>
               </div>
             </button>
@@ -783,32 +796,32 @@ export default function App() {
             <button
               type="button"
               onClick={handleToggleGlobalVoice}
-              className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-bold transition ${
                 voiceEnabled ? 'ux-btn-primary' : 'ux-nav-item'
               }`}
               title={
                 voiceEnabled
-                  ? 'Turn off Audio Walkthrough Overlay'
-                  : 'Listen to Audio Walkthrough Overlay for flows & steps'
+                  ? 'Turn off Page Audio Walkthrough'
+                  : 'Listen to Page Audio Walkthrough'
               }
-              aria-label={voiceEnabled ? 'Mute Audio Guide' : 'Enable Audio Guide'}
+              aria-label={voiceEnabled ? 'Mute Page Audio Guide' : 'Enable Page Audio Guide'}
             >
               {voiceEnabled ? (
                 <Volume2 className="w-3.5 h-3.5 shrink-0" />
               ) : (
                 <VolumeX className="w-3.5 h-3.5 ux-text-muted shrink-0" />
               )}
-              <span className="hidden lg:inline">{voiceEnabled ? 'Audio ON' : 'Listen'}</span>
+              <span className="hidden lg:inline">{voiceEnabled ? 'Audio ON' : 'Page Audio'}</span>
             </button>
 
             <button
               onClick={() => setShowSearchModal(true)}
-              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[34px] rounded-lg ux-nav-item text-xs font-medium"
+              className="inline-flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1.5 min-h-[34px] rounded-lg ux-nav-item text-xs font-medium"
               title="Search chapters, OOP, Ownership, Big-O (Ctrl+K)"
               aria-label="Search"
             >
               <Search className="w-3.5 h-3.5 ux-text-muted" />
-              <span className="hidden xl:inline ux-kbd">Ctrl K</span>
+              <span className="hidden sm:inline-flex xl:inline ux-kbd">Ctrl K</span>
             </button>
 
             {/* TOP-RIGHT GLOBAL LANGUAGE SWITCHER */}
@@ -818,7 +831,7 @@ export default function App() {
                 aria-expanded={isLangMenuOpen}
                 aria-haspopup="listbox"
                 title="Switch active programming language across the entire site"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg ux-badge-primary text-xs font-bold transition hover:opacity-90"
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[34px] rounded-lg ux-badge-primary text-xs font-bold transition hover:opacity-90"
               >
                 <Code2 className="w-3.5 h-3.5 shrink-0" />
                 <span>{activeLangMeta.name}</span>
@@ -891,7 +904,7 @@ export default function App() {
             {/* Right-Side Hamburger / Settings Drawer Trigger */}
             <button
               onClick={() => setIsMenuOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg ux-inset-interactive text-xs font-semibold"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[34px] rounded-lg ux-inset-interactive text-xs font-semibold shrink-0"
               title="Open Menu: Language, Themes, Decision Tree & Glossary"
               aria-label="Open Settings Menu"
             >
@@ -932,6 +945,9 @@ export default function App() {
               className="fixed inset-0 bg-black/50 backdrop-blur-sm"
             />
             <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Settings and Preferences"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -944,12 +960,14 @@ export default function App() {
                 style={{ borderColor: 'var(--border-card)' }}
               >
                 <div>
-                  <div className="font-bold text-sm ux-text-main">UpSkill - Equip Better</div>
+                  <div className="font-bold text-sm ux-text-main">CP Pattern Atlas · UpSkill</div>
                   <div className="text-xs ux-text-muted">Language, Themes, Streaks &amp; Backup</div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsMenuOpen(false)}
-                  className="p-1.5 rounded-lg ux-nav-item"
+                  aria-label="Close settings"
+                  className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg ux-nav-item"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1170,6 +1188,9 @@ export default function App() {
           className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-start justify-center p-2.5 sm:p-4 pt-12 sm:pt-24"
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Global Instant Search"
             onClick={(e) => e.stopPropagation()}
             className="max-w-xl w-full rounded-xl sm:rounded-2xl ux-card overflow-hidden shadow-2xl"
           >
@@ -1183,12 +1204,15 @@ export default function App() {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder='Search Big-O, Ownership, System Design, LLD, SQL, RAG...'
+                aria-label="Search topics, algorithms, and glossary"
+                placeholder={`Search ${activeLangMeta.name}, Big-O, Patterns, System Design, LLD, SQL...`}
                 className="w-full bg-transparent text-sm ux-text-main focus:outline-none"
               />
               <button
+                type="button"
                 onClick={() => setShowSearchModal(false)}
-                className="p-1 rounded-lg ux-nav-item"
+                aria-label="Close search"
+                className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg ux-nav-item"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1212,11 +1236,11 @@ export default function App() {
                           {res.kind}
                         </span>
                         <span className="text-xs font-bold ux-text-main truncate">
-                          {res.title}
+                          <InlineText text={res.title} />
                         </span>
                       </div>
                       <p className="text-[11px] ux-text-muted mt-0.5 line-clamp-1">
-                        {res.subtitle}
+                        <InlineText text={res.subtitle} />
                       </p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 shrink-0 ux-text-muted" />
@@ -1235,6 +1259,9 @@ export default function App() {
           className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4"
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Plain-English Glossary"
             onClick={(e) => e.stopPropagation()}
             className="max-w-3xl w-full rounded-xl sm:rounded-2xl ux-card overflow-hidden shadow-2xl"
           >
@@ -1249,8 +1276,10 @@ export default function App() {
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setShowJargonModal(false)}
-                className="p-1.5 rounded-lg ux-nav-item"
+                aria-label="Close glossary"
+                className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg ux-nav-item"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1261,12 +1290,12 @@ export default function App() {
                   <div className="text-xs sm:text-sm font-bold" style={{ color: 'var(--accent-primary)' }}>
                     {item.term}
                   </div>
-                  <p className="text-xs ux-text-main leading-relaxed">{item.plainEnglish}</p>
+                  <p className="text-xs ux-text-main leading-relaxed"><InlineText text={item.plainEnglish} /></p>
                   <p
                     className="text-[11px] ux-text-muted leading-relaxed pt-1 border-t"
                     style={{ borderColor: 'var(--border-card)' }}
                   >
-                    <strong>Analogy:</strong> {item.analogy}
+                    <strong>Analogy:</strong> <InlineText text={item.analogy} />
                   </p>
                 </div>
               ))}
@@ -1282,6 +1311,9 @@ export default function App() {
           className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4"
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="30-Second Pattern Decision Tree"
             onClick={(e) => e.stopPropagation()}
             className="max-w-3xl w-full rounded-xl sm:rounded-2xl ux-card overflow-hidden shadow-2xl"
           >
@@ -1296,8 +1328,10 @@ export default function App() {
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setShowDecisionTree(false)}
-                className="p-1.5 rounded-lg ux-nav-item"
+                aria-label="Close decision tree"
+                className="p-2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg ux-nav-item"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1462,13 +1496,18 @@ export default function App() {
                       </div>
 
                       <h1 className="text-2xl sm:text-3xl font-extrabold ux-text-main tracking-tight">
-                        {currentStep.title}
+                        <InlineText text={currentStep.title} />
                       </h1>
-                      {currentStep.subtitle && (
-                        <p className="text-sm ux-text-body leading-relaxed">
-                          {currentStep.subtitle}
-                        </p>
-                      )}
+                      {currentStep.subtitle &&
+                        !(
+                          currentStep.kind === 'algo-intuition' &&
+                          activeVariantObj?.howItWorks?.headline &&
+                          currentStep.subtitle === activeVariantObj.howItWorks.headline
+                        ) && (
+                          <p className="text-sm ux-text-body leading-relaxed">
+                            <InlineText text={currentStep.subtitle} />
+                          </p>
+                        )}
                     </div>
 
                     {/* Optional Complexity Chips (Algorithm Chapters) + Share URL */}
@@ -1485,25 +1524,6 @@ export default function App() {
                           {currentStep.spaceComplexity.split(' ')[0]}
                         </span>
                       )}
-                      <button
-                        type="button"
-                        onClick={handleToggleGlobalVoice}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
-                          voiceEnabled ? 'ux-btn-primary' : 'ux-nav-item'
-                        }`}
-                        title={
-                          voiceEnabled
-                            ? 'Mute Audio Overlay'
-                            : 'Play Audio Walkthrough for this step'
-                        }
-                      >
-                        {voiceEnabled ? (
-                          <Volume2 className="w-3 h-3" />
-                        ) : (
-                          <VolumeX className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
-                        )}
-                        <span>{voiceEnabled ? 'Audio ON' : 'Listen'}</span>
-                      </button>
                       <button
                         onClick={handleCopyLink}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ux-nav-item text-[11px] font-semibold"
@@ -1601,7 +1621,7 @@ export default function App() {
                             <strong style={{ color: 'var(--accent-primary)' }}>
                               Everyday intuition:{' '}
                             </strong>
-                            <span className="ux-text-main">{activeVariantObj.eli10Analogy}</span>
+                            <span className="ux-text-main"><InlineText text={activeVariantObj.eli10Analogy} /></span>
                           </div>
                         )}
                         <AlgorithmVisualizer
@@ -1616,7 +1636,7 @@ export default function App() {
                       <HowItWorksSection
                         key={activeVariantObj.id}
                         data={activeVariantObj.howItWorks}
-                        eli10Analogy={activeVariantObj.eli10Analogy}
+                        eli10Analogy={null}
                         confidenceCheck={activeVariantObj.confidenceCheck}
                         variantId={activeVariantObj.id}
                         completedChecks={completedChecks}
@@ -1748,12 +1768,12 @@ export default function App() {
           </main>
 
           {/* =================================================================
-              SIGNATURE ALGO-LAB DOCKED BOTTOM STEPPER BAR
-              Consistent Prev / Step Dots / Next across Desktop, Tablet & Mobile!
+              SIGNATURE ALGO-LAB IN-FLOW BOTTOM STEPPER BAR
+              Positioned cleanly below <main> so it never overlaps diagrams!
               ================================================================= */}
           {viewMode === 'chapter' && (
             <footer
-              className="sticky bottom-0 z-20 backdrop-blur-md ux-mobile-nav border-t"
+              className="mt-auto ux-mobile-nav border-t"
               style={{ borderColor: 'var(--border-card)' }}
             >
               <div className="max-w-6xl mx-auto px-3 sm:px-7 lg:px-10 h-[58px] flex items-center justify-between gap-2 sm:gap-4">
@@ -1763,7 +1783,7 @@ export default function App() {
                     onClick={() =>
                       navigateToChapterStep(prevTarget.chapterId, prevTarget.stepNum)
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg ux-inset-interactive text-xs font-semibold max-w-[140px] sm:max-w-[220px]"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg ux-inset-interactive text-xs font-semibold max-w-[140px] sm:max-w-[260px] md:max-w-[320px]"
                     title={`Previous: ${prevTarget.label} (Alt+←)`}
                   >
                     <ChevronLeft className="w-4 h-4 shrink-0" />
@@ -1797,9 +1817,6 @@ export default function App() {
                         />
                       );
                     })}
-                    <span className="ml-2 text-[11px] font-mono ux-text-muted">
-                      {safeStepNum} / {currentChapter.steps.length}
-                    </span>
                   </div>
 
                   {/* Mobile Tap-to-Open Chapters Pill */}
@@ -1820,7 +1837,7 @@ export default function App() {
                     onClick={() =>
                       navigateToChapterStep(nextTarget.chapterId, nextTarget.stepNum)
                     }
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg ux-btn-primary text-xs font-semibold max-w-[160px] sm:max-w-[240px]"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg ux-btn-primary text-xs font-semibold max-w-[160px] sm:max-w-[280px] md:max-w-[340px]"
                     title={`Next: ${nextTarget.label} (Alt+→)`}
                   >
                     <span className="truncate hidden sm:inline">

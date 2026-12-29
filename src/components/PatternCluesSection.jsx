@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { SearchCode, ArrowRight, Eye, EyeOff, Bookmark } from 'lucide-react';
+import { InlineText } from '../utils/renderInlineCode';
 
 export default function PatternCluesSection({ clues, variantName }) {
   const [quizSelfMode, setQuizSelfMode] = useState(false);
@@ -68,7 +69,7 @@ export default function PatternCluesSection({ clues, variantName }) {
                     Problem Statement Clue
                   </div>
                   <p className="text-xs font-mono font-semibold ux-text-main leading-relaxed">
-                    {item.phrase}
+                    <InlineText text={item.phrase} />
                   </p>
                 </div>
 
@@ -91,7 +92,7 @@ export default function PatternCluesSection({ clues, variantName }) {
                         Algorithmic Blueprint
                       </div>
                       <p className="text-xs sm:text-sm font-medium leading-relaxed">
-                        {item.translation}
+                        <InlineText text={item.translation} />
                       </p>
                     </>
                   )}

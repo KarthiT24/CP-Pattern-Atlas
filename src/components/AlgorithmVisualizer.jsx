@@ -22,6 +22,7 @@ import { PRESET_CONFIGS, generateSteps } from '../data/visualizerSteps';
 import { DOMAIN_DISTRACTORS } from '../data/extraVisualizerSteps';
 import { PSEUDOCODE_SPECS } from '../data/pseudocodeTraces';
 import { useAudioNarration } from '../context/AudioNarrationContext';
+import { InlineText } from '../utils/renderInlineCode';
 
 const POINTER_STYLES = {
   L: { backgroundColor: 'var(--accent-primary)', color: '#ffffff' },
@@ -340,7 +341,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
               </span>
             )}
           </div>
-          <p className="text-xs ux-text-muted mt-0.5 line-clamp-1">{preset.description}</p>
+          <p className="text-xs ux-text-muted mt-0.5 line-clamp-1"><InlineText text={preset.description} /></p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -509,7 +510,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
         {/* 2. MIDDLE SYMMETRIC 2-COLUMN SPLIT: Left = Animation | Right = Code Snippet + Action Play Deck */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           {/* LEFT COLUMN: Dedicated Animation Stage */}
-          <div className="lg:col-span-7 xl:col-span-8 min-w-0 flex flex-col gap-4">
+          <div className="lg:col-span-6 xl:col-span-7 min-w-0 flex flex-col gap-4">
             {/* Domain-Specific Rich Stage: Live Graph / 2D DP Table / Tree / Dual Heaps */}
             {step.graphView && <GraphCanvasView graph={step.graphView} />}
             {step.tableView && <DpTableCanvasView table={step.tableView} />}
@@ -935,7 +936,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
           </div>
 
           {/* RIGHT COLUMN: Top = Live Code Snippet | Bottom = Action Buttons - Play Steps */}
-          <div className="lg:col-span-5 xl:col-span-4 min-w-0 flex flex-col gap-4">
+          <div className="lg:col-span-6 xl:col-span-5 min-w-0 flex flex-col gap-4">
             {/* TOP RIGHT: Synchronized Live Code Snippet */}
             {showSyncedCode && pseudoSpec && (
               <div className="flex-1 min-w-0 rounded-2xl ux-code-block p-3.5 font-mono text-[11px] sm:text-xs flex flex-col overflow-x-auto">
@@ -943,26 +944,28 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                   <span>⚡ Live Code Trace</span>
                   <span className="truncate">{pseudoSpec.title}</span>
                 </div>
-                <div className="space-y-0.5 flex-1">
-                  {pseudoSpec.lines.map((line, lIdx) => {
-                    const isActive = lIdx === activeCodeLine;
-                    return (
-                      <div
-                        key={lIdx}
-                        className={`px-2 py-1 rounded-md flex items-center gap-2 transition ${
-                          isActive
-                            ? 'bg-amber-400/25 text-amber-200 font-extrabold ring-1 ring-amber-400/50'
-                            : 'opacity-75'
-                        }`}
-                      >
-                        <span className="w-3 shrink-0 text-amber-300">
-                          {isActive ? '▶' : ''}
-                        </span>
-                        <span className="whitespace-pre">{line}</span>
-                      </div>
-                    );
-                  })}
-                </div>
+                <pre className="space-y-0.5 flex-1 font-mono m-0">
+                  <code className="block space-y-0.5">
+                    {pseudoSpec.lines.map((line, lIdx) => {
+                      const isActive = lIdx === activeCodeLine;
+                      return (
+                        <div
+                          key={lIdx}
+                          className={`px-2 py-1 rounded-md flex items-start gap-2 transition ${
+                            isActive
+                              ? 'bg-amber-400/25 text-amber-200 font-extrabold ring-1 ring-amber-400/50'
+                              : 'opacity-75'
+                          }`}
+                        >
+                          <span className="w-3 shrink-0 text-amber-300">
+                            {isActive ? '▶' : ''}
+                          </span>
+                          <span className="whitespace-pre-wrap break-words">{line}</span>
+                        </div>
+                      );
+                    })}
+                  </code>
+                </pre>
               </div>
             )}
 
@@ -1208,7 +1211,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
           </div>
           <div className="space-y-1 min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-sm sm:text-base font-extrabold">{step.actionTitle}</div>
+              <div className="text-sm sm:text-base font-extrabold"><InlineText text={step.actionTitle} /></div>
               {voiceEnabled && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-mono font-extrabold uppercase tracking-wider opacity-85">
                   <Volume2 className="w-3 h-3" />
@@ -1216,7 +1219,7 @@ export default function AlgorithmVisualizer({ variantId, onEarnXp }) {
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm leading-relaxed opacity-95">{step.reasoning}</p>
+            <p className="text-xs sm:text-sm leading-relaxed opacity-95"><InlineText text={step.reasoning} /></p>
           </div>
         </motion.div>
       </div>
@@ -1275,10 +1278,11 @@ function GraphCanvasView({ graph }) {
           <marker
             id="viz-arrow"
             viewBox="0 0 10 10"
-            refX="27"
+            markerUnits="userSpaceOnUse"
+            refX="32"
             refY="5"
-            markerWidth="6"
-            markerHeight="6"
+            markerWidth="9"
+            markerHeight="9"
             orient="auto-start-reverse"
           >
             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent-primary)" />
@@ -1286,10 +1290,11 @@ function GraphCanvasView({ graph }) {
           <marker
             id="viz-arrow-danger"
             viewBox="0 0 10 10"
-            refX="27"
+            markerUnits="userSpaceOnUse"
+            refX="32"
             refY="5"
-            markerWidth="6"
-            markerHeight="6"
+            markerWidth="9"
+            markerHeight="9"
             orient="auto-start-reverse"
           >
             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--danger-badge)" />

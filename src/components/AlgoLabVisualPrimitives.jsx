@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useAudioNarration } from '../context/AudioNarrationContext';
+import { InlineText } from '../utils/renderInlineCode';
 
 /* ============================================================================
    ALGO-LAB VISUAL PRIMITIVES
@@ -59,16 +60,16 @@ export function StageCanvas({ badge, telemetry, narrationText, children, classNa
         >
           {badge && (
             <span className="text-[11px] font-mono font-bold uppercase tracking-wider ux-text-muted">
-              {badge}
+              <InlineText text={badge} />
             </span>
           )}
           <div className="flex items-center gap-2 min-w-0 ml-auto">
             {telemetry && (
               <span
-                className="text-[11px] font-mono font-extrabold truncate"
+                className="text-[11px] font-mono font-extrabold text-right break-words"
                 style={{ color: 'var(--accent-primary)' }}
               >
-                {telemetry}
+                <InlineText text={telemetry} />
               </span>
             )}
             <button
@@ -167,10 +168,10 @@ export function IsoCubeSVG({
       top: 'var(--bg-inset)',
       left: 'var(--bg-inset)',
       right: 'var(--bg-inset)',
-      stroke: 'var(--border-card)',
-      text: 'var(--text-muted)',
+      stroke: 'var(--border-strong)',
+      text: 'var(--text-body)',
       lift: 5,
-      opacity: 0.28,
+      opacity: 0.62,
     },
   };
 

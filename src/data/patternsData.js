@@ -181,6 +181,26 @@ const CORE_APPROACHES = [
           },
         ],
         templates: {
+          cpp: `// Opposite-Ends Two Pointers Template (C++)
+// Time: O(N) on sorted input | Space: O(1)
+pair<int, int> solveOppositeEnds(const vector<int>& arr, int target) {
+    int L = 0;
+    int R = (int)arr.size() - 1;
+
+    while (L < R) {
+        long long currentSum = (long long)arr[L] + arr[R];
+
+        if (currentSum == target) {
+            return {L, R}; // Found target pair!
+        }
+        if (currentSum < target) {
+            L++; // Sum too small -> move Left pointer right
+        } else {
+            R--; // Sum too large -> move Right pointer left
+        }
+    }
+    return {-1, -1};
+}`,
           rust: `// Opposite-Ends Two Pointers Template (Rust)
 // Time: O(N) on sorted slice | Space: O(1)
 fn solve_opposite_ends(arr: &[i32], target: i64) -> Option<(usize, usize)> {
@@ -351,6 +371,25 @@ public int[] solveOppositeEnds(int[] arr, int target) {
           },
         ],
         templates: {
+          cpp: `// Floyd's Tortoise & Hare (Fast & Slow) Template (C++)
+ListNode* detectCycleEntrance(ListNode* head) {
+    ListNode *slow = head, *fast = head;
+
+    while (fast != nullptr && fast->next != nullptr) {
+        slow = slow->next;          // 1x speed
+        fast = fast->next->next;    // 2x speed
+
+        if (slow == fast) {
+            slow = head;            // Phase 2: Find entrance
+            while (slow != fast) {
+                slow = slow->next;
+                fast = fast->next;
+            }
+            return slow;
+        }
+    }
+    return nullptr;
+}`,
           rust: `// Floyd's Tortoise & Hare (Fast & Slow) on Functional Graph / Duplicate Array (Rust)
 // Time: O(N) | Space: O(1)
 fn find_cycle_entrance(next_node: &[usize]) -> usize {
@@ -512,6 +551,19 @@ public ListNode detectCycleEntrance(ListNode head) {
           },
         ],
         templates: {
+          cpp: `// Same-Direction (Read / Write) Two Pointers Template (C++)
+int removeDuplicatesAllowK(vector<int>& nums, int k = 1) {
+    if ((int)nums.size() <= k) return nums.size();
+
+    int write = k;
+    for (int read = k; read < (int)nums.size(); read++) {
+        if (nums[read] != nums[write - k]) {
+            nums[write] = nums[read];
+            write++;
+        }
+    }
+    return write;
+}`,
           rust: `// Same-Direction (Read / Write) Two Pointers Template (Rust)
 // Modifies slice in-place in O(N) time & O(1) extra space
 fn remove_duplicates_allow_k(nums: &mut [i32], k: usize) -> usize {
@@ -672,6 +724,23 @@ public int removeDuplicatesAllowK(int[] nums, int k) {
           },
         ],
         templates: {
+          cpp: `// Variable-Size Sliding Window Template (C++)
+int longestSubarrayWithinLimit(const vector<int>& nums, long long maxAllowedSum) {
+    int L = 0, maxLen = 0;
+    long long windowSum = 0;
+
+    for (int R = 0; R < (int)nums.size(); R++) {
+        windowSum += nums[R]; // 1. Expand right
+
+        while (windowSum > maxAllowedSum && L <= R) {
+            windowSum -= nums[L]; // 2. Shrink left while invalid
+            L++;
+        }
+
+        maxLen = max(maxLen, R - L + 1); // 3. Window [L..R] is valid!
+    }
+    return maxLen;
+}`,
           rust: `// Variable-Size Sliding Window Template (Rust)
 // Time: O(N) amortized | Space: O(1)
 fn longest_subarray_within_limit(nums: &[i32], max_allowed_sum: i64) -> usize {
@@ -824,6 +893,17 @@ public int longestSubarrayWithinLimit(int[] nums, long maxAllowedSum) {
           },
         ],
         templates: {
+          cpp: `// Fixed-Size Sliding Window Template (C++)
+long long maxSubarraySumOfSizeK(const vector<int>& arr, int K) {
+    long long windowSum = 0, maxSum = LLONG_MIN;
+
+    for (int R = 0; R < (int)arr.size(); R++) {
+        windowSum += arr[R];
+        if (R >= K) windowSum -= arr[R - K];
+        if (R >= K - 1) maxSum = max(maxSum, windowSum);
+    }
+    return maxSum;
+}`,
           rust: `// Fixed-Size Sliding Window Template (Rust)
 // Time: O(N) | Space: O(1)
 fn max_subarray_sum_of_size_k(arr: &[i32], k: usize) -> i64 {
@@ -972,6 +1052,23 @@ public long maxSubarraySumOfSizeK(int[] arr, int K) {
           },
         ],
         templates: {
+          cpp: `// Universal Boundary Binary Search (First index where arr[i] >= target)
+int firstGreaterOrEqual(const vector<int>& arr, int target) {
+    int L = 0, R = (int)arr.size() - 1;
+    int ans = arr.size(); // Default if all elements < target
+
+    while (L <= R) {
+        int mid = L + (R - L) / 2;
+
+        if (arr[mid] >= target) {
+            ans = mid;      // mid is valid! Save it & try to find an earlier one
+            R = mid - 1;
+        } else {
+            L = mid + 1;    // mid is too small; discard [L..mid]
+        }
+    }
+    return ans;
+}`,
           rust: `// Universal Boundary Binary Search: First index where arr[i] >= target (Rust)
 // Tip: Rust slices also have built-in arr.partition_point(|&x| x < target)!
 fn first_greater_or_equal(arr: &[i32], target: i32) -> usize {
@@ -1120,6 +1217,32 @@ public int firstGreaterOrEqual(int[] arr, int target) {
           },
         ],
         templates: {
+          cpp: `// Binary Search on Answer Template (C++)
+bool canAchieve(const vector<int>& piles, long long H, long long speed) {
+    long long hoursNeeded = 0;
+    for (int x : piles) {
+        hoursNeeded += (x + speed - 1) / speed; // Ceiling division ⌈x / speed⌉
+        if (hoursNeeded > H) return false;
+    }
+    return true;
+}
+
+long long solveMinSpeed(const vector<int>& piles, long long H) {
+    long long L = 1;
+    long long R = *max_element(piles.begin(), piles.end());
+    long long ans = R;
+
+    while (L <= R) {
+        long long mid = L + (R - L) / 2;
+        if (canAchieve(piles, H, mid)) {
+            ans = mid;      // Speed 'mid' works! Try an even smaller speed
+            R = mid - 1;
+        } else {
+            L = mid + 1;    // Too slow! Need higher speed
+        }
+    }
+    return ans;
+}`,
           rust: `// Binary Search on Answer Template (Rust)
 fn can_achieve(piles: &[i64], h: i64, speed: i64) -> bool {
     let mut hours_needed = 0i64;
@@ -1315,6 +1438,21 @@ private boolean canAchieve(int[] piles, long H, long speed) {
           },
         ],
         templates: {
+          cpp: `// Prefix Sum + Hash Map Template (C++)
+long long subarraySumEqualsK(const vector<int>& nums, long long K) {
+    unordered_map<long long, int> prefixCount;
+    prefixCount[0] = 1; // Base case: empty prefix has sum 0
+
+    long long curSum = 0, totalSubarrays = 0;
+    for (int x : nums) {
+        curSum += x;
+        if (prefixCount.count(curSum - K)) {
+            totalSubarrays += prefixCount[curSum - K];
+        }
+        prefixCount[curSum]++;
+    }
+    return totalSubarrays;
+}`,
           rust: `// Prefix Sum + HashMap Template (Rust)
 // Time: O(N) | Space: O(N) — Handles negative numbers cleanly!
 use std::collections::HashMap;
@@ -1484,6 +1622,22 @@ public long subarraySumEqualsK(int[] nums, long K) {
           },
         ],
         templates: {
+          cpp: `// Monotonic Stack Template: Next Greater Element Index / Distance (C++)
+vector<int> nextGreaterDistance(const vector<int>& arr) {
+    int n = arr.size();
+    vector<int> dist(n, 0);
+    stack<int> st; // Stores indices in monotonic decreasing order of arr[idx]
+
+    for (int i = 0; i < n; i++) {
+        while (!st.empty() && arr[i] > arr[st.top()]) {
+            int resolvedIdx = st.top();
+            st.pop();
+            dist[resolvedIdx] = i - resolvedIdx;
+        }
+        st.push(i);
+    }
+    return dist;
+}`,
           rust: `// Monotonic Stack Template: Next Greater Element Distance (Rust)
 // Time: O(N) | Space: O(N)
 fn next_greater_distance(arr: &[i32]) -> Vec<usize> {

@@ -1166,7 +1166,13 @@ export function saveProblemTracker(data) {
 
 export function buildAiTutorPrompt(problem, selectedLang = 'rust') {
   const langName =
-    selectedLang === 'java' ? 'Java' : selectedLang === 'python' ? 'Python 3' : 'Rust';
+    selectedLang === 'java'
+      ? 'Java'
+      : selectedLang === 'python'
+      ? 'Python 3'
+      : selectedLang === 'cpp'
+      ? 'C++20'
+      : 'Rust';
   return `Act as a senior technical interviewer coaching me on "${problem.title}" (${problem.platform || 'DSA'}).
 1. Give me the clean problem statement, input/output examples, and key constraints (especially N bounds and edge cases).
 2. Do NOT reveal the full code yet—first ask me 2 guiding questions to help me recognize the optimal pattern (${problem.patternLabel || 'optimal approach'}).

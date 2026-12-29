@@ -1,4 +1,4 @@
-// Complete Language-Specific Learning Curricula for Rust, Java, and Python
+// Complete Language-Specific Learning Curricula for Rust, C++, Java, and Python
 // Switching the global language transforms Chapter 01, Sidebar, Overview, Code Examples & Foundations Labs.
 
 export const SUPPORTED_LANGUAGES = [
@@ -10,6 +10,15 @@ export const SUPPORTED_LANGUAGES = [
     paradigm: 'Ownership & Zero-Cost',
     tagline: 'Compile-time memory safety, immutability by default, and native speed without a Garbage Collector.',
     accentLabel: 'Compiled • Borrow Checker',
+  },
+  {
+    id: 'cpp',
+    name: 'C++',
+    shortName: 'C++',
+    fileName: 'solution.cpp',
+    paradigm: 'STL & Contest Speed',
+    tagline: 'Zero-overhead abstractions, deterministic RAII memory, STL containers & algorithms, and competitive programming gold standard.',
+    accentLabel: 'Compiled • STL & RAII',
   },
   {
     id: 'java',
@@ -908,6 +917,237 @@ sys.stdout.write("\\n".join(out) + "\\n")`,
           { line: 2, vars: { freq: '{"go": 2, "py": 1, "rs": 1}' }, out: '', note: '`Counter` builds an O(N) hash frequency map in 1 line!' },
           { line: 3, vars: { top_word: '"go"', count: 2 }, out: '', note: 'Tuple unpacking extracts top key & count directly.' },
           { line: 4, vars: { top_word: '"go"', count: 2 }, out: 'Top: go (2x)', note: 'Outputs the most frequent token!' },
+        ],
+      },
+    },
+  },
+
+  /* ==========================================================================
+     C++20 LEARNING TRACK
+     ========================================================================== */
+  cpp: {
+    id: 'cpp',
+    storyArc: 'Mission: Velocity — Grandmaster Contest Engine',
+    trackTitle: 'C++20 Competitive & Systems Fundamentals',
+    trackSubtitle:
+      'Master modern C++ (`const`, references `&`, `long long`, RAII, and the STL powerhouse) for sub-10ms contest submissions and systems interviews.',
+    modules: [
+      {
+        id: 'syntax',
+        num: '1.1',
+        storyLabId: 'cpp-syntax',
+        episodeTitle: 'Episode 1 · Fast I/O, `const` Safety & Range Loops',
+        storyHook:
+          'Untie `cin`/`cout` for 10x faster input parsing, lock constants with `const` / `constexpr`, and avoid `int` overflow with `long long` (`1LL`).',
+        shortTitle: 'Syntax & Fast I/O',
+        title: 'C++ Syntax, `const`, `long long` & Fast I/O',
+        summary:
+          'Modern C++ gives deterministic native speed. Pair `ios::sync_with_stdio(false)` with `long long` (`1LL * a * b`) and range-based `for` loops.',
+        concepts: [
+          {
+            title: '`const`, `auto` & 64-Bit `long long`',
+            detail:
+              'Use `const` for read-only values, `long long` whenever products or prefix sums can exceed `2×10⁹`, and `1LL * a * b` to promote before multiplication.',
+            code: `constexpr long long MOD = 1'000'000'007LL;
+int a = 100'000, b = 100'000;
+long long prod = 1LL * a * b; // Safe 64-bit promotion!`,
+          },
+          {
+            title: 'Range-Based `for` & Structured Bindings',
+            detail:
+              'Iterate cleanly by `const auto&` to avoid copying structs/strings, and unpack `pair` or `tuple` elements directly with `auto [u, v]`.',
+            code: `for (const auto& [u, w] : adj[node]) {
+    dist[u] = min(dist[u], dist[node] + w);
+}`,
+          },
+          {
+            title: 'Contest Fast I/O Boilerplate',
+            detail:
+              'Default `cin`/`cout` flushes on every `endl` and syncs with C `stdio`. Untie them and always print `"\\n"` instead of `endl`.',
+            code: `ios::sync_with_stdio(false);
+cin.tie(nullptr);
+cout << ans << '\\n'; // 10x faster than endl!`,
+          },
+        ],
+        pitfall:
+          'Pitfall: Calling `v.size() - 1` when `vector<int> v` is empty! `v.size()` returns unsigned `size_t`, so `0 - 1` wraps to `1.8×10¹⁹`! Use `ssize(v)` (C++20) or `(int)v.size()`.',
+        check: {
+          question: 'Why does `long long x = 100000 * 100000;` still overflow in C++?',
+          options: [
+            { id: 'a', text: 'Because both operands are 32-bit `int`, so `100000 * 100000` overflows in 32-bit BEFORE being assigned to `long long`! Write `1LL * 100000 * 100000`.', correct: true },
+            { id: 'b', text: 'Because `long long` can only hold numbers up to 10⁶.', correct: false },
+          ],
+          explanation: 'Multiplying by `1LL` promotes the expression to 64-bit `long long` before the multiplication runs.',
+        },
+      },
+      {
+        id: 'paradigm',
+        num: '1.2',
+        storyLabId: 'cpp-memory',
+        episodeTitle: 'Episode 2 · Pass-by-Reference (`&`) vs Expensive Copies',
+        storyHook:
+          'Passing a 10⁵-element `vector` by value inside recursion copies the entire array on every call (`O(N²)` TLE!). Pass by `const vector<int>&` for O(1) zero-copy!',
+        shortTitle: 'References & Lambdas',
+        title: 'References (`&`), RAII & Recursive Lambdas',
+        summary:
+          'Passing large containers by `const T&` avoids O(N) clones, and C++14/20 `auto` lambdas let you write clean local comparators and recursive DFS helpers.',
+        concepts: [
+          {
+            title: 'Zero-Copy `const T&` & Mutable `T&`',
+            detail:
+              'Pass read-only arrays/strings as `const vector<int>&` and mutable accumulators as `vector<int>&` so recursive DFS never copies buffers.',
+            code: `void dfs(int u, const vector<vector<int>>& adj, vector<bool>& vis) {
+    vis[u] = true;
+    for (int v : adj[u]) if (!vis[v]) dfs(v, adj, vis);
+}`,
+          },
+          {
+            title: 'Custom Comparators & Lambdas',
+            detail:
+              'Pass inline lambdas directly to `std::sort` or `std::lower_bound` without writing external static helper functions.',
+            code: `sort(intervals.begin(), intervals.end(), [](const auto& a, const auto& b) {
+    return a[1] < b[1]; // Sort by end time ascending
+});`,
+          },
+          {
+            title: 'RAII & Smart Pointers (`unique_ptr`)',
+            detail:
+              'Containers like `vector`, `string`, and `unique_ptr` automatically free their Heap memory at scope exit—zero `delete` or Garbage Collector pauses.',
+            code: `auto node = make_unique<TrieNode>(); // Freed deterministically on scope exit!`,
+          },
+        ],
+        pitfall:
+          'Pitfall: Writing `int sum(vector<int> a)` inside a tight loop or recursion copies the whole vector every call, silently turning O(N) into O(N²) TLE!',
+        check: {
+          question: 'Why should you pass `const vector<int>& nums` instead of `vector<int> nums` to a helper function?',
+          options: [
+            { id: 'a', text: 'It passes a zero-cost read-only reference instead of allocating and copying all N elements on every function call.', correct: true },
+            { id: 'b', text: 'Because C++ forbids passing `vector<int>` by value.', correct: false },
+          ],
+          explanation: '`const T&` gives O(1) call overhead while guaranteeing the function cannot accidentally mutate the caller’s vector.',
+        },
+      },
+      {
+        id: 'types-structs',
+        num: '1.3',
+        storyLabId: 'cpp-templates',
+        episodeTitle: 'Episode 3 · `struct`, `optional` & Overflow-Safe Types',
+        storyHook:
+          'Model nodes, weighted edges, and optional results cleanly with `struct`, `array<int, 3>`, and `std::optional<int>` instead of magic `-1` sentinels.',
+        shortTitle: 'Structs & Optional',
+        title: 'Structs, `std::array`, `optional` & Bit Widths',
+        summary:
+          'Value-type `struct`s sit contiguously in `vector<Edge>` for maximum CPU cache locality, while `std::optional` makes missing results explicit.',
+        concepts: [
+          {
+            title: 'Cache-Friendly `struct` & `std::array`',
+            detail:
+              'Fixed-size `array<int, 3>` and flat `struct`s avoid pointer chasing and Heap allocations inside `vector`.',
+            code: `struct Edge { int to, w; };
+vector<vector<Edge>> adj(n);
+adj[u].push_back({v, weight});`,
+          },
+          {
+            title: 'Explicit Absence with `std::optional`',
+            detail:
+              'Return `std::nullopt` instead of ambiguous sentinel values when `-1` could be a valid result.',
+            code: `optional<int> findFirst(const vector<int>& a, int target) {
+    auto it = lower_bound(a.begin(), a.end(), target);
+    if (it == a.end() || *it != target) return nullopt;
+    return (int)(it - a.begin());
+}`,
+          },
+        ],
+        pitfall:
+          'Pitfall: Creating `new Node()` per tree/trie vertex in tight contest time limits fragments the Heap—prefer an arena `vector<Node>` indexed by `int`!',
+        check: {
+          question: 'Why is `vector<Edge>` (value structs) faster than `vector<Edge*>` (heap pointers) during graph traversals?',
+          options: [
+            { id: 'a', text: 'Because `vector<Edge>` packs all edge structs contiguously in RAM for CPU cache-line prefetching without pointer indirection.', correct: true },
+            { id: 'b', text: 'Because `Edge*` pointers cannot store integers.', correct: false },
+          ],
+          explanation: 'Contiguous memory layout is one of C++’s biggest performance advantages in contests and systems engineering.',
+        },
+      },
+      {
+        id: 'collections-io',
+        num: '1.4',
+        storyLabId: 'cpp-stl',
+        episodeTitle: 'Episode 4 · Mastering the C++ STL Powerhouse',
+        storyHook:
+          'Pair `vector`, `unordered_map`, `deque`, `priority_queue`, and `<algorithm>` (`lower_bound`, `sort`, `nth_element`) to solve almost any CP problem in 25 lines.',
+        shortTitle: 'STL & Algorithms',
+        title: 'STL Containers (`vector`, `map`, `priority_queue`, `lower_bound`)',
+        summary:
+          'Know every STL container’s time complexity and direction: `priority_queue<int>` is a Max-Heap by default; add `greater<>` for a Min-Heap.',
+        concepts: [
+          {
+            title: '`vector`, `deque` & `unordered_map`',
+            detail:
+              '`vector` gives O(1) random access; `deque` gives O(1) `pop_front`/`pop_back` for Sliding Window Max; `unordered_map` gives O(1) avg hash lookup.',
+            code: `deque<int> dq;                    // O(1) push/pop both ends
+unordered_map<int, int> freq;     // Hash map
+freq[x]++;`,
+          },
+          {
+            title: '`priority_queue` (Max vs Min-Heap) & `set`',
+            detail:
+              'By default `priority_queue<int>` pops the LARGEST element. Pass `vector<int>, greater<int>` for Dijkstra’s Min-Heap!',
+            code: `priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> minPq;
+minPq.push({0, src});
+auto [d, u] = minPq.top(); minPq.pop();`,
+          },
+          {
+            title: '`<algorithm>`: `lower_bound`, `upper_bound` & `sort`',
+            detail:
+              '`lower_bound` finds the first element `>= x` in O(log N). Subtract `.begin()` to get the 0-based index.',
+            code: `sort(a.begin(), a.end());
+int idx = (int)(lower_bound(a.begin(), a.end(), target) - a.begin());`,
+          },
+        ],
+        pitfall:
+          'Pitfall: Calling `std::lower_bound(mySet.begin(), mySet.end(), x)` on a `std::set` runs in O(N) time! Always call the member method `mySet.lower_bound(x)` for O(log N).',
+        check: {
+          question: 'How do you turn C++’s default Max-Heap `priority_queue<int>` into a Min-Heap?',
+          options: [
+            { id: 'a', text: 'Declare `priority_queue<int, vector<int>, greater<int>> pq;` (or push `-x`).', correct: true },
+            { id: 'b', text: 'Call `pq.sort()` after every insertion.', correct: false },
+          ],
+          explanation: 'Using `greater<int>` (or `greater<>`) flips the comparator so the smallest element sits at `pq.top()`.',
+        },
+      },
+    ],
+    tracers: {
+      stlTrace: {
+        label: 'Vector, Sort & Lower Bound',
+        lines: [
+          'vector<int> a = {9, 2, 7, 4};',
+          'sort(a.begin(), a.end());',
+          'auto it = lower_bound(a.begin(), a.end(), 5);',
+          'int idx = (int)(it - a.begin());',
+          'cout << "first>=5 at idx " << idx << "\\n";',
+        ],
+        trace: [
+          { line: 0, vars: { a: '{9, 2, 7, 4}' }, out: '', note: 'Allocate contiguous `vector<int>` on the Heap with RAII cleanup.' },
+          { line: 1, vars: { a: '{2, 4, 7, 9}' }, out: '', note: '`std::sort` sorts in-place in O(N log N) Introsort.' },
+          { line: 2, vars: { a: '{2, 4, 7, 9}', '*it': 7 }, out: '', note: '`lower_bound` binary-searches the first element `>= 5` (`7`).' },
+          { line: 3, vars: { idx: 2, 'a[2]': 7 }, out: '', note: 'Subtract `a.begin()` to convert iterator to 0-based index `2`.' },
+          { line: 4, vars: { idx: 2 }, out: 'first>=5 at idx 2', note: 'Prints answer via fast `\\n`!' },
+        ],
+      },
+      refTrace: {
+        label: 'Const Ref & Min-Heap',
+        lines: [
+          'priority_queue<int, vector<int>, greater<>> pq;',
+          'for (int x : {14, 5, 9}) pq.push(x);',
+          'int smallest = pq.top(); pq.pop();',
+          'cout << "popped=" << smallest << "\\n";',
+        ],
+        trace: [
+          { line: 0, vars: { pq: 'empty min-heap' }, out: '', note: 'Initialize Min-Heap using `greater<>` comparator.' },
+          { line: 1, vars: { pq: '[5, 14, 9]', top: 5 }, out: '', note: 'Pushed 14, 5, 9; smallest (`5`) bubbles to `pq.top()` in O(log N).' },
+          { line: 2, vars: { pq: '[9, 14]', smallest: 5 }, out: '', note: 'Read `5` from top and pop it in O(log N).' },
+          { line: 3, vars: { smallest: 5 }, out: 'popped=5', note: 'Outputs `popped=5`!' },
         ],
       },
     },

@@ -47,6 +47,14 @@ export default function LanguageStoryLab({ labId }) {
       return <PythonVaultHashLab />;
     case 'python-collections':
       return <PythonDequeCounterLab />;
+    case 'cpp-syntax':
+      return <CppSyntaxOverflowLab />;
+    case 'cpp-memory':
+      return <CppReferencePassLab />;
+    case 'cpp-templates':
+      return <CppOptionalCacheLab />;
+    case 'cpp-stl':
+      return <CppStlHeapLab />;
     default:
       return null;
   }
@@ -93,7 +101,7 @@ function RustThrusterLab() {
               rustLock ? 'ux-btn-primary' : 'ux-text-muted'
             }`}
           >
-            <Lock className="w-3.5 h-3.5" /> `let` Locked
+            <Lock className="w-3.5 h-3.5" /> <span><code className="ux-inline-code">let</code> Locked</span>
           </button>
           <button
             onClick={() => {
@@ -105,7 +113,7 @@ function RustThrusterLab() {
               !rustLock ? 'ux-callout-danger font-bold' : 'ux-text-muted'
             }`}
           >
-            <Unlock className="w-3.5 h-3.5" /> Unlocked
+            <Unlock className="w-3.5 h-3.5" /> Unlocked (<code className="ux-inline-code">let mut</code>)
           </button>
         </div>
 
@@ -114,13 +122,13 @@ function RustThrusterLab() {
             onClick={fireGlitch}
             className="px-3 py-1.5 rounded-lg ux-callout-danger text-xs font-bold inline-flex items-center gap-1.5 hover:opacity-90"
           >
-            <Zap className="w-3.5 h-3.5" /> Fire Glitch (`max = 9999`)
+            <Zap className="w-3.5 h-3.5" /> Fire Glitch (<code className="ux-inline-code">max = 9999</code>)
           </button>
           <button
             onClick={() => setFuel((f) => (f <= 20 ? 90 : f - 20))}
             className="px-3 py-1.5 rounded-lg ux-inset-interactive text-xs font-bold inline-flex items-center gap-1.5"
           >
-            <Rocket className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} /> Burn `mut fuel`
+            <Rocket className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} /> Burn <code className="ux-inline-code">mut fuel</code>
           </button>
         </div>
       </div>
@@ -229,7 +237,7 @@ function RustThrusterLab() {
             depth={24}
             state={overheated ? 'danger' : rustLock ? 'positive' : 'warn'}
             label={String(maxThrust)}
-            sublabel={rustLock ? 'let max_thrust' : 'var max_thrust'}
+            sublabel={rustLock ? 'let max_thrust' : 'let mut max_thrust'}
           />
 
           {/* Isometric Cube 2: let mut fuel */}
@@ -534,7 +542,7 @@ function RustOptionRadarLab() {
               !storm ? 'ux-btn-primary' : 'ux-text-muted'
             }`}
           >
-            ☀ Clear (`Some(420)`)
+            ☀ Clear (<code className="ux-inline-code">Some(420)</code>)
           </button>
           <button
             onClick={() => setStorm(true)}
@@ -542,7 +550,7 @@ function RustOptionRadarLab() {
               storm ? 'ux-callout-warn font-bold' : 'ux-text-muted'
             }`}
           >
-            🌪 Dust Storm (`None`)
+            🌪 Dust Storm (<code className="ux-inline-code">None</code>)
           </button>
         </div>
 
@@ -553,7 +561,7 @@ function RustOptionRadarLab() {
               safeMode ? 'ux-callout-positive font-bold' : 'ux-text-muted'
             }`}
           >
-            Rust `Option&lt;i32&gt;`
+            Rust <code className="ux-inline-code">Option&lt;i32&gt;</code>
           </button>
           <button
             onClick={() => setSafeMode(false)}
@@ -561,7 +569,7 @@ function RustOptionRadarLab() {
               !safeMode ? 'ux-callout-danger font-bold' : 'ux-text-muted'
             }`}
           >
-            Raw `null`
+            Raw <code className="ux-inline-code">null</code>
           </button>
         </div>
       </div>
@@ -1685,6 +1693,284 @@ function PythonDequeCounterLab() {
             </div>
           ))}
         </div>
+      </StageCanvas>
+    </div>
+  );
+}
+
+/* ============================================================================
+   C++ 1.1..1.4 — INTERACTIVE C++20 CONTEST ENGINE LABS
+   ============================================================================ */
+function CppSyntaxOverflowLab() {
+  const [safe64, setSafe64] = useState(true);
+  const [fastIo, setFastIo] = useState(true);
+
+  return (
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1 p-1 rounded-xl ux-inset">
+          <button
+            onClick={() => setSafe64(false)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+              !safe64 ? 'ux-callout-danger font-bold' : 'ux-text-muted'
+            }`}
+          >
+            32-bit <code className="ux-inline-code">int * int</code>
+          </button>
+          <button
+            onClick={() => setSafe64(true)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+              safe64 ? 'ux-callout-positive font-bold' : 'ux-text-muted'
+            }`}
+          >
+            64-bit <code className="ux-inline-code">1LL * a * b</code>
+          </button>
+        </div>
+
+        <button
+          onClick={() => setFastIo((v) => !v)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            fastIo ? 'ux-btn-primary' : 'ux-callout-warn'
+          }`}
+        >
+          {fastIo ? '⚡ Fast I/O + "\\n" (12ms)' : '🐢 Default cin + endl (1,400ms TLE)'}
+        </button>
+      </div>
+
+      <StageCanvas
+        badge="C++20 Arithmetic & I/O Pipeline"
+        telemetry={
+          safe64
+            ? '10^5 * 10^5 = 10,000,000,000 (Exact 64-bit ✓)'
+            : 'OVERFLOW! Wrapped to 1,410,065,408 💥'
+        }
+      >
+        <svg viewBox="0 0 560 170" className="w-full h-auto select-none">
+          <FlowBeam
+            d="M 145 78 L 255 78"
+            active
+            color={safe64 ? 'var(--positive-badge)' : 'var(--danger-badge)'}
+          />
+          <FlowBeam
+            d="M 325 78 L 430 78"
+            active={fastIo}
+            color={fastIo ? 'var(--accent-primary)' : '#D97706'}
+          />
+          <IsoCubeSVG
+            cx={105}
+            cy={72}
+            w={36}
+            h={16}
+            depth={20}
+            state="active"
+            label="100,000²"
+            sublabel="a = 10^5, b = 10^5"
+          />
+          <IsoCubeSVG
+            cx={290}
+            cy={72}
+            w={40}
+            h={17}
+            depth={22}
+            state={safe64 ? 'positive' : 'danger'}
+            label={safe64 ? '10^10 ✓' : '1.41e9 💥'}
+            sublabel={safe64 ? '64-bit long long' : '32-bit int wrap'}
+          />
+          <IsoCubeSVG
+            cx={470}
+            cy={72}
+            w={38}
+            h={16}
+            depth={20}
+            state={fastIo ? 'positive' : 'warn'}
+            label={fastIo ? '12ms AC' : '1400ms TLE'}
+            sublabel={fastIo ? 'untied + \\n' : 'stdio sync + endl'}
+          />
+        </svg>
+      </StageCanvas>
+    </div>
+  );
+}
+
+function CppReferencePassLab() {
+  const [byRef, setByRef] = useState(true);
+  return (
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          onClick={() => setByRef(true)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            byRef ? 'ux-callout-positive font-bold' : 'ux-inset-interactive'
+          }`}
+        >
+          <code className="ux-inline-code">const vector&lt;int&gt;&amp;</code> (Zero-Copy O(1))
+        </button>
+        <button
+          onClick={() => setByRef(false)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            !byRef ? 'ux-callout-danger font-bold' : 'ux-inset-interactive'
+          }`}
+        >
+          <code className="ux-inline-code">vector&lt;int&gt;</code> By Value (Clones N items!)
+        </button>
+      </div>
+      <StageCanvas
+        badge="Recursive Call Overhead (N = 100,000)"
+        telemetry={byRef ? '8-byte pointer reference · 0 copies!' : '100,000 heap copies per call → TLE!'}
+      >
+        <svg viewBox="0 0 560 165" className="w-full h-auto select-none">
+          <FlowBeam
+            d="M 150 76 L 395 76"
+            active
+            color={byRef ? 'var(--positive-badge)' : 'var(--danger-badge)'}
+            width={byRef ? 2.4 : 4.2}
+          />
+          <IsoCubeSVG
+            cx={105}
+            cy={70}
+            w={36}
+            h={16}
+            depth={20}
+            state="active"
+            label="main()"
+            sublabel="vector v[10^5]"
+          />
+          <IsoCubeSVG
+            cx={280}
+            cy={70}
+            w={36}
+            h={16}
+            depth={18}
+            state={byRef ? 'positive' : 'danger'}
+            label={byRef ? '8 Bytes' : '400 KB × N'}
+            sublabel={byRef ? 'const & alias' : 'Full Heap Clone'}
+          />
+          <IsoCubeSVG
+            cx={445}
+            cy={70}
+            w={36}
+            h={16}
+            depth={20}
+            state={byRef ? 'positive' : 'danger'}
+            label={byRef ? 'O(N) AC' : 'O(N²) TLE'}
+            sublabel="dfs(u, adj)"
+          />
+        </svg>
+      </StageCanvas>
+    </div>
+  );
+}
+
+function CppOptionalCacheLab() {
+  const [found, setFound] = useState(true);
+  return (
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          onClick={() => setFound(true)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            found ? 'ux-btn-primary' : 'ux-inset-interactive'
+          }`}
+        >
+          Found → <code className="ux-inline-code">optional&lt;int&gt;(42)</code>
+        </button>
+        <button
+          onClick={() => setFound(false)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            !found ? 'ux-callout-warn font-bold' : 'ux-inset-interactive'
+          }`}
+        >
+          Missing → <code className="ux-inline-code">std::nullopt</code>
+        </button>
+      </div>
+      <StageCanvas
+        badge="Value-Packed Structs & std::optional"
+        telemetry={found ? 'it.has_value() == true → *it = 42' : 'std::nullopt (Safe fallback, no -1 ambiguity!)'}
+      >
+        <svg viewBox="0 0 560 160" className="w-full h-auto select-none">
+          <FlowBeam
+            d="M 145 72 L 385 72"
+            active
+            color={found ? 'var(--positive-badge)' : '#D97706'}
+          />
+          <IsoCubeSVG
+            cx={105}
+            cy={66}
+            w={36}
+            h={16}
+            depth={18}
+            state="active"
+            label="lower_bound"
+            sublabel="Binary Search"
+          />
+          <IsoCubeSVG
+            cx={280}
+            cy={66}
+            w={38}
+            h={16}
+            depth={18}
+            state={found ? 'positive' : 'warn'}
+            label={found ? 'Some(42)' : 'nullopt'}
+            sublabel="optional<int>"
+          />
+          <IsoCubeSVG
+            cx={440}
+            cy={66}
+            w={36}
+            h={16}
+            depth={18}
+            state={found ? 'positive' : 'idle'}
+            label={found ? 'idx = 42' : 'Not Found'}
+            sublabel="Zero UB"
+          />
+        </svg>
+      </StageCanvas>
+    </div>
+  );
+}
+
+function CppStlHeapLab() {
+  const [minMode, setMinMode] = useState(true);
+  const items = minMode ? [3, 9, 14, 28] : [28, 14, 9, 3];
+  return (
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          onClick={() => setMinMode(true)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            minMode ? 'ux-callout-positive font-bold' : 'ux-inset-interactive'
+          }`}
+        >
+          Min-Heap (<code className="ux-inline-code">greater&lt;&gt;</code>) · Top = 3
+        </button>
+        <button
+          onClick={() => setMinMode(false)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            !minMode ? 'ux-btn-primary' : 'ux-inset-interactive'
+          }`}
+        >
+          Default Max-Heap · Top = 28
+        </button>
+      </div>
+      <StageCanvas
+        badge="STL priority_queue Direction"
+        telemetry={minMode ? 'Dijkstra Min-Heap: pq.top() == 3' : 'Default Max-Heap: pq.top() == 28'}
+      >
+        <svg viewBox="0 0 560 155" className="w-full h-auto select-none">
+          {items.map((val, idx) => (
+            <IsoCubeSVG
+              key={`${minMode}-${val}`}
+              cx={95 + idx * 120}
+              cy={68}
+              w={34}
+              h={15}
+              depth={18}
+              state={idx === 0 ? 'active' : 'idle'}
+              label={String(val)}
+              sublabel={idx === 0 ? 'pq.top() ★' : `heap[${idx}]`}
+            />
+          ))}
+        </svg>
       </StageCanvas>
     </div>
   );

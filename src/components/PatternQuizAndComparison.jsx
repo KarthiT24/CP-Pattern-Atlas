@@ -15,6 +15,7 @@ import {
   Target,
 } from 'lucide-react';
 import { PATTERN_QUIZ_PROBLEMS, COMPARISON_MATRIX, APPROACHES } from '../data/patternsData';
+import { InlineText } from '../utils/renderInlineCode';
 
 // Map variantId -> approachId for 1-click "Jump to Pattern" links
 const VARIANT_TO_APPROACH = {};
@@ -384,7 +385,7 @@ export default function PatternQuizAndComparison({
                 <div className="text-sm sm:text-base font-extrabold ux-text-main">
                   {m.title}
                 </div>
-                <p className="text-xs ux-text-body leading-relaxed">{m.reason}</p>
+                <p className="text-xs ux-text-body leading-relaxed"><InlineText text={m.reason} /></p>
               </div>
 
               {onSelectPattern && (
@@ -444,7 +445,7 @@ export default function PatternQuizAndComparison({
               </div>
               <div className="text-[11px] font-mono ux-text-body pt-1 border-t" style={{ borderColor: 'var(--border-card)' }}>
                 <span className="ux-text-muted font-sans">Clue: </span>
-                {row.giveawayPhrase}
+                <InlineText text={row.giveawayPhrase} />
               </div>
             </div>
           ))}
@@ -486,10 +487,10 @@ export default function PatternQuizAndComparison({
                     className="py-4 px-4 font-mono text-xs font-bold"
                     style={{ color: 'var(--positive-badge)' }}
                   >
-                    {row.handlesNegatives}
+                    <InlineText text={row.handlesNegatives} />
                   </td>
                   <td className="py-4 px-4 font-mono text-xs font-semibold ux-text-body">
-                    {row.giveawayPhrase}
+                    <InlineText text={row.giveawayPhrase} />
                   </td>
                 </tr>
               ))}
@@ -509,14 +510,23 @@ export default function PatternQuizAndComparison({
             </div>
             <div>
               <span className="text-xs font-extrabold uppercase tracking-wider ux-text-muted">
-                Interactive Pattern Recognition Gym (+40 XP per Problem!)
+                +40 XP per Problem · Pattern Recognition Drills
               </span>
-              <h3 className="text-lg sm:text-2xl font-extrabold ux-text-main mt-0.5">
-                Spot the Pattern: Read the Problem, Identify the Winning Algorithm
-              </h3>
-              <p className="text-xs sm:text-sm ux-text-body mt-1">
-                Practice decoding {PATTERN_QUIZ_PROBLEMS.length} realistic contest statements across all {APPROACHES.length} algorithm families. Click "Highlight Giveaway Clues" anytime!
-              </p>
+              {!hideChrome && (
+                <>
+                  <h3 className="text-lg sm:text-2xl font-extrabold ux-text-main mt-0.5">
+                    Spot the Pattern: Read the Problem, Identify the Winning Algorithm
+                  </h3>
+                  <p className="text-xs sm:text-sm ux-text-body mt-1">
+                    Practice decoding {PATTERN_QUIZ_PROBLEMS.length} realistic contest statements across all {APPROACHES.length} algorithm families. Click "Highlight Giveaway Clues" anytime!
+                  </p>
+                </>
+              )}
+              {hideChrome && (
+                <p className="text-xs sm:text-sm font-semibold ux-text-main mt-0.5">
+                  Decode {PATTERN_QUIZ_PROBLEMS.length} contest statements across all {APPROACHES.length} algorithm families — click "Highlight Giveaway Clues" for hints.
+                </p>
+              )}
             </div>
           </div>
 
@@ -668,7 +678,7 @@ export default function PatternQuizAndComparison({
                         ? 'Spot On! Here is why this pattern unlocks the problem:'
                         : 'Not quite! Look closely at the structural clues:'}
                     </div>
-                    <p>{q.explanation}</p>
+                    <p><InlineText text={q.explanation} /></p>
                     {onSelectPattern && targetAppId && (
                       <button
                         onClick={() => onSelectPattern(targetAppId, q.correctOptionId)}

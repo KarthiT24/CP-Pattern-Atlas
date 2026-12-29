@@ -38,9 +38,9 @@ const ROADMAP_STATIONS = [
     tagline: 'Language story labs, Big-O growth, CPU & Stack/Heap RAM',
     highlights: ['Storyline Labs', 'Big-O Curves', 'Memory Model'],
     icon: Compass,
-    // Coordinates along our wide responsive curved SVG metro spline (viewBox 0 0 800 180)
+    // Coordinates along our wide responsive curved SVG metro spline (viewBox 0 0 800 218)
     x: 84,
-    y: 112,
+    y: 126,
   },
   {
     id: 'ds',
@@ -52,7 +52,7 @@ const ROADMAP_STATIONS = [
     highlights: ['Linear & Hash', 'Trees & Heaps', 'Adjacency Lists'],
     icon: Database,
     x: 242,
-    y: 62,
+    y: 78,
   },
   {
     id: 'patterns',
@@ -64,7 +64,7 @@ const ROADMAP_STATIONS = [
     highlights: ['Pointers & Window', 'Graphs & Dijkstra', 'DP & Trees'],
     icon: GitBranch,
     x: 400,
-    y: 116,
+    y: 130,
   },
   {
     id: 'gym',
@@ -76,7 +76,7 @@ const ROADMAP_STATIONS = [
     highlights: ['Pattern Drills', 'Constraint Advisor', 'Master Matrix'],
     icon: Trophy,
     x: 558,
-    y: 62,
+    y: 78,
   },
   {
     id: 'mastery',
@@ -88,13 +88,13 @@ const ROADMAP_STATIONS = [
     highlights: ['66-Problem Sheet', 'HLD & LLD', 'Core CS / AI / STAR'],
     icon: Briefcase,
     x: 716,
-    y: 112,
+    y: 126,
   },
 ];
 
 // Smooth cubic bezier curve passing gracefully through all 5 metro stations
 const METRO_PATH_D =
-  'M 84 112 C 145 112, 180 62, 242 62 C 304 62, 338 116, 400 116 C 462 116, 496 62, 558 62 C 620 62, 655 112, 716 112';
+  'M 84 126 C 145 126, 180 78, 242 78 C 304 78, 338 130, 400 130 C 462 130, 496 78, 558 78 C 620 78, 655 126, 716 126';
 
 /* ============================================================================
    ANIMATED RADIAL MASTERY RING
@@ -204,7 +204,7 @@ function RoadmapMetroConstellation({
         {/* DESKTOP & TABLET: Fluid Animated Bezier Metro-Line Constellation */}
         <div className="hidden md:block w-full">
           <svg
-            viewBox="0 0 800 182"
+            viewBox="0 0 800 218"
             className="w-full h-auto select-none overflow-visible"
             role="img"
             aria-label="Interactive 5-path curved learning constellation"
@@ -354,10 +354,10 @@ function RoadmapMetroConstellation({
                   {/* Station Caption Positioned Above/Below Curve Cleanly */}
                   <text
                     x={st.x}
-                    y={st.y < 90 ? st.y - 38 : st.y + 44}
+                    y={st.y < 100 ? st.y - 48 : st.y + 46}
                     textAnchor="middle"
                     fill={isSpotlight || isFiltered ? 'var(--accent-primary)' : 'var(--text-main)'}
-                    fontSize="11"
+                    fontSize="11.5"
                     fontWeight="800"
                     fontFamily="Inter, sans-serif"
                   >
@@ -365,7 +365,7 @@ function RoadmapMetroConstellation({
                   </text>
                   <text
                     x={st.x}
-                    y={st.y < 90 ? st.y - 25 : st.y + 57}
+                    y={st.y < 100 ? st.y - 34 : st.y + 60}
                     textAnchor="middle"
                     fill="var(--text-muted)"
                     fontSize="9.5"

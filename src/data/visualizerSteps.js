@@ -5,7 +5,7 @@ const BASE_PRESET_CONFIGS = {
   'opposite-ends': {
     title: 'Two Sum II (Sorted Array Pair Target)',
     defaultArray: [2, 5, 8, 11, 14, 19, 23],
-    defaultTarget: 25,
+    defaultTarget: 19,
     targetLabel: 'Target Sum',
     description: 'Watch how L and R converge from opposite ends. Each mismatch eliminates an entire row or column of pairs.',
   },

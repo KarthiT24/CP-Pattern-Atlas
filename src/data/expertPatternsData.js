@@ -78,6 +78,21 @@ export const MONOTONIC_DEQUE_VARIANT = {
     },
   ],
   templates: {
+    cpp: `// Sliding Window Maximum via Monotonic Deque (C++)
+// Time: O(N) | Space: O(K)
+vector<int> maxSlidingWindow(const vector<int>& nums, int K) {
+    deque<int> dq; // Stores indices with strictly decreasing nums[idx]
+    vector<int> ans;
+
+    for (int R = 0; R < (int)nums.size(); R++) {
+        if (!dq.empty() && dq.front() <= R - K) dq.pop_front();
+        while (!dq.empty() && nums[dq.back()] <= nums[R]) dq.pop_back();
+        dq.push_back(R);
+
+        if (R >= K - 1) ans.push_back(nums[dq.front()]);
+    }
+    return ans;
+}`,
     rust: `// Sliding Window Maximum via Monotonic Deque (Rust)
 // Time: O(N) | Space: O(K)
 use std::collections::VecDeque;
@@ -216,6 +231,17 @@ export const DFS_TREES_CYCLES_VARIANT = {
     },
   ],
   templates: {
+    cpp: `// 3-Color Directed Cycle Detection & DFS Template (C++)
+// state: 0 = unvisited, 1 = on active path (visiting), 2 = finished
+bool hasCycleDFS(int u, const vector<vector<int>>& adj, vector<int>& state) {
+    state[u] = 1; // Mark currently on recursion stack
+    for (int v : adj[u]) {
+        if (state[v] == 1) return true;  // Back-edge to active ancestor -> CYCLE!
+        if (state[v] == 0 && hasCycleDFS(v, adj, state)) return true;
+    }
+    state[u] = 2; // Completely explored
+    return false;
+}`,
     rust: `// 3-Color Directed Cycle Detection & DFS Template (Rust)
 // state: 0 = unvisited, 1 = on active path (visiting), 2 = finished
 fn has_cycle_dfs(u: usize, adj: &[Vec<usize>], state: &mut [u8]) -> bool {
@@ -336,6 +362,30 @@ export const DIJKSTRA_VARIANT = {
     },
   ],
   templates: {
+    cpp: `// Dijkstra's Shortest Path with Min-Heap (C++)
+// Time: O((V + E) log V) | Always use 64-bit long long for distances!
+vector<long long> dijkstra(int n, const vector<vector<pair<int, int>>>& adj, int src) {
+    const long long INF = 1e18;
+    vector<long long> dist(n, INF);
+    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;
+
+    dist[src] = 0;
+    pq.push({0, src});
+
+    while (!pq.empty()) {
+        auto [d, u] = pq.top();
+        pq.pop();
+        if (d > dist[u]) continue; // Skip stale heap entry!
+
+        for (auto [v, w] : adj[u]) {
+            if (d + w < dist[v]) {
+                dist[v] = d + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+    return dist;
+}`,
     rust: `// Dijkstra's Shortest Path with Min-Heap (Rust)
 // Time: O((V + E) log V) | Always use 64-bit i64 for distances!
 use std::cmp::Reverse;
@@ -487,6 +537,17 @@ export const DP_2D_KNAPSACK_LCS_VARIANT = {
     },
   ],
   templates: {
+    cpp: `// 0/1 Knapsack DP Template (Space-Optimized O(W) RAM) (C++)
+long long knapsack01(const vector<int>& wt, const vector<int>& val, int W) {
+    vector<long long> dp(W + 1, 0);
+    for (size_t i = 0; i < wt.size(); i++) {
+        // Loop BACKWARDS so each item is used at most ONCE!
+        for (int w = W; w >= wt[i]; w--) {
+            dp[w] = max(dp[w], dp[w - wt[i]] + val[i]);
+        }
+    }
+    return dp[W];
+}`,
     rust: `// 0/1 Knapsack DP Template (Space-Optimized O(W) RAM) (Rust)
 fn knapsack_01(wt: &[usize], val: &[i64], cap: usize) -> i64 {
     let mut dp = vec![0_i64; cap + 1];
@@ -598,6 +659,31 @@ export const NUMBER_THEORY_VARIANT = {
     },
   ],
   templates: {
+    cpp: `// Sieve of Eratosthenes + O(log b) Binary Exponentiation (C++)
+const long long MOD = 1e9 + 7;
+
+long long modPow(long long base, long long exp, long long mod = MOD) {
+    long long res = 1;
+    base %= mod;
+    while (exp > 0) {
+        if (exp & 1) res = (res * base) % mod;
+        base = (base * base) % mod;
+        exp >>= 1;
+    }
+    return res;
+}
+
+vector<bool> sievePrimes(int n) {
+    vector<bool> isPrime(n + 1, true);
+    if (n >= 0) isPrime[0] = false;
+    if (n >= 1) isPrime[1] = false;
+    for (int p = 2; 1LL * p * p <= n; p++) {
+        if (isPrime[p]) {
+            for (int m = p * p; m <= n; m += p) isPrime[m] = false;
+        }
+    }
+    return isPrime;
+}`,
     rust: `// Sieve of Eratosthenes + O(log b) Binary Exponentiation (Rust)
 const MOD: i64 = 1_000_000_007;
 
@@ -760,6 +846,18 @@ export const NEW_EXPERT_APPROACHES = [
           },
         ],
         templates: {
+          cpp: `// Top-K Largest Elements using a Size-K Min-Heap (C++)
+// Time: O(N log K) | Space: O(K)
+int findKthLargest(const vector<int>& nums, int k) {
+    priority_queue<int, vector<int>, greater<int>> minHeap;
+    for (int x : nums) {
+        minHeap.push(x);
+        if ((int)minHeap.size() > k) {
+            minHeap.pop(); // Kick out the smallest of our K+1 candidates
+        }
+    }
+    return minHeap.top(); // Exact K-th largest!
+}`,
           rust: `// Top-K Largest Elements using a Size-K Min-Heap (Rust)
 // Time: O(N log K) | Space: O(K)
 use std::cmp::Reverse;
@@ -870,6 +968,22 @@ public int findKthLargest(int[] nums, int k) {
           },
         ],
         templates: {
+          cpp: `// Two-Heaps Running Median (C++)
+class MedianFinder {
+    priority_queue<int> low;                             // Max-Heap (smaller half)
+    priority_queue<int, vector<int>, greater<int>> high; // Min-Heap (larger half)
+public:
+    void addNum(int x) {
+        low.push(x);
+        high.push(low.top()); low.pop(); // Guarantee max(low) <= min(high)
+        if (high.size() > low.size()) {
+            low.push(high.top()); high.pop();
+        }
+    }
+    double findMedian() {
+        return low.size() > high.size() ? low.top() : (low.top() + high.top()) / 2.0;
+    }
+};`,
           rust: `// Two-Heaps Running Median (Rust)
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -1032,6 +1146,28 @@ class MedianFinder {
           },
         ],
         templates: {
+          cpp: `// Merge Sort + Inversion Count Template (C++)
+// Time: O(N log N) | Space: O(N)
+long long mergeSortCount(vector<int>& a, vector<int>& tmp, int L, int R) {
+    if (L >= R) return 0;
+    int mid = L + (R - L) / 2;
+    long long inv = mergeSortCount(a, tmp, L, mid)
+                  + mergeSortCount(a, tmp, mid + 1, R);
+
+    int i = L, j = mid + 1, k = L;
+    while (i <= mid && j <= R) {
+        if (a[i] <= a[j]) {
+            tmp[k++] = a[i++];
+        } else {
+            inv += (mid - i + 1); // All remaining in [i..mid] > a[j]!
+            tmp[k++] = a[j++];
+        }
+    }
+    while (i <= mid) tmp[k++] = a[i++];
+    while (j <= R)   tmp[k++] = a[j++];
+    for (int idx = L; idx <= R; idx++) a[idx] = tmp[idx];
+    return inv;
+}`,
           rust: `// Merge Sort + Inversion Count Template (Rust)
 // Time: O(N log N) | Space: O(N)
 fn merge_sort_count(a: &mut [i32], tmp: &mut [i32]) -> i64 {
@@ -1180,6 +1316,24 @@ public long mergeSortCount(int[] a, int[] tmp, int L, int R) {
           },
         ],
         templates: {
+          cpp: `// Fenwick Tree / Binary Indexed Tree (1-indexed) (C++)
+struct Fenwick {
+    int n;
+    vector<long long> bit;
+    Fenwick(int n) : n(n), bit(n + 1, 0) {}
+
+    void add(int i, long long delta) {
+        for (; i <= n; i += i & -i) bit[i] += delta;
+    }
+    long long query(int i) const {
+        long long sum = 0;
+        for (; i > 0; i -= i & -i) sum += bit[i];
+        return sum;
+    }
+    long long rangeSum(int L, int R) const {
+        return query(R) - query(L - 1);
+    }
+};`,
           rust: `// Fenwick Tree / Binary Indexed Tree (1-indexed) (Rust)
 struct Fenwick {
     n: usize,
@@ -1321,6 +1475,34 @@ class Fenwick {
           },
         ],
         templates: {
+          cpp: `// Segment Tree Template (Range Sum / Change '+' to min() for RMQ!) (C++)
+struct SegTree {
+    int n;
+    vector<long long> tree;
+    SegTree(const vector<int>& a) : n(a.size()), tree(4 * n, 0) {
+        build(1, 0, n - 1, a);
+    }
+    void build(int p, int L, int R, const vector<int>& a) {
+        if (L == R) { tree[p] = a[L]; return; }
+        int mid = (L + R) / 2;
+        build(2 * p, L, mid, a);
+        build(2 * p + 1, mid + 1, R, a);
+        tree[p] = tree[2 * p] + tree[2 * p + 1];
+    }
+    void update(int p, int L, int R, int idx, long long val) {
+        if (L == R) { tree[p] = val; return; }
+        int mid = (L + R) / 2;
+        if (idx <= mid) update(2 * p, L, mid, idx, val);
+        else update(2 * p + 1, mid + 1, R, idx, val);
+        tree[p] = tree[2 * p] + tree[2 * p + 1];
+    }
+    long long query(int p, int L, int R, int qL, int qR) const {
+        if (qR < L || R < qL) return 0;            // No overlap
+        if (qL <= L && R <= qR) return tree[p];    // Total overlap!
+        int mid = (L + R) / 2;
+        return query(2 * p, L, mid, qL, qR) + query(2 * p + 1, mid + 1, R, qL, qR);
+    }
+};`,
           rust: `// Segment Tree Template (Range Sum / Change '+' to .min() for RMQ!) (Rust)
 struct SegTree {
     n: usize,
@@ -1496,6 +1678,38 @@ class SegTree {
           },
         ],
         templates: {
+          cpp: `// Compact Array-Backed Trie Template (C++)
+// Fast, zero heap-pointer fragmentation!
+struct Trie {
+    vector<array<int, 26>> nxt;
+    vector<bool> isEnd;
+
+    Trie() { nxt.push_back({}); nxt[0].fill(-1); isEnd.push_back(false); }
+
+    void insert(const string& word) {
+        int u = 0;
+        for (char c : word) {
+            int idx = c - 'a';
+            if (nxt[u][idx] == -1) {
+                nxt[u][idx] = nxt.size();
+                nxt.push_back({}); nxt.back().fill(-1);
+                isEnd.push_back(false);
+            }
+            u = nxt[u][idx];
+        }
+        isEnd[u] = true;
+    }
+
+    bool startsWith(const string& prefix) const {
+        int u = 0;
+        for (char c : prefix) {
+            int idx = c - 'a';
+            if (nxt[u][idx] == -1) return false;
+            u = nxt[u][idx];
+        }
+        return true;
+    }
+};`,
           rust: `// Compact Array-Backed Trie Template (Rust)
 // Cache-friendly Vec arena: zero heap-pointer fragmentation!
 struct Trie {
@@ -1661,6 +1875,30 @@ class Trie {
           },
         ],
         templates: {
+          cpp: `// KMP Prefix Function (LPS) & O(N + M) Pattern Search (C++)
+vector<int> buildLPS(const string& p) {
+    int m = p.size();
+    vector<int> lps(m, 0);
+    for (int i = 1, len = 0; i < m; i++) {
+        while (len > 0 && p[i] != p[len]) len = lps[len - 1];
+        if (p[i] == p[len]) len++;
+        lps[i] = len;
+    }
+    return lps;
+}
+
+vector<int> kmpSearch(const string& text, const string& pat) {
+    vector<int> lps = buildLPS(pat), matches;
+    for (int i = 0, j = 0; i < (int)text.size(); i++) {
+        while (j > 0 && text[i] != pat[j]) j = lps[j - 1];
+        if (text[i] == pat[j]) j++;
+        if (j == (int)pat.size()) {
+            matches.push_back(i - j + 1); // Found match!
+            j = lps[j - 1];               // Allow overlapping matches
+        }
+    }
+    return matches;
+}`,
           rust: `// KMP Prefix Function (LPS) & O(N + M) Pattern Search (Rust)
 fn build_lps(p: &[u8]) -> Vec<usize> {
     let mut lps = vec![0; p.len()];

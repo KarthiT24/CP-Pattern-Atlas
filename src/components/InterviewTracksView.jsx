@@ -14,6 +14,7 @@ import {
   Container,
 } from 'lucide-react';
 import { StageCanvas, IsoCubeSVG, FlowBeam } from './AlgoLabVisualPrimitives';
+import { InlineText } from '../utils/renderInlineCode';
 import {
   SYSTEM_DESIGN_DATA,
   CORE_CS_SQL_DATA,
@@ -66,7 +67,7 @@ function TrackMasteryCheck({ check, checkKey, completedChecks = {}, onCompleteCh
       </div>
 
       <h3 className="text-sm sm:text-base font-extrabold ux-text-main leading-snug">
-        {check.question}
+        <InlineText text={check.question} />
       </h3>
 
       <div className="space-y-2">
@@ -89,7 +90,7 @@ function TrackMasteryCheck({ check, checkKey, completedChecks = {}, onCompleteCh
               className="w-full p-3.5 rounded-xl ux-inset-interactive text-left text-xs sm:text-sm flex items-start justify-between gap-3 border transition"
               style={borderStyle}
             >
-              <span className="ux-text-main leading-relaxed">{opt.text}</span>
+              <span className="ux-text-main leading-relaxed"><InlineText text={opt.text} /></span>
               {showResult &&
                 (opt.correct ? (
                   <CheckCircle2
@@ -110,7 +111,7 @@ function TrackMasteryCheck({ check, checkKey, completedChecks = {}, onCompleteCh
       {(pickedOpt || isAlreadyMastered) && (
         <div className="rounded-xl ux-editorial-quote px-4 py-3 text-xs sm:text-sm ux-text-main leading-relaxed">
           <strong style={{ color: 'var(--accent-primary)' }}>Why this matters: </strong>
-          {check.explanation}
+          <InlineText text={check.explanation} />
         </div>
       )}
     </div>
@@ -154,10 +155,10 @@ function SystemDesignArchLab() {
         </div>
 
         {/* 2.5D Isometric SVG Stage */}
-        <div className="w-full overflow-x-auto">
+        <div className="w-full">
           <svg
             viewBox="0 0 640 245"
-            className="w-full min-w-[480px] max-w-full h-auto select-none"
+            className="w-full max-w-full h-auto select-none"
             role="img"
             aria-label="Interactive System Design Architecture diagram"
           >
@@ -194,8 +195,11 @@ function SystemDesignArchLab() {
             {/* Return Response Pulse on Cache Hit */}
             {mode === 'hit' && (
               <motion.circle
+                cx={64}
+                cy={122}
                 r="5"
                 fill="var(--positive-badge)"
+                initial={{ cx: 64, cy: 122 }}
                 animate={{
                   cx: [64, 220, 370, 514, 370, 64],
                   cy: [122, 122, 122, 58, 122, 122],
@@ -205,8 +209,11 @@ function SystemDesignArchLab() {
             )}
             {mode === 'miss' && (
               <motion.circle
+                cx={64}
+                cy={122}
                 r="5"
                 fill="var(--accent-primary)"
+                initial={{ cx: 64, cy: 122 }}
                 animate={{
                   cx: [64, 220, 370, 514, 370, 566, 514],
                   cy: [122, 122, 122, 58, 122, 124, 58],
@@ -216,8 +223,11 @@ function SystemDesignArchLab() {
             )}
             {mode === 'spike' && (
               <motion.circle
+                cx={64}
+                cy={122}
                 r="5"
                 fill="#D97706"
+                initial={{ cx: 64, cy: 122 }}
                 animate={{
                   cx: [64, 220, 370, 504, 566],
                   cy: [122, 122, 122, 190, 124],
@@ -425,8 +435,8 @@ function CoreCsVisualLab() {
         </div>
 
         {demo === 'tcp' ? (
-          <div className="w-full overflow-x-auto">
-            <svg viewBox="0 0 600 185" className="w-full min-w-[440px] h-auto select-none">
+          <div className="w-full">
+            <svg viewBox="0 0 600 185" className="w-full h-auto select-none">
               <FlowBeam
                 d="M 140 62 L 456 62"
                 active={tcpStep === 1}
@@ -507,8 +517,8 @@ function CoreCsVisualLab() {
             <p className="text-xs ux-text-body px-1 mt-1">{tcpMeta.msg}</p>
           </div>
         ) : (
-          <div className="w-full overflow-x-auto">
-            <svg viewBox="0 0 620 220" className="w-full min-w-[460px] h-auto select-none">
+          <div className="w-full">
+            <svg viewBox="0 0 620 220" className="w-full h-auto select-none">
               {useIndex ? (
                 <>
                   {/* B+ Tree Root -> Internal -> Leaf */}
@@ -811,8 +821,8 @@ function RagPipelineVisualLab() {
           </button>
         </div>
 
-        <div className="w-full overflow-x-auto">
-          <svg viewBox="0 0 640 210" className="w-full min-w-[480px] h-auto select-none">
+        <div className="w-full">
+          <svg viewBox="0 0 640 210" className="w-full h-auto select-none">
             {ragEnabled ? (
               <>
                 <FlowBeam d="M 88 106 L 178 106" active color="var(--accent-primary)" />
@@ -820,10 +830,12 @@ function RagPipelineVisualLab() {
                 <FlowBeam d="M 362 106 L 444 106" active color="var(--positive-badge)" />
                 <FlowBeam d="M 494 106 L 566 106" active color="var(--positive-badge)" />
                 <motion.circle
+                  cx={64}
+                  cy={106}
                   r="5"
                   fill="var(--positive-badge)"
+                  initial={{ cx: 64 }}
                   animate={{ cx: [64, 202, 336, 468, 586] }}
-                  cy={106}
                   transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
                 />
               </>
@@ -945,8 +957,8 @@ function KubernetesRolloutLab() {
           </button>
         </div>
 
-        <div className="w-full overflow-x-auto">
-          <svg viewBox="0 0 640 220" className="w-full min-w-[480px] h-auto select-none">
+        <div className="w-full">
+          <svg viewBox="0 0 640 220" className="w-full h-auto select-none">
             <FlowBeam d="M 90 110 L 185 110" active color="var(--accent-primary)" />
             <FlowBeam
               d="M 240 110 L 340 110"
@@ -1196,7 +1208,7 @@ export default function InterviewTracksView({
                     <strong style={{ color: 'var(--accent-primary)' }}>
                       Winning Architecture Insight:{' '}
                     </strong>
-                    {cs.keyInsight}
+                    <InlineText text={cs.keyInsight} />
                   </div>
                 </motion.div>
               );
@@ -1257,7 +1269,7 @@ export default function InterviewTracksView({
                       key={tIdx}
                       className="text-xs ux-text-body leading-relaxed p-2.5 rounded-lg ux-inset"
                     >
-                      {topic}
+                      <InlineText text={topic} />
                     </li>
                   ))}
                 </ul>
@@ -1376,7 +1388,7 @@ export default function InterviewTracksView({
                       </span>
                     </div>
                     <h3 className="text-sm font-extrabold ux-text-main">{pat.title}</h3>
-                    <p className="text-xs ux-text-muted mt-0.5">{pat.why}</p>
+                    <p className="text-xs ux-text-muted mt-0.5"><InlineText text={pat.why} /></p>
                   </div>
                   <button
                     type="button"
@@ -1428,7 +1440,7 @@ export default function InterviewTracksView({
             </div>
             <div className="p-3 rounded-xl ux-inset">
               <strong className="ux-text-main block mb-1">SQL Anti-Join</strong>
-              Prefer `LEFT JOIN ... WHERE right.id IS NULL` over `NOT IN` to avoid NULL traps.
+              Prefer <code className="ux-inline-code">LEFT JOIN ... WHERE right.id IS NULL</code> over <code className="ux-inline-code">NOT IN</code> to avoid NULL traps.
             </div>
           </div>
         </div>
@@ -1462,11 +1474,11 @@ export default function InterviewTracksView({
                   </span>
                   <h3 className="text-sm font-extrabold ux-text-main">{item.title}</h3>
                 </div>
-                <p className="text-xs ux-text-body leading-relaxed">{item.detail}</p>
+                <p className="text-xs ux-text-body leading-relaxed"><InlineText text={item.detail} /></p>
               </div>
               <div className="rounded-lg ux-inset px-3 py-2 text-[11px] ux-text-main">
                 <strong style={{ color: 'var(--accent-primary)' }}>Pro Tip: </strong>
-                {item.interviewTip}
+                <InlineText text={item.interviewTip} />
               </div>
             </div>
           ))}
@@ -1491,11 +1503,11 @@ export default function InterviewTracksView({
                   </span>
                   <h3 className="text-sm font-extrabold ux-text-main">{item.title}</h3>
                 </div>
-                <p className="text-xs ux-text-body leading-relaxed">{item.detail}</p>
+                <p className="text-xs ux-text-body leading-relaxed"><InlineText text={item.detail} /></p>
               </div>
               <div className="rounded-lg ux-inset px-3 py-2 text-[11px] ux-text-main">
                 <strong style={{ color: 'var(--accent-primary)' }}>Pro Tip: </strong>
-                {item.interviewTip}
+                <InlineText text={item.interviewTip} />
               </div>
             </div>
           ))}

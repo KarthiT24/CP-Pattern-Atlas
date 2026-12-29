@@ -31,6 +31,12 @@ class CardPay:
 class Checkout:
     def __init__(self, strat: PayStrategy): self.strat = strat
     def run(self, cents: int): self.strat.pay(cents)`,
+      cpp: `struct PayStrategy { virtual void pay(long long cents) = 0; virtual ~PayStrategy() = default; };
+struct CardPay : PayStrategy { void pay(long long c) override { cout << "Card: " << c << '\\n'; } };
+struct Checkout {
+    PayStrategy& strat;
+    void run(long long c) { strat.pay(c); }
+};`,
     },
   },
   {
@@ -59,6 +65,12 @@ class NotifierFactory {
     if kind == "sms":
         return lambda msg: print(f"SMS: {msg}")
     return lambda msg: print(f"Email: {msg}")`,
+      cpp: `struct Notifier { virtual void send(const string& msg) = 0; virtual ~Notifier() = default; };
+struct Email : Notifier { void send(const string& m) override { cout << "Email: " << m; } };
+struct Sms   : Notifier { void send(const string& m) override { cout << "SMS: " << m; } };
+unique_ptr<Notifier> createNotifier(const string& kind) {
+    return kind == "sms" ? make_unique<Sms>() : make_unique<Email>();
+}`,
     },
   },
   {
@@ -84,6 +96,11 @@ class EventBus {
     def subscribe(self, fn): self._subs.append(fn)
     def publish(self, evt: str):
         for fn in self._subs: fn(evt)`,
+      cpp: `struct EventBus {
+    vector<function<void(const string&)>> subs;
+    void subscribe(function<void(const string&)> fn) { subs.push_back(move(fn)); }
+    void publish(const string& evt) { for (auto& fn : subs) fn(evt); }
+};`,
     },
   },
   {
@@ -110,6 +127,12 @@ class HttpReq:
     url: str
     timeout_ms: int = 3000
     retries: int = 2`,
+      cpp: `struct HttpReqBuilder {
+    string url; uint64_t timeout_ms = 3000; int retries = 2;
+    HttpReqBuilder& setUrl(string u) { url = move(u); return *this; }
+    HttpReqBuilder& setTimeout(uint64_t ms) { timeout_ms = ms; return *this; }
+    HttpReqBuilder& setRetries(int r) { retries = r; return *this; }
+};`,
     },
   },
 ];
@@ -137,6 +160,10 @@ class RegistrationService:
     def __init__(self, repo, mailer):
         self.repo = repo
         self.mailer = mailer`,
+      cpp: `// Clean SRP: compose small focused collaborators
+struct UserRepo {};
+struct Emailer {};
+struct RegistrationService { UserRepo& repo; Emailer& mail; };`,
     },
   },
   {
@@ -156,6 +183,8 @@ class VipDiscount implements Discount {
       python: `class VipDiscount:
     def apply(self, total: float) -> float:
         return total * 0.85`,
+      cpp: `struct Discount { virtual double apply(double total) const = 0; virtual ~Discount() = default; };
+struct VipDiscount : Discount { double apply(double t) const override { return t * 0.85; } };`,
     },
   },
   {
@@ -175,6 +204,9 @@ record Square(double s) implements Shape { public double area() { return s * s; 
       python: `class Square:
     def __init__(self, side: float): self.side = side
     def area(self) -> float: return self.side * self.side`,
+      cpp: `struct Shape { virtual double area() const = 0; virtual ~Shape() = default; };
+struct Rect   : Shape { double w, h; double area() const override { return w * h; } };
+struct Square : Shape { double s;    double area() const override { return s * s; } };`,
     },
   },
   {
@@ -195,6 +227,9 @@ class Robot implements Workable { public void work() {} }`,
     def work(self) -> None: ...
 class Robot:
     def work(self) -> None: pass`,
+      cpp: `struct Workable { virtual void work() = 0; virtual ~Workable() = default; };
+struct Eatable  { virtual void eat()  = 0; virtual ~Eatable()  = default; };
+struct Robot : Workable { void work() override {} }; // No dummy eat()!`,
     },
   },
   {
@@ -214,6 +249,8 @@ class OrderService {
       python: `class OrderService:
     def __init__(self, store: OrderStore):
         self.store = store`,
+      cpp: `struct OrderStore { virtual void save(uint64_t id) = 0; virtual ~OrderStore() = default; };
+struct OrderService { OrderStore& store; }; // Depend on abstraction, not concrete DB!`,
     },
   },
 ];
@@ -237,6 +274,9 @@ class VehicleType(Enum): BIKE, CAR, TRUCK = 1, 2, 3
 class ParkingLot:
     def park(self, vehicle_type: VehicleType) -> "Ticket": ...
     def exit(self, ticket_id: str) -> float: ...`,
+      cpp: `enum class VehicleType { Bike, Car, Truck };
+struct Ticket { string id; int spotId; long long enteredAt; };
+struct SpotAllocator { virtual optional<int> allocate(VehicleType v) = 0; virtual ~SpotAllocator() = default; };`,
     },
   },
   {
@@ -263,6 +303,12 @@ class LRUCache:
         if key not in self.cache: return -1
         self.cache.move_to_end(key)
         return self.cache[key]`,
+      cpp: `struct LRUCache {
+    int cap;
+    list<pair<int, int>> dll;
+    unordered_map<int, list<pair<int, int>>::iterator> map;
+    // get(k): splice to dll.begin(); put(k,v): emplace_front + evict dll.back()
+};`,
     },
   },
   {
@@ -285,6 +331,12 @@ class ElevatorCar:
     def __init__(self, car_id: int):
         self.car_id, self.floor, self.dir = car_id, 0, "IDLE"
         self.up_stops, self.down_stops = [], []`,
+      cpp: `enum class Direction { Up, Down, Idle };
+struct ElevatorCar {
+    int id, floor = 0;
+    Direction dir = Direction::Idle;
+    set<int> upStops, downStops;
+};`,
     },
   },
   {
@@ -300,6 +352,8 @@ struct Expense { paid_by: u64, amount_cents: i64, split: SplitType }`,
       python: `class Expense:
     def __init__(self, paid_by: str, amount_cents: int, splits: dict[str, int]):
         assert sum(splits.values()) == amount_cents`,
+      cpp: `enum class SplitType { Equal, Exact, Percent };
+struct Expense { uint64_t paidBy; long long amountCents; SplitType type; vector<long long> splits; };`,
     },
   },
 ];
@@ -314,7 +368,7 @@ export const LLD_CHECK = {
     },
     {
       id: 'b',
-      text: 'Because `if/else` statements cannot compile in Rust, Java, or Python.',
+      text: 'Because `if/else` statements cannot compile in Rust, C++, Java, or Python.',
       correct: false,
     },
   ],

@@ -8,6 +8,7 @@ import {
   Cpu,
 } from 'lucide-react';
 import { StageCanvas, IsoCubeSVG, FlowBeam } from './AlgoLabVisualPrimitives';
+import { InlineText } from '../utils/renderInlineCode';
 import {
   SECURITY_DEFENSES,
   API_PROTOCOLS,
@@ -230,7 +231,7 @@ console.log('4: Sync End');`}</code>
               ))}
             </div>
             <div className="p-3 rounded-xl ux-card text-xs font-semibold ux-text-main">
-              {cur.title}
+              <InlineText text={cur.title} />
             </div>
             <div className="p-2.5 rounded-xl ux-inset font-mono text-[11px]">
               <span className="ux-text-muted font-bold">Console Output: </span>
@@ -242,8 +243,8 @@ console.log('4: Sync End');`}</code>
         </div>
 
         {/* 2.5D Event Loop Stage */}
-        <div className="w-full overflow-x-auto">
-          <svg viewBox="0 0 600 185" className="w-full min-w-[440px] h-auto select-none">
+        <div className="w-full">
+          <svg viewBox="0 0 600 185" className="w-full h-auto select-none">
             <FlowBeam
               d="M 270 92 L 138 92"
               active={stepIdx === 4}
@@ -319,11 +320,11 @@ export default function WebSecurityLabView({
               </div>
               <div className="p-2.5 rounded-lg ux-inset text-xs ux-text-body">
                 <strong style={{ color: 'var(--danger-badge)' }}>Threat: </strong>
-                {sec.attack}
+                <InlineText text={sec.attack} />
               </div>
               <div className="p-2.5 rounded-lg ux-inset text-xs ux-text-main">
                 <strong style={{ color: 'var(--positive-badge)' }}>Production Defense: </strong>
-                {sec.fix}
+                <InlineText text={sec.fix} />
               </div>
             </div>
           ))}
@@ -354,8 +355,8 @@ export default function WebSecurityLabView({
               ))}
             </div>
 
-            <div className="w-full overflow-x-auto">
-              <svg viewBox="0 0 600 175" className="w-full min-w-[440px] h-auto select-none">
+            <div className="w-full">
+              <svg viewBox="0 0 600 175" className="w-full h-auto select-none">
                 <FlowBeam
                   d="M 134 78 L 462 78"
                   active
@@ -443,7 +444,7 @@ export default function WebSecurityLabView({
         </div>
 
         <h4 className="text-sm sm:text-base font-extrabold ux-text-main">
-          {WEB_SECURITY_CHECK.question}
+          <InlineText text={WEB_SECURITY_CHECK.question} />
         </h4>
 
         <div className="space-y-2">
@@ -469,7 +470,7 @@ export default function WebSecurityLabView({
                     : undefined
                 }
               >
-                <span className="ux-text-main">{opt.text}</span>
+                <span className="ux-text-main"><InlineText text={opt.text} /></span>
                 {show &&
                   (opt.correct ? (
                     <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--positive-badge)' }} />
@@ -484,7 +485,7 @@ export default function WebSecurityLabView({
         {(checkPick || isMastered) && (
           <div className="rounded-xl ux-editorial-quote px-4 py-2.5 text-xs ux-text-main">
             <strong>Security Takeaway: </strong>
-            {WEB_SECURITY_CHECK.explanation}
+            <InlineText text={WEB_SECURITY_CHECK.explanation} />
           </div>
         )}
       </div>

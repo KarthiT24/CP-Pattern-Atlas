@@ -23,6 +23,7 @@ import {
 } from '../data/languageCurricula';
 import LanguageStoryLab from './LanguageStoryLabs';
 import { useAudioNarration } from '../context/AudioNarrationContext';
+import { InlineText } from '../utils/renderInlineCode';
 
 export default function LanguagesHubView({
   selectedLang = 'rust',
@@ -118,9 +119,9 @@ export default function LanguagesHubView({
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-extrabold ux-text-main tracking-tight">
-                {curriculum.trackTitle}
+                <InlineText text={curriculum.trackTitle} />
               </h1>
-              <p className="text-sm ux-text-body leading-relaxed">{curriculum.trackSubtitle}</p>
+              <p className="text-sm ux-text-body leading-relaxed"><InlineText text={curriculum.trackSubtitle} /></p>
             </div>
 
             <div className="flex items-center gap-1 p-1 rounded-xl ux-inset shrink-0">
@@ -193,11 +194,13 @@ export default function LanguagesHubView({
                   Try It First · Interactive Scene
                 </span>
               </div>
-              <h2 className="text-sm sm:text-base font-extrabold ux-text-main">
-                {currentModule.episodeTitle || currentModule.title}
-              </h2>
+              {!hideChrome && (
+                <h2 className="text-sm sm:text-base font-extrabold ux-text-main">
+                  <InlineText text={currentModule.episodeTitle || currentModule.title} />
+                </h2>
+              )}
               <p className="text-xs sm:text-sm ux-text-body leading-relaxed">
-                {currentModule.storyHook || currentModule.summary}
+                <InlineText text={currentModule.storyHook || currentModule.summary} />
               </p>
             </div>
 
@@ -241,7 +244,7 @@ export default function LanguagesHubView({
                     className={`ux-tab ${activeConceptIdx === idx ? 'ux-tab-active' : ''}`}
                   >
                     <span className="font-mono text-[11px] opacity-70">0{idx + 1}</span>
-                    <span>{c.title}</span>
+                    <span><InlineText text={c.title} /></span>
                   </button>
                 ))}
               </div>
@@ -270,8 +273,8 @@ export default function LanguagesHubView({
                     >
                       <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-start justify-between gap-3">
                         <div className="space-y-1 min-w-0 flex-1">
-                          <div className="text-sm font-bold ux-text-main">{c.title}</div>
-                          <p className="text-xs ux-text-body leading-relaxed">{c.detail}</p>
+                          <div className="text-sm font-bold ux-text-main"><InlineText text={c.title} /></div>
+                          <p className="text-xs ux-text-body leading-relaxed"><InlineText text={c.detail} /></p>
                         </div>
 
                         <button
@@ -308,7 +311,7 @@ export default function LanguagesHubView({
           {/* BEAT 3: WATCH OUT + MISSION CHECK (+30 XP) */}
           <div className="rounded-xl ux-callout-warn p-4 flex items-start gap-3 text-xs leading-relaxed">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            <div>{currentModule.pitfall}</div>
+            <div><InlineText text={currentModule.pitfall} /></div>
           </div>
 
           {currentModule.check && (
@@ -334,7 +337,7 @@ export default function LanguagesHubView({
                     </div>
 
                     <p className="text-xs sm:text-sm font-semibold ux-text-main leading-relaxed">
-                      {currentModule.check.question}
+                      <InlineText text={currentModule.check.question} />
                     </p>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -351,7 +354,7 @@ export default function LanguagesHubView({
                             onClick={() => handlePickCheck(currentModule.id, opt)}
                             className={`p-3.5 rounded-xl text-left text-xs leading-relaxed flex items-start justify-between gap-3 transition ${btnClass}`}
                           >
-                            <span>{opt.text}</span>
+                            <span><InlineText text={opt.text} /></span>
                             {pickedId && opt.correct && (
                               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                             )}
@@ -365,7 +368,7 @@ export default function LanguagesHubView({
 
                     {pickedId && (
                       <div className="p-3.5 rounded-xl ux-callout-positive text-xs leading-relaxed">
-                        <strong>Takeaway:</strong> {currentModule.check.explanation}
+                        <strong>Takeaway:</strong> <InlineText text={currentModule.check.explanation} />
                       </div>
                     )}
                   </>
@@ -444,7 +447,7 @@ export default function LanguagesHubView({
                 </div>
 
                 <div className="p-4 rounded-xl ux-callout-info text-xs leading-relaxed">
-                  <strong>Line Explanation:</strong> {traceFrame.note}
+                  <strong>Line Explanation:</strong> <InlineText text={traceFrame.note} />
                 </div>
 
                 <div className="p-3.5 rounded-xl ux-inset font-mono text-xs">
